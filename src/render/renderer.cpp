@@ -13,15 +13,15 @@ Vector3 isoProject(float x, float z, float y) {
 }
 
 void drawSheep(const entt::registry& reg, entt::entity e) {
-  const auto& pos = reg.get<Position>(e);
-  const auto& sheep = reg.get<Sheep>(e);
+  const auto& pos = reg.get<sim::Position>(e);
+  const auto& sheep = reg.get<sim::Sheep>(e);
   const Color tint = sheep.tier >= 4 ? Color{255, 200, 120, 255}
                                      : Color{240, 240, 240, 255};
   DrawCube(isoProject(pos.x, pos.z, 0.25f), 0.5f, 0.5f, 0.5f, tint);
 }
 
 void drawWolves(const entt::registry& reg) {
-  for (const auto [e, wolf] : reg.each<const Wolf, const Position>()) {
+  for (const auto [e, wolf] : reg.view<sim::Wolf, sim::Position>()) {
     (void)wolf;
     DrawCube(isoProject(wolf.x, wolf.z, 0.3f), 0.6f, 0.6f, 0.6f,
              Color{120, 60, 60, 255});
@@ -43,7 +43,6 @@ bool Renderer::init(int width, int height, const char* title) {
   camera.up = {0.0f, 1.0f, 0.0f};
   camera.fovy = 30.0f;
   camera.projection = CAMERA_ORTHOGRAPHIC;
-  SetCameraMode(camera, CAMERA_CUSTOM);
   return true;
 }
 
@@ -71,9 +70,9 @@ void Renderer::drawFrame(const sim::World& world) {
 
   DrawGrid(20, 1.0f);
 
-  for (const auto [e, pos] : reg.each<const Position>()) {
+  for (const auto [e, pos] : reg.view<sim::Position>()) {
     (void)pos;
-    if (reg.all<Sheep>(e)) drawSheep(reg, e);
+    if (reg.all<sim::Sheep>(e)) drawSheep(reg, e);
   }
   drawWolves(reg);
 

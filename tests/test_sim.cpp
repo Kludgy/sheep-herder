@@ -1,3 +1,4 @@
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 #include "sim/components.hpp"
@@ -42,7 +43,7 @@ TEST_CASE("Tier N grazes at 2^(N-1) speed", "[sim]") {
 
   const auto& reg = world.registry();
   float speed = 0.0f;
-  for (const auto [e, sheep] : reg.each<const sim::Sheep>()) {
+  for (const auto [e, sheep] : reg.view<const sim::Sheep>()) {
     (void)e;
     speed = sheep.grazeSpeed;
   }
