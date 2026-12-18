@@ -29,7 +29,7 @@ TEST_CASE("Ten tier-1 sheep merge into one tier-2 sheep", "[sim]") {
   world.startLevel(1);
 
   for (int i = 0; i < 10; ++i) world.buySheep(1);
-  world.update(0.0f == 0.0f ? 0.001f : 0.001f);
+  world.update(0.001f);
 
   REQUIRE(world.sheepCountOfTier(1) == 0);
   REQUIRE(world.sheepCountOfTier(2) == 1);
