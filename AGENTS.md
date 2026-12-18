@@ -1,0 +1,39 @@
+# Project: Isometric Sheep Herder (C++20)
+
+## Role & Workflow Rules
+- **Architect / Planner**: Designs architecture, updates `PLAN.md` with small atomic tasks (`- [ ] ...`), and never runs long compiler retry loops.
+- **Worker**: Implements ONE unchecked task at a time from `PLAN.md`, keeps changes localized to 1–2 files, verifies build + tests, and checks off `[x]` in `PLAN.md` only when all checks pass.
+
+## Architecture & Code Rules
+1. **Strict Simulation Decoupling**: `src/sim/` MUST NEVER `#include "raylib.h"` or depend on rendering/windowing headers. All simulation state lives in `sim::World` backed by `entt::registry` so gameplay logic runs completely headlessly.
+2. **File Size & Style**: Keep individual `.hpp` and `.cpp` files under 250 lines. Favor plain data structs/components and free functions or clean systems over deep inheritance hierarchies.
+3. **Headless Smoke Flag**: `src/main.cpp` must accept `--headless-frames=N` (exit cleanly after rendering `N` frames) so automated CI can verify rendering under `xvfb-run`.
+4. **Cross-Platform Portability**: Avoid OS-specific headers (`unistd.h`, `windows.h`). Keep code compatible with Linux (GCC/Clang), Windows (MSVC), macOS, and WebAssembly (`__EMSCRIPTEN__`).
+
+## Build & Dependencies
+- **Build Tool**: CMake 3.20+ using the Ninja generator (`cmake -B build -G Ninja`).
+- **Dependencies via `FetchContent`**:
+  - **EnTT** (`v3.14.0` from `https://github.com`)
+  - **Raylib** (`5.5` from `https://github.com`, set `BUILD_EXAMPLES OFF`)
+  - **Catch2** (`v3.7.1` from `https://github.com`)
+- **CMake Targets**:
+  1. `sheep_sim`: Static library (`src/sim/*.cpp`), public include `src/`, links **only** `EnTT::EnTT`.
+  2. `sheep_herder`: Main executable (`src/main.cpp`, `src/render/*.cpp`), links `sheep_sim` and `raylib`. Configure `if(EMSCRIPTEN)` cleanly (`CMAKE_EXECUTABLE_SUFFIX ".html"` and `-sUSE_GLFW=3`).
+  3. `test_sim`: Test executable (`tests/*.cpp`), links `sheep_sim` and `Catch2::Catch2WithMain`, registered with `enable_testing()` and `catch_discover_tests(test_sim)`.
+
+## Mandatory Verification Loop
+Before considering ANY task complete, run and pass both commands with exit code 0:
+1. `cmake --build build -j12 && ctest --test-dir build --output-on-failure`
+2. `xvfb-run -a ./build/sheep_herder --headless-frames=3` (whenever rendering or `main.cpp` is touched)
+
+## Game Design Specification
+- **Perspective & Art**: Isometric orthographic 3D camera with flat-shaded geometric primitives (whitebox procedural cubes/polygons).
+- **Core Loop**: Single-player, level-based incremental herding game. A level completes when the grass grazing quota reaches `0`, awarding a money payout that scales upward each level.
+- **Sheep & Merging**:
+  - Players spend money to buy Tier 1 sheep.
+  - Whenever the flock contains `>= 10` sheep of Tier $N$, automatically merge 10 of them into 1 sheep of Tier $N+1$ with `2.0x` the grazing speed (this stacks multiplicatively: Tier $N$ grazes at $2^{N-1}$ speed).
+- **Flocking & Player Input**:
+  - Sheep flock together (separation, alignment/cohesion) while moving away from the player's world-space mouse cursor raycast on the ground plane.
+- **Wolves (Level 3+)**:
+  - Starting on Level 3, spawn `max(0, level - 2)` wolves per level.
+  - Wolves chase the nearest sheep. On contact, the wolf permanently deletes that sheep from the flock and enters a `30.0s` hunting cooldown before it can chase/eat again.
