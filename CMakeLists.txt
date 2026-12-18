@@ -65,7 +65,12 @@ if(EMSCRIPTEN)
   set(CMAKE_EXECUTABLE_SUFFIX ".html")
   target_link_options(sheep_herder PRIVATE -sUSE_GLFW=3)
   target_link_options(sheep_herder PRIVATE -sASYNCIFY)
-  target_link_options(sheep_herder PRIVATE --shell-file ${CMAKE_CURRENT_SOURCE_DIR}/src/shell.html)
+
+  # Use raylib's bundled shell; fall back to Emscripten's default if absent.
+  set(RAYLIB_SHELL "${raylib_SOURCE_DIR}/src/minshell.html")
+  if(EXISTS "${RAYLIB_SHELL}")
+    target_link_options(sheep_herder PRIVATE "--shell-file=${RAYLIB_SHELL}")
+  endif()
 endif()
 
 # --- test_sim ---------------------------------------------------------
