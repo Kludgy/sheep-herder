@@ -52,10 +52,13 @@ TEST_CASE("Tier N grazes at 2^(N-1) speed", "[sim]") {
 
 TEST_CASE("Wolves spawn from level 3 onward", "[sim]") {
   sim::World world;
+
   world.startLevel(2);
   REQUIRE(world.wolfCount() == 0);
 
+  world.startLevel(3);
+  REQUIRE(world.wolfCount() == 1);
+
   world.startLevel(5);
-  // Wolf count is derived from the level config; the spawn system reads it.
-  REQUIRE(world.level() == 5);
+  REQUIRE(world.wolfCount() == 3);
 }

@@ -24,9 +24,19 @@ void World::startLevel(int level) {
   config_.wolves = std::max(0, level_ - 2);
   config_.payout = 10.0f * static_cast<float>(level_);
   grassQuota_ = 100.0f * static_cast<float>(level_);
+  spawnWolves();
 }
 
 void World::addMoney(float amount) { money_ += amount; }
+
+void World::spawnWolves() {
+  for (int i = 0; i < config_.wolves; ++i) {
+    const auto e = registry_.create();
+    registry_.emplace<Wolf>(e);
+    registry_.emplace<Position>(e);
+    registry_.emplace<Velocity>(e);
+  }
+}
 
 void World::buySheep(int tier) {
   if (tier < 1) return;

@@ -39,6 +39,9 @@ class World {
   void buySheep(int tier);
   void addMoney(float amount);
 
+  // Spawns config_.wolves wolves (max(0, level - 2)) into the registry.
+  void spawnWolves();
+
   entt::registry& registry() { return registry_; }
   const entt::registry& registry() const { return registry_; }
 
