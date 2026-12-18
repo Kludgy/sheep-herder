@@ -1,0 +1,62 @@
+name: Cross-Platform Build & Test
+
+on:
+  push:
+    branches: [ main, night-shift ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  native-build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux Dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev xvfb
+
+      - name: Install Ninja (Windows/macOS)
+        if: runner.os != 'Linux'
+        uses: seanmiddleditch/gha-setup-ninja@v4
+
+      - name: Configure CMake
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release -j4
+
+      - name: Run Headless Unit Tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Smoke Test Renderer (Linux Xvfb)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a ./build/sheep_herder --headless-frames=3
+
+  wasm-build:
+    name: Emscripten (WebAssembly)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Ninja
+        uses: seanmiddleditch/gha-setup-ninja@v4
+
+      - name: Setup Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: '3.1.74'
+
+      - name: Configure & Build Wasm
+        run: |
+          emcmake cmake -B build-wasm -G Ninja -DPLATFORM=Web -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-wasm -j4
+
