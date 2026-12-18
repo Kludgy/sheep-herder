@@ -19,6 +19,10 @@ float grazeSpeedForTier(int tier) {
 }  // namespace
 
 void World::startLevel(int level) {
+  // A level starts from a clean slate: drop every sheep and wolf.
+  registry_.destroy(registry_.storage<entt::entity>().begin(),
+                    registry_.storage<entt::entity>().end());
+
   level_ = std::max(1, level);
   config_.level = level_;
   config_.wolves = std::max(0, level_ - 2);
@@ -75,15 +79,13 @@ void World::resolveMerges() {
   for (int tier = 1; tier < 24; ++tier) {
     while (sheepCountOfTier(tier) >= kMergeThreshold) {
       int consumed = 0;
-      entt::entity victim{};
       for (entt::entity e : registry_.view<Sheep>()) {
         if (registry_.get<Sheep>(e).tier == tier) {
-          victim = e;
+          registry_.destroy(e);
           if (++consumed == kMergeThreshold) break;
         }
       }
       if (consumed < kMergeThreshold) break;
-      registry_.destroy(victim);
 
       const auto survivor = registry_.create();
       registry_.emplace<Sheep>(survivor,
