@@ -21,11 +21,11 @@ void drawSheep(const entt::registry& reg, entt::entity e) {
 }
 
 void drawWolves(const entt::registry& reg) {
-  for (const auto [e, wolf] : reg.view<sim::Wolf, sim::Position>()) {
-    (void)wolf;
-    DrawCube(isoProject(wolf.x, wolf.z, 0.3f), 0.6f, 0.6f, 0.6f,
-             Color{120, 60, 60, 255});
-  }
+  reg.view<sim::Wolf, sim::Position>().each(
+      [&](entt::entity, const sim::Position& pos) {
+        DrawCube(isoProject(pos.x, pos.z, 0.3f), 0.6f, 0.6f, 0.6f,
+                 Color{120, 60, 60, 255});
+      });
 }
 
 }  // namespace
@@ -70,9 +70,8 @@ void Renderer::drawFrame(const sim::World& world) {
 
   DrawGrid(20, 1.0f);
 
-  for (const auto [e, pos] : reg.view<sim::Position>()) {
-    (void)pos;
-    if (reg.all<sim::Sheep>(e)) drawSheep(reg, e);
+  for (entt::entity e : reg.view<sim::Position>()) {
+    if (reg.all_of<sim::Sheep>(e)) drawSheep(reg, e);
   }
   drawWolves(reg);
 

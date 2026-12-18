@@ -43,9 +43,8 @@ TEST_CASE("Tier N grazes at 2^(N-1) speed", "[sim]") {
 
   const auto& reg = world.registry();
   float speed = 0.0f;
-  for (const auto [e, sheep] : reg.view<const sim::Sheep>()) {
-    (void)e;
-    speed = sheep.grazeSpeed;
+  for (entt::entity e : reg.view<const sim::Sheep>()) {
+    speed = reg.get<sim::Sheep>(e).grazeSpeed;
   }
 
   REQUIRE(speed == Catch::Approx(4.0f));

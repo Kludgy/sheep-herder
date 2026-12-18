@@ -52,9 +52,8 @@ std::size_t World::sheepCount() const {
 
 std::size_t World::sheepCountOfTier(int tier) const {
   std::size_t n = 0;
-  for (const auto [e, sheep] : registry_.view<Sheep>()) {
-    (void)e;
-    if (sheep.tier == tier) ++n;
+  for (entt::entity e : registry_.view<Sheep>()) {
+    if (registry_.get<Sheep>(e).tier == tier) ++n;
   }
   return n;
 }
@@ -65,9 +64,8 @@ std::size_t World::wolfCount() const {
 
 void World::graze(float dt) {
   float rate = 0.0f;
-  for (const auto [e, sheep] : registry_.view<Sheep>()) {
-    (void)e;
-    rate += sheep.grazeSpeed;
+  for (entt::entity e : registry_.view<Sheep>()) {
+    rate += registry_.get<Sheep>(e).grazeSpeed;
   }
   grassQuota_ = std::max(0.0f, grassQuota_ - rate * dt);
 }
@@ -78,8 +76,8 @@ void World::resolveMerges() {
     while (sheepCountOfTier(tier) >= kMergeThreshold) {
       int consumed = 0;
       entt::entity victim{};
-      for (const auto [e, sheep] : registry_.view<Sheep>()) {
-        if (sheep.tier == tier) {
+      for (entt::entity e : registry_.view<Sheep>()) {
+        if (registry_.get<Sheep>(e).tier == tier) {
           victim = e;
           if (++consumed == kMergeThreshold) break;
         }
