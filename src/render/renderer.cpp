@@ -22,7 +22,7 @@ void drawSheep(const entt::registry& reg, entt::entity e) {
 
 void drawWolves(const entt::registry& reg) {
   reg.view<sim::Wolf, sim::Position>().each(
-      [&](entt::entity, const sim::Position& pos) {
+      [&](const sim::Wolf&, const sim::Position& pos) {
         DrawCube(isoProject(pos.x, pos.z, 0.3f), 0.6f, 0.6f, 0.6f,
                  Color{120, 60, 60, 255});
       });
