@@ -1,0 +1,79 @@
+cmake_minimum_required(VERSION 3.20)
+project(sheep_herder LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
+endif()
+
+include(FetchContent)
+set(FETCHCONTENT_UPDATES_DISCONNECTED ON CACHE BOOL "" FORCE)
+
+# --- EnTT -------------------------------------------------------------
+FetchContent_Declare(
+  entt
+  GIT_REPOSITORY https://github.com/skypjack/entt.git
+  GIT_TAG v3.14.0
+  GIT_SHALLOW TRUE
+)
+set(ENTT_BUILD_TESTING OFF CACHE BOOL "" FORCE)
+set(ENTT_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(ENTT_BUILD_MULTITHREADED OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(entt)
+
+# --- Raylib -----------------------------------------------------------
+FetchContent_Declare(
+  raylib
+  GIT_REPOSITORY https://github.com/raysan5/raylib.git
+  GIT_TAG 5.5
+  GIT_SHALLOW TRUE
+)
+set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(raylib)
+
+# --- Catch2 -----------------------------------------------------------
+FetchContent_Declare(
+  Catch2
+  GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+  GIT_TAG v3.7.1
+  GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(Catch2)
+list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
+include(Catch)
+
+# --- sheep_sim: headless simulation library ---------------------------
+add_library(sheep_sim STATIC
+  src/sim/world.cpp
+)
+target_include_directories(sheep_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(sheep_sim PUBLIC EnTT::EnTT)
+target_compile_features(sheep_sim PUBLIC cxx_std_20)
+
+# --- sheep_herder: main executable ------------------------------------
+add_executable(sheep_herder
+  src/main.cpp
+  src/render/renderer.cpp
+)
+target_link_libraries(sheep_herder PRIVATE sheep_sim raylib)
+
+if(EMSCRIPTEN)
+  set(CMAKE_EXECUTABLE_SUFFIX ".html")
+  target_link_options(sheep_herder PRIVATE -sUSE_GLFW=3)
+  target_link_options(sheep_herder PRIVATE -sASYNCIFY)
+  target_link_options(sheep_herder PRIVATE --shell-file ${CMAKE_CURRENT_SOURCE_DIR}/src/shell.html)
+endif()
+
+# --- test_sim ---------------------------------------------------------
+enable_testing()
+
+add_executable(test_sim
+  tests/test_sim.cpp
+)
+target_link_libraries(test_sim PRIVATE sheep_sim Catch2::Catch2WithMain)
+
+catch_discover_tests(test_sim)

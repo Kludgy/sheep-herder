@@ -1,0 +1,98 @@
+#include "sim/world.hpp"
+
+#include <algorithm>
+
+#include "sim/components.hpp"
+
+namespace sim {
+namespace {
+
+constexpr int kMergeThreshold = 10;
+constexpr float kBaseGrazeSpeed = 1.0f;
+
+float grazeSpeedForTier(int tier) {
+  // Tier N grazes at 2^(N-1); clamp to keep the shift well defined.
+  const int t = std::clamp(tier, 1, 24);
+  return kBaseGrazeSpeed * static_cast<float>(1u << (t - 1));
+}
+
+}  // namespace
+
+void World::startLevel(int level) {
+  level_ = std::max(1, level);
+  config_.level = level_;
+  config_.wolves = std::max(0, level_ - 2);
+  config_.payout = 10.0f * static_cast<float>(level_);
+  grassQuota_ = 100.0f * static_cast<float>(level_);
+}
+
+void World::addMoney(float amount) { money_ += amount; }
+
+void World::buySheep(int tier) {
+  if (tier < 1) return;
+  const auto e = registry_.create();
+  registry_.emplace<Sheep>(e, Sheep{tier, grazeSpeedForTier(tier)});
+  registry_.emplace<Position>(e);
+  registry_.emplace<Velocity>(e);
+}
+
+std::size_t World::sheepCount() const {
+  return registry_.view<const Sheep>().size();
+}
+
+std::size_t World::sheepCountOfTier(int tier) const {
+  std::size_t n = 0;
+  for (const auto [e, sheep] : registry_.each<Sheep>()) {
+    (void)e;
+    if (sheep.tier == tier) ++n;
+  }
+  return n;
+}
+
+std::size_t World::wolfCount() const {
+  return registry_.view<const Wolf>().size();
+}
+
+void World::graze(float dt) {
+  float rate = 0.0f;
+  for (const auto [e, sheep] : registry_.each<Sheep>()) {
+    (void)e;
+    rate += sheep.grazeSpeed;
+  }
+  grassQuota_ = std::max(0.0f, grassQuota_ - rate * dt);
+}
+
+void World::resolveMerges() {
+  // Collapse 10 sheep of tier N into 1 sheep of tier N+1, repeatedly.
+  for (int tier = 1; tier < 24; ++tier) {
+    while (sheepCountOfTier(tier) >= kMergeThreshold) {
+      int consumed = 0;
+      entt::entity victim{};
+      for (const auto [e, sheep] : registry_.each<Sheep>()) {
+        if (sheep.tier == tier) {
+          victim = e;
+          if (++consumed == kMergeThreshold) break;
+        }
+      }
+      if (consumed < kMergeThreshold) break;
+      registry_.destroy(victim);
+
+      const auto survivor = registry_.create();
+      registry_.emplace<Sheep>(survivor,
+                               Sheep{tier + 1, grazeSpeedForTier(tier + 1)});
+      registry_.emplace<Position>(survivor);
+      registry_.emplace<Velocity>(survivor);
+    }
+  }
+}
+
+void World::update(float dt) {
+  if (dt <= 0.0f) return;
+  graze(dt);
+  resolveMerges();
+  if (levelComplete()) {
+    addMoney(config_.payout);
+  }
+}
+
+}  // namespace sim

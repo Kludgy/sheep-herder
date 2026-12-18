@@ -1,0 +1,28 @@
+# Plan: Isometric Sheep Herder
+
+## Phase 0 - Project scaffold
+- [x] CMake project with FetchContent (EnTT, Raylib, Catch2) and Ninja build
+- [x] `sheep_sim` headless static library with EnTT-backed `sim::World`
+- [x] `sheep_herder` executable with raylib isometric whitebox renderer
+- [x] `--headless-frames=N` flag in `src/main.cpp` for CI smoke runs
+- [x] `test_sim` Catch2 target registered with ctest
+
+## Phase 1 - Flock and player input
+- [ ] Ground-plane cursor raycast and player marker
+- [ ] Boids flocking (separation, alignment, cohesion)
+- [ ] Flee behaviour away from the cursor
+
+## Phase 2 - Economy and merging
+- [ ] Buy Tier 1 sheep with money
+- [ ] Auto-merge 10 tier-N sheep into 1 tier-(N+1) sheep
+- [ ] Level payout scaling and level advance on quota 0
+
+## Phase 3 - Wolves
+- [ ] Spawn `max(0, level - 2)` wolves from level 3
+- [ ] Wolf chase nearest sheep
+- [ ] Delete sheep on contact, 30.0s hunting cooldown
+
+## Phase 4 - Polish
+- [ ] HUD (level, grass quota, money, flock tiers)
+- [ ] Level intro / completion screens
+- [ ] Emscripten web build verification

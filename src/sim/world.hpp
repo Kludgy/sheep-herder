@@ -1,0 +1,56 @@
+#pragma once
+
+#include <cstddef>
+
+#include <entt/entt.hpp>
+
+namespace sim {
+
+// Tunables for the incremental herding loop.
+struct LevelConfig {
+  int level{1};
+  float grassQuota{100.0f};
+  float payout{10.0f};
+  int sheepPrice{5};
+  int wolves{0};  // max(0, level - 2)
+};
+
+// Headless simulation state. This header must never pull in raylib.
+class World {
+ public:
+  World() = default;
+
+  // Advance the simulation by dt seconds.
+  void update(float dt);
+
+  // Level / economy queries.
+  int level() const { return level_; }
+  float grassQuota() const { return grassQuota_; }
+  float money() const { return money_; }
+  bool levelComplete() const { return grassQuota_ <= 0.0f; }
+
+  // Flock queries.
+  std::size_t sheepCount() const;
+  std::size_t sheepCountOfTier(int tier) const;
+  std::size_t wolfCount() const;
+
+  // Mutators used by the game layer.
+  void startLevel(int level);
+  void buySheep(int tier);
+  void addMoney(float amount);
+
+  entt::registry& registry() { return registry_; }
+  const entt::registry& registry() const { return registry_; }
+
+ private:
+  void graze(float dt);
+  void resolveMerges();
+
+  entt::registry registry_;
+  LevelConfig config_{};
+  float grassQuota_{0.0f};
+  float money_{0.0f};
+  int level_{1};
+};
+
+}  // namespace sim
