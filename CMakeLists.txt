@@ -74,11 +74,13 @@ if(EMSCRIPTEN)
 endif()
 
 # --- test_sim ---------------------------------------------------------
-enable_testing()
+if(NOT EMSCRIPTEN)
+  enable_testing()
 
-add_executable(test_sim
-  tests/test_sim.cpp
-)
-target_link_libraries(test_sim PRIVATE sheep_sim Catch2::Catch2WithMain)
+  add_executable(test_sim
+    tests/test_sim.cpp
+  )
+  target_link_libraries(test_sim PRIVATE sheep_sim Catch2::Catch2WithMain)
 
-catch_discover_tests(test_sim)
+  catch_discover_tests(test_sim)
+endif()
