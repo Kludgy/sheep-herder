@@ -35,6 +35,10 @@ int main(int argc, char** argv) {
   const float dt = 1.0f / 60.0f;
   int frames = 0;
   while (!renderer.shouldClose()) {
+    // Raycast the mouse onto the ground plane and feed it to the simulation.
+    const sim::Position cursor = renderer.cursorGroundPosition();
+    world.setCursor(cursor.x, cursor.z);
+
     world.update(dt);
     renderer.drawFrame(world);
     if (headlessFrames >= 0 && ++frames >= headlessFrames) break;

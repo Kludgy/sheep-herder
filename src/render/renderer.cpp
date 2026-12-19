@@ -87,10 +87,7 @@ bool Renderer::shouldClose() const {
 }
 
 void Renderer::drawFrame(const sim::World& world) {
-  // Raycast the cursor onto the ground plane and push it into the simulation.
-  const sim::Position cursor = cursorGroundPosition();
-  auto& mutableWorld = const_cast<sim::World&>(world);
-  mutableWorld.setCursor(cursor.x, cursor.z);
+  // Rendering-only: the caller owns pushing cursor input into the simulation.
   const auto& reg = world.registry();
 
   BeginDrawing();
