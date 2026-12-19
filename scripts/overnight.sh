@@ -17,6 +17,7 @@ VERIFY_CMD="cmake --build build -j12 && ctest --test-dir build --output-on-failu
 
 while grep -q "^- \[ \]" PLAN.md; do
     NEXT_TASK=$(grep -m 1 "^- \[ \]" PLAN.md | sed 's/^- \[ \] //')
+    CORE_FILES=$(find src tests -maxdepth 2 -type f)
     echo "=========================================="
     echo "Starting Task: $NEXT_TASK"
     echo "=========================================="
@@ -25,9 +26,9 @@ while grep -q "^- \[ \]" PLAN.md; do
           --yes \
           --no-auto-commits \
           --auto-test \
-          --test-cmd "$VERIFY_CMD" \
-          --message "Read AGENTS.md and PLAN.md. Implement ONLY this single unchecked task: '$NEXT_TASK'. Keep src/sim/ free of raylib headers, add Catch2 unit tests if simulation logic changed, ensure build/tests/headless smoke check pass, and mark the task [x] in PLAN.md." \
-          AGENTS.md PLAN.md src/ tests/
+          --test-cmd "bash -c 'set -o pipefail; ($VERIFY_CMD) 2>&1 | tail -n 50'" \
+          --message "Read AGENTS.md and PLAN.md. Implement ONLY this single unchecked task: '$NEXT_TASK'. Do not ask to add more files—all project source files are already in chat. Keep src/sim/ free of raylib headers, add Catch2 unit tests if simulation logic changed, ensure build/tests/headless smoke check pass, and mark the task [x] in PLAN.md." \
+          AGENTS.md PLAN.md $CORE_FILES
 
     if ! eval "$VERIFY_CMD"; then
         echo "ERROR: Task '$NEXT_TASK' failed final verification. Reverting working tree and stopping."
