@@ -142,7 +142,7 @@ void World::update(float dt) {
 
   // Pay out once, then advance to the next level (which resets the quota).
   if (levelComplete()) {
-    addMoney(config_.payout);
+    addMoney(config_.payout * static_cast<float>(level_));
     startLevel(level_ + 1);
   }
 }
