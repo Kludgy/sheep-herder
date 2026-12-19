@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <vector>
 
 namespace sim {
 
@@ -54,6 +55,36 @@ void chaseNearestSheep(entt::registry& registry, float dt) {
     const float step = std::min(wolf.speed * dt, dist);
     pos.x += dx / dist * step;
     pos.z += dz / dist * step;
+  }
+}
+
+void resolveWolfCatches(entt::registry& registry) {
+  // Snapshot the wolves first: destroying a sheep must not invalidate an
+  // in-flight view iteration.
+  std::vector<entt::entity> wolves;
+  for (const auto [e, wolf, pos] : registry.view<Wolf, Position>().each()) {
+    (void)wolf;
+    (void)pos;
+    wolves.push_back(e);
+  }
+
+  constexpr float kCatchDistSq = kWolfCatchRadius * kWolfCatchRadius;
+
+  for (entt::entity w : wolves) {
+    if (registry.get<Wolf>(w).cooldown > 0.0f) continue;
+
+    const entt::entity target = findNearestSheep(registry, registry.get<Position>(w));
+    if (target == entt::null) break;
+
+    const auto& tp = registry.get<Position>(target);
+    const auto& wp = registry.get<Position>(w);
+    const float dx = tp.x - wp.x;
+    const float dz = tp.z - wp.z;
+
+    if (dx * dx + dz * dz <= kCatchDistSq) {
+      registry.destroy(target);
+      registry.get<Wolf>(w).cooldown = kWolfHuntCooldown;
+    }
   }
 }
 
