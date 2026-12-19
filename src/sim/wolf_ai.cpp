@@ -88,4 +88,10 @@ void resolveWolfCatches(entt::registry& registry) {
   }
 }
 
+void updateWolves(entt::registry& registry, float dt) {
+  tickWolfCooldowns(registry, dt);
+  chaseNearestSheep(registry, dt);
+  resolveWolfCatches(registry);
+}
+
 }  // namespace sim
