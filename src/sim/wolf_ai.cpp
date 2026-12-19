@@ -1,6 +1,7 @@
 #include "sim/wolf_ai.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 
 namespace sim {
@@ -35,6 +36,25 @@ entt::entity findNearestSheep(const entt::registry& registry, const Position& fr
     }
   }
   return best;
+}
+
+void chaseNearestSheep(entt::registry& registry, float dt) {
+  for (auto [e, wolf, pos] : registry.view<Wolf, Position>().each()) {
+    if (wolf.cooldown > 0.0f) continue;
+
+    const entt::entity target = findNearestSheep(registry, pos);
+    if (target == entt::null) continue;
+
+    const auto& tp = registry.get<Position>(target);
+    const float dx = tp.x - pos.x;
+    const float dz = tp.z - pos.z;
+    const float dist = std::sqrt(dx * dx + dz * dz);
+    if (dist <= 0.0f) continue;
+
+    const float step = std::min(wolf.speed * dt, dist);
+    pos.x += dx / dist * step;
+    pos.z += dz / dist * step;
+  }
 }
 
 }  // namespace sim
