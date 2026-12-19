@@ -133,6 +133,7 @@ void World::update(float dt) {
   updatePlayerMarker();
   flee(dt);
   flock(dt);
+  updateWolves(registry_, dt);
   graze(dt);
   resolveMerges();
 
