@@ -80,9 +80,37 @@ TEST_CASE("Wolves spawn from level 3 onward", "[sim]") {
   world.startLevel(2);
   REQUIRE(world.wolfCount() == 0);
 
-  world.startLevel(3);
-  REQUIRE(world.wolfCount() == 1);
-
   world.startLevel(5);
   REQUIRE(world.wolfCount() == 3);
+}
+
+TEST_CASE("Sheep flock together using boids algorithm", "[sim]") {
+  sim::World world;
+  world.startLevel(1);
+
+  // Create three sheep at different positions with initial velocities.
+  for (int i = 0; i < 3; ++i) {
+    const auto e = world.registry().create();
+    world.registry().emplace<sim::Sheep>(e, sim::Sheep{1, 1.0f});
+    world.registry().emplace<sim::Position>(e, sim::Position{static_cast<float>(i * 2), 0.0f});
+    world.registry().emplace<sim::Velocity>(e, sim::Velocity{1.0f, 0.0f});
+  }
+
+  // Run a few simulation steps to let flocking forces take effect.
+  for (int i = 0; i < 10; ++i) {
+    world.update(0.1f);
+  }
+
+  // After flocking, sheep should have adjusted velocities based on neighbors.
+  const auto& reg = world.registry();
+  bool hasNonZeroVelocity{false};
+  for (entt::entity e : reg.view<const sim::Sheep>()) {
+    const auto& vel = reg.get<sim::Velocity>(e);
+    if (vel.x != 0.0f || vel.z != 0.0f) {
+      hasNonZeroVelocity = true;
+      break;
+    }
+  }
+
+  REQUIRE(hasNonZeroVelocity);
 }

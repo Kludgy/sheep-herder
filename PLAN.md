@@ -9,7 +9,7 @@
 
 ## Phase 1 - Flock and player input
 - [x] Ground-plane cursor raycast and player marker
-- [ ] Boids flocking (separation, alignment, cohesion)
+- [x] Boids flocking (separation, alignment, cohesion)
 - [ ] Flee behaviour away from the cursor
 
 ## Phase 2 - Economy and merging

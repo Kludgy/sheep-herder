@@ -52,6 +52,7 @@ class World {
   const entt::registry& registry() const { return registry_; }
 
  private:
+  void flock(float dt);
   void graze(float dt);
   void resolveMerges();
   void updatePlayerMarker();

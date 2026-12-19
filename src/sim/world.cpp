@@ -1,6 +1,7 @@
 #include "sim/world.hpp"
 
 #include <algorithm>
+#include <vector>
 
 #include "sim/components.hpp"
 
@@ -123,10 +124,103 @@ void World::updatePlayerMarker() {
 void World::update(float dt) {
   if (dt <= 0.0f) return;
   updatePlayerMarker();
+  flock(dt);
   graze(dt);
   resolveMerges();
   if (levelComplete()) {
     addMoney(config_.payout);
+  }
+}
+
+void World::flock(float dt) {
+  // Boids algorithm: separation, alignment, cohesion for sheep entities.
+  constexpr float kSeparationRadius = 1.5f;
+  constexpr float kAlignmentRadius = 3.0f;
+  constexpr float kCohesionRadius = 4.0f;
+  constexpr float kSeparationWeight = 2.0f;
+  constexpr float kAlignmentWeight = 1.0f;
+  constexpr float kCohesionWeight = 1.0f;
+
+  // Collect sheep positions and velocities for neighbor queries.
+  std::vector<entt::entity> sheepEntities;
+  for (entt::entity e : registry_.view<Sheep, Position, Velocity>()) {
+    sheepEntities.push_back(e);
+  }
+
+  if (sheepEntities.empty()) return;
+
+  // Compute steering forces for each sheep.
+  for (entt::entity e : sheepEntities) {
+    const auto& pos = registry_.get<Position>(e);
+    const auto& vel = registry_.get<Velocity>(e);
+
+    float separationX{0.0f}, separationZ{0.0f};
+    int separationCount{0};
+    float alignmentVx{0.0f}, alignmentVz{0.0f};
+    int alignmentCount{0};
+    float cohesionCenterX{0.0f}, cohesionCenterZ{0.0f};
+    int cohesionCount{0};
+
+    // Accumulate neighbor contributions within each radius.
+    for (entt::entity other : sheepEntities) {
+      if (other == e) continue;
+
+      const auto& otherPos = registry_.get<Position>(other);
+      const auto& otherVel = registry_.get<Velocity>(other);
+
+      const float dx = pos.x - otherPos.x;
+      const float dz = pos.z - otherPos.z;
+      const float distSq = dx * dx + dz * dz;
+
+      // Separation: steer away from close neighbors.
+      if (distSq > 0.0f && distSq < kSeparationRadius * kSeparationRadius) {
+        separationX += dx / distSq;
+        separationZ += dz / distSq;
+        ++separationCount;
+      }
+
+      // Alignment: match velocity of nearby sheep.
+      if (distSq < kAlignmentRadius * kAlignmentRadius) {
+        alignmentVx += otherVel.x;
+        alignmentVz += otherVel.z;
+        ++alignmentCount;
+      }
+
+      // Cohesion: steer toward center of mass of local flock.
+      if (distSq < kCohesionRadius * kCohesionRadius) {
+        cohesionCenterX += otherPos.x;
+        cohesionCenterZ += otherPos.z;
+        ++cohesionCount;
+      }
+    }
+
+    // Apply separation force.
+    auto& steer = registry_.get<Velocity>(e);
+    if (separationCount > 0) {
+      steer.x += kSeparationWeight * separationX / static_cast<float>(separationCount);
+      steer.z += kSeparationWeight * separationZ / static_cast<float>(separationCount);
+    }
+
+    // Apply alignment force.
+    if (alignmentCount > 0) {
+      const float avgVx = alignmentVx / static_cast<float>(alignmentCount);
+      const float avgVz = alignmentVz / static_cast<float>(alignmentCount);
+      steer.x += kAlignmentWeight * (avgVx - vel.x);
+      steer.z += kAlignmentWeight * (avgVz - vel.z);
+    }
+
+    // Apply cohesion force.
+    if (cohesionCount > 0) {
+      const float centerX = cohesionCenterX / static_cast<float>(cohesionCount);
+      const float centerZ = cohesionCenterZ / static_cast<float>(cohesionCount);
+      steer.x += kCohesionWeight * (centerX - pos.x);
+      steer.z += kCohesionWeight * (centerZ - pos.z);
+    }
+
+    // Integrate position from velocity.
+    auto& updatedPos = registry_.get<Position>(e);
+    updatedPos.x += vel.x * dt;
+    updatedPos.z += vel.z * dt;
   }
 }
 
