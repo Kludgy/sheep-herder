@@ -36,6 +36,17 @@ void drawWolves(const entt::registry& reg) {
       });
 }
 
+// Single source of truth for the isometric orthographic camera.
+Camera3D makeCamera() {
+  Camera3D camera{};
+  camera.position = {12.0f, 12.0f, 12.0f};
+  camera.target = {0.0f, 0.0f, 0.0f};
+  camera.up = {0.0f, 1.0f, 0.0f};
+  camera.fovy = 30.0f;
+  camera.projection = CAMERA_ORTHOGRAPHIC;
+  return camera;
+}
+
 }  // namespace
 
 bool Renderer::init(int width, int height, const char* title) {
@@ -45,12 +56,7 @@ bool Renderer::init(int width, int height, const char* title) {
   if (!IsWindowReady()) return false;
   SetTargetFPS(60);
 
-  Camera3D camera{};
-  camera.position = {12.0f, 12.0f, 12.0f};
-  camera.target = {0.0f, 0.0f, 0.0f};
-  camera.up = {0.0f, 1.0f, 0.0f};
-  camera.fovy = 30.0f;
-  camera.projection = CAMERA_ORTHOGRAPHIC;
+  // The camera is built on demand by makeCamera(); nothing to keep here.
   return true;
 }
 
@@ -65,12 +71,7 @@ sim::CursorSample Renderer::cursorScreenPosition() const {
 
 sim::Position Renderer::cursorGroundPosition() const {
   // Build a ray from the camera through the mouse position on screen.
-  Camera3D cam{};
-  cam.position = {12.0f, 12.0f, 12.0f};
-  cam.target = {0.0f, 0.0f, 0.0f};
-  cam.up = {0.0f, 1.0f, 0.0f};
-  cam.fovy = 30.0f;
-  cam.projection = CAMERA_ORTHOGRAPHIC;
+  const Camera3D cam = makeCamera();
 
   const auto sample = cursorScreenPosition();
   const Ray ray = GetScreenToWorldRay({sample.screenX, sample.screenY}, cam);
@@ -93,12 +94,7 @@ void Renderer::drawFrame(const sim::World& world) {
   BeginDrawing();
   ClearBackground(RAYWHITE);
 
-  Camera3D camera{};
-  camera.position = {12.0f, 12.0f, 12.0f};
-  camera.target = {0.0f, 0.0f, 0.0f};
-  camera.up = {0.0f, 1.0f, 0.0f};
-  camera.fovy = 30.0f;
-  camera.projection = CAMERA_ORTHOGRAPHIC;
+  const Camera3D camera = makeCamera();
   BeginMode3D(camera);
 
   DrawGrid(20, 1.0f);
