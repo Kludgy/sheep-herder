@@ -46,6 +46,10 @@ FetchContent_MakeAvailable(Catch2)
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(-fmax-errors=3)
+endif()
+
 # --- sheep_sim: headless simulation library ---------------------------
 add_library(sheep_sim STATIC
   src/sim/world.cpp
@@ -83,8 +87,4 @@ if(NOT EMSCRIPTEN)
   target_link_libraries(test_sim PRIVATE sheep_sim Catch2::Catch2WithMain)
 
   catch_discover_tests(test_sim)
-endif()
-
-if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    add_compile_options(-fmax-errors=3)
 endif()
