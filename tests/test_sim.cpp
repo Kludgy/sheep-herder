@@ -291,3 +291,36 @@ TEST_CASE("wolf moves toward nearest sheep at its speed", "[sim]") {
     REQUIRE(wolfPos.z == Catch::Approx(0.0f));
   }
 }
+
+TEST_CASE("wolf eats one sheep on contact then enters 30s cooldown", "[sim]") {
+  entt::registry reg;
+
+  const auto wolf = reg.create();
+  reg.emplace<sim::Wolf>(wolf);
+  reg.emplace<sim::Position>(wolf, sim::Position{0.0f, 0.0f});
+
+  // Sheep inside the catch radius...
+  const auto nearSheep = reg.create();
+  reg.emplace<sim::Sheep>(nearSheep, sim::Sheep{1, 1.0f});
+  reg.emplace<sim::Position>(nearSheep, sim::Position{0.2f, 0.0f});
+
+  // ...and one safely out of reach.
+  const auto farSheep = reg.create();
+  reg.emplace<sim::Sheep>(farSheep, sim::Sheep{1, 1.0f});
+  reg.emplace<sim::Position>(farSheep, sim::Position{8.0f, 0.0f});
+
+  sim::resolveWolfCatches(reg);
+
+  REQUIRE(reg.view<sim::Sheep>().size() == 1);
+  REQUIRE_FALSE(reg.valid(nearSheep));
+  REQUIRE(reg.get<sim::Wolf>(wolf).cooldown == Catch::Approx(sim::kWolfHuntCooldown));
+
+  // While the cooldown runs, another nearby sheep must survive.
+  const auto extraSheep = reg.create();
+  reg.emplace<sim::Sheep>(extraSheep, sim::Sheep{1, 1.0f});
+  reg.emplace<sim::Position>(extraSheep, sim::Position{0.1f, 0.0f});
+
+  sim::resolveWolfCatches(reg);
+
+  REQUIRE(reg.view<sim::Sheep>().size() == 2);
+}
