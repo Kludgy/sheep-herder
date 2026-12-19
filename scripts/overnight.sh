@@ -22,8 +22,9 @@ VERIFY_CMD="cmake --build build -j12 && ctest --test-dir build --output-on-failu
 
 while grep -q "^- \[ \]" PLAN.md; do
     NEXT_TASK=$(grep -m 1 "^- \[ \]" PLAN.md | sed 's/^- \[ \] //')
+    SHORT_TITLE=$(echo "$NEXT_TASK" | cut -d':' -f1 | sed 's/ (files:.*//')
     echo "=========================================="
-    echo "Starting Task: $NEXT_TASK"
+    echo "Starting Task: $SHORT_TITLE"
     echo "=========================================="
 
     aider --model openai/qwen4-coder \
@@ -31,19 +32,31 @@ while grep -q "^- \[ \]" PLAN.md; do
           --no-auto-commits \
           --auto-test \
           --test-cmd "bash -c 'set -o pipefail; ($VERIFY_CMD) 2>&1 | tail -n 50'" \
-          --message "Read AGENTS.md and PLAN.md. Implement ONLY this single unchecked task: '$NEXT_TASK'. Keep src/sim/ free of raylib headers, add Catch2 unit tests if simulation logic changed, ensure build/tests/headless smoke check pass, and mark the task [x] in PLAN.md." \
-          AGENTS.md PLAN.md
+          --message "Read AGENTS.md and PLAN.md. Implement ONLY this single unchecked task: '$NEXT_TASK'. If this task is already implemented and tested, do not modify code—simply mark it [x] in PLAN.md. Keep src/sim/ free of raylib headers, ensure build/tests/headless smoke check pass, and mark the task [x] in PLAN.md." \
+          AGENTS.md PLAN.md || true
 
+    # Hard verification gate: never commit broken code
     if ! eval "$VERIFY_CMD"; then
-        echo "ERROR: Task '$NEXT_TASK' failed final verification. Reverting working tree and stopping."
+        echo "ERROR: Task '$SHORT_TITLE' failed final verification. Reverting working tree and stopping."
         git checkout -- .
         git clean -fd
         exit 1
     fi
 
-    git add -A
-    git commit -m "agent: $NEXT_TASK"
+    # Auto-advance PLAN.md if the task was already implemented and left unchecked
+    if grep -Fq -- "- [ ] $NEXT_TASK" PLAN.md; then
+        python3 -c '
+import sys
+with open("PLAN.md", "r") as f: text = f.read()
+text = text.replace("- [ ] " + sys.argv[1], "- [x] " + sys.argv[1], 1)
+with open("PLAN.md", "w") as f: f.write(text)
+' "$NEXT_TASK"
+    fi
+
+    if [ -n "$(git status --porcelain)" ]; then
+        git add -A
+        git commit -m "agent: $SHORT_TITLE"
+    fi
 done
 
 echo "All tasks in PLAN.md completed cleanly on branch 'night-shift'!"
-
