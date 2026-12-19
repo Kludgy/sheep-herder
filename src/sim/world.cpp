@@ -124,6 +124,7 @@ void World::updatePlayerMarker() {
 void World::update(float dt) {
   if (dt <= 0.0f) return;
   updatePlayerMarker();
+  flee(dt);
   flock(dt);
   graze(dt);
   resolveMerges();
@@ -222,6 +223,38 @@ void World::flock(float dt) {
     updatedPos.x += vel.x * dt;
     updatedPos.z += vel.z * dt;
   }
+}
+
+void World::flee(float dt) {
+  // Steer sheep away from the player/cursor position.
+  constexpr float kFleeRadius = 5.0f;
+  constexpr float kFleeWeight = 3.0f;
+
+  entt::entity cursor{entt::null};
+  for (auto e : registry_.view<const Player>()) {
+    cursor = e;
+    break;
+  }
+  if (cursor == entt::null) return;
+
+  const auto& cursorPos = registry_.get<Position>(cursor);
+
+  for (entt::entity e : registry_.view<Sheep, Position, Velocity>()) {
+    const auto& pos = registry_.get<Position>(e);
+    float dx = pos.x - cursorPos.x;
+    float dz = pos.z - cursorPos.z;
+    const float distSq = dx * dx + dz * dz;
+
+    if (distSq > 0.0f && distSq < kFleeRadius * kFleeRadius) {
+      auto& vel = registry_.get<Velocity>(e);
+      // Inverse-distance repulsion: stronger when closer.
+      const float invDist = 1.0f / std::sqrt(distSq);
+      vel.x += kFleeWeight * dx * invDist * invDist;
+      vel.z += kFleeWeight * dz * invDist * invDist;
+    }
+  }
+
+  (void)dt;  // Position integration is owned by flock().
 }
 
 }  // namespace sim

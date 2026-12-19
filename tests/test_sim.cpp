@@ -84,6 +84,25 @@ TEST_CASE("Wolves spawn from level 3 onward", "[sim]") {
   REQUIRE(world.wolfCount() == 3);
 }
 
+TEST_CASE("Sheep flee away from the cursor position", "[sim]") {
+  sim::World world;
+  world.startLevel(1);
+
+  // Place a single sheep at origin.
+  const auto e = world.registry().create();
+  world.registry().emplace<sim::Sheep>(e, sim::Sheep{1, 1.0f});
+  world.registry().emplace<sim::Position>(e, sim::Position{0.0f, 0.0f});
+  world.registry().emplace<sim::Velocity>(e, sim::Velocity{0.0f, 0.0f});
+
+  // Put the cursor right next to the sheep so flee force kicks in.
+  world.setCursor(1.0f, 0.0f);
+  world.update(0.5f);
+
+  const auto& pos = world.registry().get<sim::Position>(e);
+  // Sheep should have been pushed away from cursor (negative x direction).
+  REQUIRE(pos.x < -0.01f);
+}
+
 TEST_CASE("Sheep flock together using boids algorithm", "[sim]") {
   sim::World world;
   world.startLevel(1);
