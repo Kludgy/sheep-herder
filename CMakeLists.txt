@@ -84,3 +84,7 @@ if(NOT EMSCRIPTEN)
 
   catch_discover_tests(test_sim)
 endif()
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(-fmax-errors=3)
+endif()
