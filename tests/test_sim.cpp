@@ -56,6 +56,63 @@ TEST_CASE("Ten tier-1 sheep merge into one tier-2 sheep", "[sim]") {
   REQUIRE(world.sheepCountOfTier(2) == 1);
 }
 
+TEST_CASE("Ten tier-2 sheep merge into one tier-3 sheep", "[sim]") {
+  sim::World world;
+  world.startLevel(1);
+
+  // Fund the flock explicitly so the test does not depend on starting capital.
+  constexpr int kSheepPrice = 5;
+  world.addMoney(static_cast<float>(kSheepPrice) * 10.0f);
+  for (int i = 0; i < 10; ++i) world.buySheep(2);
+  REQUIRE(world.sheepCountOfTier(2) == 10);
+
+  world.update(0.001f);
+
+  REQUIRE(world.sheepCount() == 1);
+  REQUIRE(world.sheepCountOfTier(2) == 0);
+  REQUIRE(world.sheepCountOfTier(3) == 1);
+
+  // The survivor keeps the tier-3 grazing speed.
+  const auto& reg = world.registry();
+  float speed = 0.0f;
+  for (entt::entity e : reg.view<const sim::Sheep>()) {
+    speed = reg.get<sim::Sheep>(e).grazeSpeed;
+  }
+  REQUIRE(speed == Catch::Approx(4.0f));
+}
+
+TEST_CASE("100 tier-1 sheep cascade into a single tier-3 sheep", "[sim]") {
+  sim::World world;
+  world.startLevel(1);
+
+  // Fund the flock: startLevel() only grants enough capital for ~10 sheep.
+  constexpr int kSheepPrice = 5;
+  world.addMoney(static_cast<float>(kSheepPrice) * 100.0f);
+  for (int i = 0; i < 100; ++i) world.buySheep(1);
+  REQUIRE(world.sheepCountOfTier(1) == 100);
+
+  // One step is enough: resolveMerges() loops until no tier can merge.
+  world.update(0.001f);
+
+  REQUIRE(world.sheepCount() == 1);
+  REQUIRE(world.sheepCountOfTier(1) == 0);
+  REQUIRE(world.sheepCountOfTier(2) == 0);
+  REQUIRE(world.sheepCountOfTier(3) == 1);
+}
+
+TEST_CASE("Merging does not trigger a level payout", "[sim]") {
+  sim::World world;
+  world.startLevel(1);
+
+  const float moneyBefore = world.money();
+  for (int i = 0; i < 10; ++i) world.buySheep(1);
+  world.update(0.001f);
+
+  // Quota is untouched by merging, so no payout should have been awarded.
+  REQUIRE_FALSE(world.levelComplete());
+  REQUIRE(world.money() == Catch::Approx(moneyBefore - 50.0f));
+}
+
 TEST_CASE("Tier N grazes at 2^(N-1) speed", "[sim]") {
   sim::World world;
   world.startLevel(1);

@@ -85,14 +85,19 @@ void World::resolveMerges() {
   // Collapse 10 sheep of tier N into 1 sheep of tier N+1, repeatedly.
   for (int tier = 1; tier < 24; ++tier) {
     while (sheepCountOfTier(tier) >= kMergeThreshold) {
-      int consumed = 0;
+      // Collect victims first: destroying entities straight out of a view
+      // invalidates the iteration and skips sheep.
+      std::vector<entt::entity> victims;
+      victims.reserve(kMergeThreshold);
       for (entt::entity e : registry_.view<Sheep>()) {
         if (registry_.get<Sheep>(e).tier == tier) {
-          registry_.destroy(e);
-          if (++consumed == kMergeThreshold) break;
+          victims.push_back(e);
+          if (victims.size() == static_cast<std::size_t>(kMergeThreshold)) break;
         }
       }
-      if (consumed < kMergeThreshold) break;
+      if (victims.size() != static_cast<std::size_t>(kMergeThreshold)) break;
+
+      for (entt::entity e : victims) registry_.destroy(e);
 
       const auto survivor = registry_.create();
       registry_.emplace<Sheep>(survivor,
@@ -134,8 +139,11 @@ void World::update(float dt) {
   flock(dt);
   graze(dt);
   resolveMerges();
+
+  // Pay out once, then advance to the next level (which resets the quota).
   if (levelComplete()) {
     addMoney(config_.payout);
+    startLevel(level_ + 1);
   }
 }
 

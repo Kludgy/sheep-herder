@@ -14,7 +14,7 @@
 
 ## Phase 2 - Economy and merging
 - [x] Buy Tier 1 sheep with money
-- [ ] Auto-merge 10 tier-N sheep into 1 tier-(N+1) sheep (add Catch2 test for Tier 2 -> Tier 3 and cascading 100 Tier 1 -> Tier 3 in tests/test_sim.cpp; avoid erasing from std::vector while iterating)
+- [x] Auto-merge 10 tier-N sheep into 1 tier-(N+1) sheep (add Catch2 test for Tier 2 -> Tier 3 and cascading 100 Tier 1 -> Tier 3 in tests/test_sim.cpp; avoid erasing from std::vector while iterating)
 - [ ] Level payout scaling and level advance on quota 0
 
 ## Phase 3 - Wolves
