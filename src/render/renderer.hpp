@@ -24,6 +24,8 @@ class Renderer {
   sim::Position cursorGroundPosition() const;
 
  private:
+  // Draws the 2D overlay (level / grass / money) on top of the 3D view.
+  void drawHud(const sim::World& world) const;
   int width_{1280};
   int height_{720};
 };

@@ -87,6 +87,12 @@ bool Renderer::shouldClose() const {
   return WindowShouldClose();
 }
 
+void Renderer::drawHud(const sim::World& world) const {
+  DrawText(TextFormat("Level %d  Grass %.1f  Money %.0f", world.level(),
+                      world.grassQuota(), world.money()),
+           12, 12, 20, DARKGRAY);
+}
+
 void Renderer::drawFrame(const sim::World& world) {
   // Rendering-only: the caller owns pushing cursor input into the simulation.
   const auto& reg = world.registry();
@@ -110,9 +116,7 @@ void Renderer::drawFrame(const sim::World& world) {
 
   EndMode3D();
 
-  DrawText(TextFormat("Level %d  Grass %.1f  Money %.0f", world.level(),
-                      world.grassQuota(), world.money()),
-           12, 12, 20, DARKGRAY);
+  drawHud(world);
 
   EndDrawing();
 }
