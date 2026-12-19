@@ -324,3 +324,27 @@ TEST_CASE("wolf eats one sheep on contact then enters 30s cooldown", "[sim]") {
 
   REQUIRE(reg.view<sim::Sheep>().size() == 2);
 }
+
+TEST_CASE("wolves approach sheep during world update", "[sim]") {
+  sim::World world;
+  // Level 3 spawns max(0, level - 2) == 1 wolf at (12, 12).
+  world.startLevel(3);
+  REQUIRE(world.wolfCount() == 1);
+
+  // The purchased sheep lands near the origin, far outside kWolfCatchRadius.
+  world.buySheep(1);
+  REQUIRE(world.sheepCount() == 1);
+
+  world.update(0.5f);
+
+  REQUIRE(world.wolfCount() == 1);
+  for (entt::entity e : world.registry().view<sim::Wolf, sim::Position>()) {
+    const auto& pos = world.registry().get<sim::Position>(e);
+    // The wolf must have closed the distance toward the sheep...
+    REQUIRE(pos.x < 12.0f);
+    REQUIRE(pos.z < 12.0f);
+  }
+
+  // ...but not caught it in a single half-second step.
+  REQUIRE(world.sheepCount() == 1);
+}
