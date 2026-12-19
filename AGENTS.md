@@ -37,3 +37,9 @@ Before considering ANY task complete, run and pass both commands with exit code 
 - **Wolves (Level 3+)**:
   - Starting on Level 3, spawn `max(0, level - 2)` wolves per level.
   - Wolves chase the nearest sheep. On contact, the wolf permanently deletes that sheep from the flock and enters a `30.0s` hunting cooldown before it can chase/eat again.
+
+## Local Worker Profile & Task-Slicing Rules
+- **Worker Runtime**: Local `Qwen4-35B-A3B` (4-bit MoE, `--reasoning off`, 32k context, max 3 Aider reflection turns per task).
+- **Keep C++ Simple**: Prefer explicit structs, plain loops, and concrete helper methods over complex EnTT template metaprogramming.
+- **Explicit File & Signature Scoping**: Every `- [ ]` item in `PLAN.md` MUST list `(files: path1, path2)` (max 2 files) and include exact function signatures or Raylib 5.5 API names when introducing new calls.
+- **Strict Layer Split**: Never combine `src/sim/` logic and `src/render/` drawing in the same task checkbox.
