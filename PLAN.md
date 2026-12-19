@@ -18,7 +18,7 @@
 - [x] Level payout scaling and level advance on quota 0: in src/sim/world.cpp, when grassQuota_ <= 0.0f during update(), add scaled payout (config_.payout * level_) to money_ and immediately call startLevel(level_ + 1) (scaling grassQuota and payout upward); update Catch2 tests in tests/test_sim.cpp to assert money() increased and level() == 2 after quota reaches 0 (files: src/sim/world.hpp, src/sim/world.cpp, tests/test_sim.cpp)
 
 ## Phase 3 - Wolves
-- [ ] Spawn `max(0, level - 2)` wolves from level 3
+- [x] Spawn `max(0, level - 2)` wolves from level 3
 - [ ] Wolf chase nearest sheep
 - [ ] Delete sheep on contact, 30.0s hunting cooldown
 
