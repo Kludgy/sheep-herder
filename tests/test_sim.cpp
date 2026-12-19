@@ -2,6 +2,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "sim/components.hpp"
+#include "sim/wolf_ai.hpp"
 #include "sim/world.hpp"
 
 TEST_CASE("World starts a level with a grass quota", "[sim]") {
@@ -229,4 +230,18 @@ TEST_CASE("Sheep flock together using boids algorithm", "[sim]") {
   }
 
   REQUIRE(hasNonZeroVelocity);
+}
+
+TEST_CASE("wolf cooldown ticks down and clamps at zero", "[sim]") {
+  entt::registry reg;
+  const auto e = reg.create();
+  reg.emplace<sim::Wolf>(e);
+  reg.get<sim::Wolf>(e).cooldown = 5.0f;
+
+  sim::tickWolfCooldowns(reg, 2.0f);
+  REQUIRE(reg.get<sim::Wolf>(e).cooldown == Catch::Approx(3.0f));
+
+  // Over-ticking must clamp at zero rather than go negative.
+  sim::tickWolfCooldowns(reg, 10.0f);
+  REQUIRE(reg.get<sim::Wolf>(e).cooldown == Catch::Approx(0.0f));
 }
