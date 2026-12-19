@@ -43,3 +43,4 @@ Before considering ANY task complete, run and pass both commands with exit code 
 - **Keep C++ Simple**: Prefer explicit structs, plain loops, and concrete helper methods over complex EnTT template metaprogramming.
 - **Explicit File & Signature Scoping**: Every `- [ ]` item in `PLAN.md` MUST list `(files: path1, path2)` (max 2 files) and include exact function signatures or Raylib 5.5 API names when introducing new calls.
 - **Strict Layer Split**: Never combine `src/sim/` logic and `src/render/` drawing in the same task checkbox.
+- **Behavior-Tested Tasks**: Never leave an untested stub—every `src/sim/` task MUST implement a complete gameplay behavior (including any private helpers it needs) AND add a Catch2 `TEST_CASE` asserting its observable state change through the public simulation API in the same task.
