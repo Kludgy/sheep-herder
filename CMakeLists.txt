@@ -53,6 +53,7 @@ endif()
 # --- sheep_sim: headless simulation library ---------------------------
 add_library(sheep_sim STATIC
   src/sim/world.cpp
+  src/sim/wolf_ai.cpp
 )
 target_include_directories(sheep_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(sheep_sim PUBLIC EnTT::EnTT)

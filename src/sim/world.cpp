@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "sim/components.hpp"
+#include "sim/wolf_ai.hpp"
 
 namespace sim {
 namespace {
@@ -36,12 +37,7 @@ void World::startLevel(int level) {
 void World::addMoney(float amount) { money_ += amount; }
 
 void World::spawnWolves() {
-  for (int i = 0; i < config_.wolves; ++i) {
-    const auto e = registry_.create();
-    registry_.emplace<Wolf>(e);
-    registry_.emplace<Position>(e);
-    registry_.emplace<Velocity>(e);
-  }
+  spawnWolfEntities(registry_, config_.wolves);
 }
 
 bool World::canBuySheep() const {
