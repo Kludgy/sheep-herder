@@ -4,6 +4,8 @@
 
 #include <entt/entt.hpp>
 
+#include "sim/components.hpp"
+
 namespace sim {
 
 // Tunables for the incremental herding loop.
@@ -34,6 +36,10 @@ class World {
   std::size_t sheepCountOfTier(int tier) const;
   std::size_t wolfCount() const;
 
+  // Cursor position on the ground plane, updated each frame by the game layer.
+  void setCursor(float x, float z);
+  sim::Position cursorPosition() const { return cursor_; }
+
   // Mutators used by the game layer.
   void startLevel(int level);
   void buySheep(int tier);
@@ -48,8 +54,10 @@ class World {
  private:
   void graze(float dt);
   void resolveMerges();
+  void updatePlayerMarker();
 
   entt::registry registry_;
+  Position cursor_{};
   LevelConfig config_{};
   float grassQuota_{0.0f};
   float money_{0.0f};

@@ -8,7 +8,7 @@
 - [x] `test_sim` Catch2 target registered with ctest
 
 ## Phase 1 - Flock and player input
-- [ ] Ground-plane cursor raycast and player marker
+- [x] Ground-plane cursor raycast and player marker
 - [ ] Boids flocking (separation, alignment, cohesion)
 - [ ] Flee behaviour away from the cursor
 

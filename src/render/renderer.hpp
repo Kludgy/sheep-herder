@@ -1,5 +1,6 @@
 #pragma once
 
+#include "sim/components.hpp"
 #include "sim/world.hpp"
 
 namespace render {
@@ -15,6 +16,12 @@ class Renderer {
 
   // True once the window was asked to close.
   bool shouldClose() const;
+
+  // Screen-space position of the mouse cursor, in pixels from the top-left.
+  sim::CursorSample cursorScreenPosition() const;
+
+  // Raycasts the current mouse position onto the y=0 ground plane.
+  sim::Position cursorGroundPosition() const;
 
  private:
   int width_{1280};

@@ -96,8 +96,33 @@ void World::resolveMerges() {
   }
 }
 
+void World::setCursor(float x, float z) { cursor_ = Position{x, z}; }
+
+void World::updatePlayerMarker() {
+  // Ensure exactly one Player-tagged entity exists and keep it at the cursor.
+  entt::entity player{entt::null};
+  for (auto e : registry_.view<const Player>()) {
+    if (player == entt::null) {
+      player = e;
+    } else {
+      registry_.destroy(e);
+    }
+  }
+
+  if (player == entt::null) {
+    player = registry_.create();
+    registry_.emplace<Player>(player);
+    registry_.emplace<Position>(player);
+  }
+
+  auto& pos = registry_.get<Position>(player);
+  pos.x = cursor_.x;
+  pos.z = cursor_.z;
+}
+
 void World::update(float dt) {
   if (dt <= 0.0f) return;
+  updatePlayerMarker();
   graze(dt);
   resolveMerges();
   if (levelComplete()) {

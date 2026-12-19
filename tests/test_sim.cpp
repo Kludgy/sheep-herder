@@ -50,6 +50,30 @@ TEST_CASE("Tier N grazes at 2^(N-1) speed", "[sim]") {
   REQUIRE(speed == Catch::Approx(4.0f));
 }
 
+TEST_CASE("Cursor position is stored and player marker follows it", "[sim]") {
+  sim::World world;
+  world.startLevel(1);
+
+  REQUIRE(world.cursorPosition().x == Catch::Approx(0.0f));
+  REQUIRE(world.cursorPosition().z == Catch::Approx(0.0f));
+
+  world.setCursor(3.5f, -2.0f);
+  world.update(0.001f);
+
+  REQUIRE(world.cursorPosition().x == Catch::Approx(3.5f));
+  REQUIRE(world.cursorPosition().z == Catch::Approx(-2.0f));
+
+  // Exactly one Player-tagged entity should exist at the cursor position.
+  int playerCount = 0;
+  for (entt::entity e : world.registry().view<const sim::Player>()) {
+    const auto& pos = world.registry().get<sim::Position>(e);
+    REQUIRE(pos.x == Catch::Approx(3.5f));
+    REQUIRE(pos.z == Catch::Approx(-2.0f));
+    ++playerCount;
+  }
+  REQUIRE(playerCount == 1);
+}
+
 TEST_CASE("Wolves spawn from level 3 onward", "[sim]") {
   sim::World world;
 

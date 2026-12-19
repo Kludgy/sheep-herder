@@ -28,7 +28,13 @@ struct Wolf {
   float cooldown{0.0f};  // seconds remaining before it may hunt again
 };
 
+// Screen-space sample of the mouse cursor, in pixels from the top-left corner.
+struct CursorSample {
+  float screenX{0.0f};
+  float screenY{0.0f};
+};
+
 // Marker for anything the player controls (the cursor raycast target).
-struct Player {} ;
+struct Player {};
 
 }  // namespace sim
