@@ -245,3 +245,49 @@ TEST_CASE("wolf cooldown ticks down and clamps at zero", "[sim]") {
   sim::tickWolfCooldowns(reg, 10.0f);
   REQUIRE(reg.get<sim::Wolf>(e).cooldown == Catch::Approx(0.0f));
 }
+
+TEST_CASE("wolf moves toward nearest sheep at its speed", "[sim]") {
+  SECTION("chases the closest of several sheep") {
+    entt::registry reg;
+
+    const auto wolf = reg.create();
+    reg.emplace<sim::Wolf>(wolf);
+    reg.emplace<sim::Position>(wolf, sim::Position{0.0f, 0.0f});
+
+    // Nearest sheep: 5 units away along +x.
+    const auto nearSheep = reg.create();
+    reg.emplace<sim::Sheep>(nearSheep, sim::Sheep{1, 1.0f});
+    reg.emplace<sim::Position>(nearSheep, sim::Position{5.0f, 0.0f});
+
+    // Distractor sheep: much farther away along +z.
+    const auto farSheep = reg.create();
+    reg.emplace<sim::Sheep>(farSheep, sim::Sheep{1, 1.0f});
+    reg.emplace<sim::Position>(farSheep, sim::Position{0.0f, 20.0f});
+
+    // Default Wolf speed is 3.0f, so one second moves it exactly 3 units.
+    sim::chaseNearestSheep(reg, 1.0f);
+
+    const auto& wolfPos = reg.get<sim::Position>(wolf);
+    REQUIRE(wolfPos.x == Catch::Approx(3.0f));
+    REQUIRE(wolfPos.z == Catch::Approx(0.0f));
+  }
+
+  SECTION("does not move while on cooldown") {
+    entt::registry reg;
+
+    const auto wolf = reg.create();
+    reg.emplace<sim::Wolf>(wolf);
+    reg.get<sim::Wolf>(wolf).cooldown = 5.0f;
+    reg.emplace<sim::Position>(wolf, sim::Position{0.0f, 0.0f});
+
+    const auto sheep = reg.create();
+    reg.emplace<sim::Sheep>(sheep, sim::Sheep{1, 1.0f});
+    reg.emplace<sim::Position>(sheep, sim::Position{5.0f, 0.0f});
+
+    sim::chaseNearestSheep(reg, 1.0f);
+
+    const auto& wolfPos = reg.get<sim::Position>(wolf);
+    REQUIRE(wolfPos.x == Catch::Approx(0.0f));
+    REQUIRE(wolfPos.z == Catch::Approx(0.0f));
+  }
+}
