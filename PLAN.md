@@ -13,7 +13,7 @@
 - [x] Flee behaviour away from the cursor
 
 ## Phase 2 - Economy and merging
-- [ ] Buy Tier 1 sheep with money
+- [x] Buy Tier 1 sheep with money
 - [ ] Auto-merge 10 tier-N sheep into 1 tier-(N+1) sheep
 - [ ] Level payout scaling and level advance on quota 0
 

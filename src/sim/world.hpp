@@ -40,6 +40,9 @@ class World {
   void setCursor(float x, float z);
   sim::Position cursorPosition() const { return cursor_; }
 
+  // True when money >= config_.sheepPrice (tier-1 price).
+  bool canBuySheep() const;
+
   // Mutators used by the game layer.
   void startLevel(int level);
   void buySheep(int tier);

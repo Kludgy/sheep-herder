@@ -13,16 +13,36 @@ TEST_CASE("World starts a level with a grass quota", "[sim]") {
   REQUIRE_FALSE(world.levelComplete());
 }
 
-TEST_CASE("Buying sheep grows the flock", "[sim]") {
+TEST_CASE("Buying sheep grows the flock and deducts money", "[sim]") {
   sim::World world;
   world.startLevel(1);
 
+  const float startingMoney = world.money();
+  REQUIRE(startingMoney > 0.0f);
   REQUIRE(world.sheepCount() == 0);
-  world.buySheep(1);
-  world.buySheep(1);
 
+  world.buySheep(1);
+  REQUIRE(world.money() == Catch::Approx(startingMoney - 5.0f));
+
+  world.buySheep(1);
   REQUIRE(world.sheepCount() == 2);
   REQUIRE(world.sheepCountOfTier(1) == 2);
+  REQUIRE(world.money() == Catch::Approx(startingMoney - 10.0f));
+}
+
+TEST_CASE("Cannot buy sheep without enough money", "[sim]") {
+  sim::World world;
+  world.startLevel(1);
+
+  // Drain all money.
+  while (world.canBuySheep()) world.buySheep(1);
+
+  REQUIRE_FALSE(world.canBuySheep());
+  const std::size_t countAfterDrain = world.sheepCount();
+
+  // Buying again should be a no-op.
+  world.buySheep(1);
+  REQUIRE(world.sheepCount() == countAfterDrain);
 }
 
 TEST_CASE("Ten tier-1 sheep merge into one tier-2 sheep", "[sim]") {

@@ -29,6 +29,7 @@ void World::startLevel(int level) {
   config_.wolves = std::max(0, level_ - 2);
   config_.payout = 10.0f * static_cast<float>(level_);
   grassQuota_ = 100.0f * static_cast<float>(level_);
+  money_ = 50.0f;  // Starting capital so the player can buy sheep.
   spawnWolves();
 }
 
@@ -43,8 +44,13 @@ void World::spawnWolves() {
   }
 }
 
+bool World::canBuySheep() const {
+  return money_ >= static_cast<float>(config_.sheepPrice);
+}
+
 void World::buySheep(int tier) {
-  if (tier < 1) return;
+  if (tier < 1 || !canBuySheep()) return;
+  money_ -= static_cast<float>(config_.sheepPrice);
   const auto e = registry_.create();
   registry_.emplace<Sheep>(e, Sheep{tier, grazeSpeedForTier(tier)});
   registry_.emplace<Position>(e);
