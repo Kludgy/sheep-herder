@@ -8,10 +8,14 @@
 namespace sim {
 
 void spawnWolfEntities(entt::registry& registry, int count) {
+  // Wolves enter on a grid anchored at (9, 9) stepping -1.5 units, so every
+  // spawn point stays inside the [-10, 10] arena for any realistic wolf count.
   for (int i = 0; i < count; ++i) {
     const auto e = registry.create();
     registry.emplace<Wolf>(e);
-    registry.emplace<Position>(e, Position{12.0f + 2.0f * static_cast<float>(i), 12.0f});
+    registry.emplace<Position>(
+        e, Position{9.0f - 1.5f * static_cast<float>(i % 12),
+                    9.0f - 1.5f * static_cast<float>(i / 12)});
     registry.emplace<Velocity>(e);
   }
 }

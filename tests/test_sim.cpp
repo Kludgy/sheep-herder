@@ -1,6 +1,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include "sim/arena.hpp"
 #include "sim/components.hpp"
 #include "sim/wolf_ai.hpp"
 #include "sim/world.hpp"
@@ -331,7 +332,7 @@ TEST_CASE("wolf eats one sheep on contact then enters 30s cooldown", "[sim]") {
 
 TEST_CASE("wolves approach sheep during world update", "[sim]") {
   sim::World world;
-  // Level 3 spawns max(0, level - 2) == 1 wolf at (12, 12).
+  // Level 3 spawns max(0, level - 2) == 1 wolf inside the arena.
   world.startLevel(3);
   REQUIRE(world.wolfCount() == 1);
 
@@ -345,10 +346,22 @@ TEST_CASE("wolves approach sheep during world update", "[sim]") {
   for (entt::entity e : world.registry().view<sim::Wolf, sim::Position>()) {
     const auto& pos = world.registry().get<sim::Position>(e);
     // The wolf must have closed the distance toward the sheep...
-    REQUIRE(pos.x < 12.0f);
-    REQUIRE(pos.z < 12.0f);
+    REQUIRE(pos.x < 9.0f);
+    REQUIRE(pos.z < 9.0f);
   }
 
   // ...but not caught it in a single half-second step.
   REQUIRE(world.sheepCount() == 1);
+}
+
+TEST_CASE("spawned wolves start inside the arena", "[sim]") {
+  entt::registry reg;
+  sim::spawnWolfEntities(reg, 30);
+
+  REQUIRE(reg.view<sim::Wolf>().size() == 30);
+
+  for (entt::entity e : reg.view<sim::Wolf, sim::Position>()) {
+    const auto& pos = reg.get<sim::Position>(e);
+    REQUIRE(sim::isInsideArena(pos));
+  }
 }
