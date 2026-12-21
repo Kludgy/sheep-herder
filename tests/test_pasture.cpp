@@ -1,6 +1,9 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+
 #include "sim/pasture.hpp"
 
 TEST_CASE("pasture starts full and maps world coordinates to tiles") {
@@ -28,4 +31,18 @@ TEST_CASE("pasture starts full and maps world coordinates to tiles") {
   const sim::Position c = sim::tileCenter(0, 0);
   REQUIRE(c.x == Catch::Approx(-9.0f));
   REQUIRE(c.z == Catch::Approx(-9.0f));
+}
+
+TEST_CASE("grazing reduces only the tile under the sheep") {
+  sim::Pasture p;
+  p.reset(2.0f);
+
+  REQUIRE(p.graze(-9.0f, -9.0f, 1.0f) == Catch::Approx(1.0f));
+  REQUIRE(p.tileAmount(0, 0) == Catch::Approx(0.5f));
+  REQUIRE(p.tileAmount(1, 0) == Catch::Approx(1.0f));
+
+  REQUIRE(p.graze(-9.0f, -9.0f, 10.0f) == Catch::Approx(1.0f));
+  REQUIRE(p.tileAmount(0, 0) == Catch::Approx(0.0f));
+
+  REQUIRE(p.graze(-9.0f, -9.0f, -1.0f) == Catch::Approx(0.0f));
 }
