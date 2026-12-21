@@ -5,6 +5,7 @@
 #include <entt/entt.hpp>
 
 #include "sim/components.hpp"
+#include "sim/pasture.hpp"
 
 namespace sim {
 
@@ -30,6 +31,14 @@ class World {
   float grassQuota() const { return grassQuota_; }
   float money() const { return money_; }
   bool levelComplete() const { return grassQuota_ <= 0.0f; }
+
+  // Pasture accessors and temporary helper to clear all grass.
+  const Pasture& pasture() const { return pasture_; }
+  Pasture& pasture() { return pasture_; }
+  void clearGrass() {
+    pasture_.clear();
+    grassQuota_ = 0.0f;
+  }
 
   // Flock queries.
   std::size_t sheepCount() const;
@@ -62,6 +71,7 @@ class World {
   void updatePlayerMarker();
 
   entt::registry registry_;
+  Pasture pasture_{};
   Position cursor_{};
   LevelConfig config_{};
   float grassQuota_{0.0f};
