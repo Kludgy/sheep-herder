@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -euo pipefail
 
 if [ -f .env ]; then
@@ -19,20 +20,53 @@ fi
 VERIFY_CMD="cmake --build build -j12 && ctest --test-dir build --output-on-failure && xvfb-run -a ./build/sheep_herder --headless-frames=3"
 
 while grep -q "^- \[ \]" PLAN.md; do
-    NEXT_TASK=$(grep -m 1 "^- \[ \]" PLAN.md | sed 's/^- \[ \] //')
-    SHORT_TITLE=$(echo "$NEXT_TASK" | cut -d':' -f1 | sed 's/ (files:.*//')
+    # 1. Grab the exact top-level checkbox line (for deterministic check-off)
+    TASK_LINE=$(grep -m 1 "^- \[ \]" PLAN.md)
+    NEXT_TASK="${TASK_LINE#- \[ \] }"
+    SHORT_TITLE=$(echo "$NEXT_TASK" | sed -E 's/[[:space:]]*\(files?:.*//; s/:.*//')
+
+    # 2. Resiliently grab the top-level line PLUS all sub-bullets/indented lines
+    #    (continues across blank lines until the next top-level bullet or heading)
+    TASK_BLOCK=$(awk '
+        /^- \[ \]/ && !found { found=1; print; next }
+        found && (/^- / || /^#/) { exit }
+        found { print }
+    ' PLAN.md)
+
     echo "=========================================="
     echo "Starting Task: $SHORT_TITLE"
     echo "=========================================="
 
-    aider --edit-format diff-fenced \
-          --model openai/qwen4-coder \
-          --yes \
-          --no-auto-commits \
-          --auto-test \
-          --test-cmd "bash -c 'set -o pipefail; ($VERIFY_CMD) 2>&1 | tail -n 50'" \
-          --message "Read AGENTS.md and PLAN.md. Implement ONLY this single unchecked task: '$NEXT_TASK'. You MUST write real code/tests (never leave header-only stubs), keep src/sim/ free of raylib headers, ensure build/tests/headless smoke check pass, and mark the task [x] in PLAN.md." \
-          AGENTS.md PLAN.md || true
+    # 3. Extract comma-separated list inside "(file: ...)" or "(files: ...)"
+    FILES_STR=$(echo "$NEXT_TASK" | sed -nE 's/.*\(files?:[[:space:]]*([^)]*)\).*/\1/p' | tr ',' ' ')
+    read -ra TASK_FILES <<< "$FILES_STR"
+
+    # Guard 0a: Ensure at least one target file was parsed from the title line
+    if [ "${#TASK_FILES[@]}" -eq 0 ]; then
+        echo "ERROR: No target files found in '(files: ...)' for '$SHORT_TITLE'. Stopping for human review."
+        exit 1
+    fi
+
+    # Guard 0b: Warn if a referenced target file does not exist yet on disk
+    for f in "${TASK_FILES[@]}"; do
+        if [ ! -f "$f" ]; then
+            echo "WARNING: Target file '$f' does not exist yet (Aider will create it if needed)."
+        fi
+    done
+
+    aider --edit-format diff \
+        --model openai/qwen4-coder \
+        --yes \
+        --no-auto-commits \
+        --auto-test \
+        --test-cmd "bash -c 'set -o pipefail; ($VERIFY_CMD) 2>&1 | tail -n 50'" \
+        --read AGENTS.md \
+        --message "Read AGENTS.md. Implement ONLY this single task and all of its sub-bullets atomically:
+
+$TASK_BLOCK
+
+Write real code/tests (never header-only stubs) and keep src/sim/ free of raylib headers. Do not edit PLAN.md." \
+        "${TASK_FILES[@]}" || true
 
     # Guard 1: Reject empty/no-op runs so unimplemented tasks never advance silently
     if [ -z "$(git status --porcelain)" ]; then
@@ -48,9 +82,18 @@ while grep -q "^- \[ \]" PLAN.md; do
         exit 1
     fi
 
-    # Guard 3: Ensure the worker actually checked off the task in PLAN.md
-    if grep -Fq -- "- [ ] $NEXT_TASK" PLAN.md; then
-        echo "ERROR: Verification passed, but '$SHORT_TITLE' was not marked [x] in PLAN.md. Stopping for human review."
+    # Step 3: Deterministically mark the verified top-level task [x] in PLAN.md
+    TASK="$TASK_LINE" awk '
+        !done && $0 == ENVIRON["TASK"] {
+            sub(/^- \[ \]/, "- [x]")
+            done = 1
+        }
+        { print }
+    ' PLAN.md > PLAN.md.tmp && mv PLAN.md.tmp PLAN.md
+
+    # Guard 3: Sanity check that PLAN.md was actually updated before committing
+    if grep -Fqx -- "$TASK_LINE" PLAN.md; then
+        echo "ERROR: Failed to mark '$SHORT_TITLE' as [x] in PLAN.md. Stopping for human review."
         exit 1
     fi
 

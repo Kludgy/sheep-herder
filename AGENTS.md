@@ -2,7 +2,7 @@
 
 ## Role & Workflow Rules
 - **Architect / Planner**: Designs architecture, updates `PLAN.md` with small atomic tasks (`- [ ] ...`), and never runs long compiler retry loops.
-- **Worker**: Implements ONE unchecked task at a time from `PLAN.md`, keeps changes localized to 1–2 files, verifies build + tests, and checks off `[x]` in `PLAN.md` only when all checks pass.
+- **Worker**: Implements ONE unchecked task at a time from `PLAN.md`, keeps changes localized to 1–2 files, verifies build + tests, and **never edits `PLAN.md`** (the outer automation script marks `[x]` upon verification).
 
 ## Architecture & Code Rules
 1. **Strict Simulation Decoupling**: `src/sim/` MUST NEVER `#include "raylib.h"` or depend on rendering/windowing headers. All simulation state lives in `sim::World` backed by `entt::registry` so gameplay logic runs completely headlessly.
@@ -41,6 +41,14 @@ Before considering ANY task complete, run and pass both commands with exit code 
 ## Local Worker Profile & Task-Slicing Rules
 - **Worker Runtime**: Local `Qwen4-35B-A3B` (4-bit MoE, `--reasoning off`, 32k context, max 3 Aider reflection turns per task).
 - **Keep C++ Simple**: Prefer explicit structs, plain loops, and concrete helper methods over complex EnTT template metaprogramming.
-- **Explicit File & Signature Scoping**: Every `- [ ]` item in `PLAN.md` MUST list `(files: path1, path2)` (max 2 files) and include exact function signatures or Raylib 5.5 API names when introducing new calls.
+- **PLAN.md Two-Level Task Format**: Every task in `PLAN.md` MUST use a short top-level checkbox header (under 100 chars) followed by 2-space indented sub-bullets containing full, explicit implementation specs for the local 35B-A3B worker:
+  ```markdown
+  - [ ] Short imperative title (files: path1, path2)
+    - Exact function signature, header includes, and step-by-step algorithm details.
+    - Concrete edge cases, constants, or Raylib 5.5 API calls (leave zero ambiguity).
+    - Exact Catch2 `TEST_CASE` name, setup, action, and `REQUIRE` assertions.
+  ```
+  - Keep the top-level `- [ ]` line concise (under 100 characters) and always include `(files: path1, path2)` (max 2 files).
+  - Never put nested `- [ ]` checkboxes inside sub-bullets (use plain `- ` for sub-bullets).
 - **Strict Layer Split**: Never combine `src/sim/` logic and `src/render/` drawing in the same task checkbox.
 - **Behavior-Tested Tasks**: Never leave an untested stub—every `src/sim/` task MUST implement a complete gameplay behavior (including any private helpers it needs) AND add a Catch2 `TEST_CASE` asserting its observable state change through the public simulation API in the same task.
