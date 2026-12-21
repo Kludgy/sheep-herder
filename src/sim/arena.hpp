@@ -23,4 +23,38 @@ inline bool isInsideArena(const Position& p) {
          p.z <= kArenaHalfExtent;
 }
 
+// Clamps every sheep and wolf into the arena. Only the velocity component that
+// was pushing an actor out of bounds is zeroed, so tangential motion survives.
+// Velocity is optional: actors without one are simply repositioned. Entities are
+// never created or destroyed here.
+inline void clampActorsToArena(entt::registry& registry) {
+  for (entt::entity e : registry.view<Sheep, Position>()) {
+    auto& pos = registry.get<Position>(e);
+    const Position c = clampToArena(pos);
+
+    if (c.x != pos.x) {
+      pos.x = c.x;
+      if (Velocity* vel = registry.try_get<Velocity>(e)) vel->x = 0.0f;
+    }
+    if (c.z != pos.z) {
+      pos.z = c.z;
+      if (Velocity* vel = registry.try_get<Velocity>(e)) vel->z = 0.0f;
+    }
+  }
+
+  for (entt::entity e : registry.view<Wolf, Position>()) {
+    auto& pos = registry.get<Position>(e);
+    const Position c = clampToArena(pos);
+
+    if (c.x != pos.x) {
+      pos.x = c.x;
+      if (Velocity* vel = registry.try_get<Velocity>(e)) vel->x = 0.0f;
+    }
+    if (c.z != pos.z) {
+      pos.z = c.z;
+      if (Velocity* vel = registry.try_get<Velocity>(e)) vel->z = 0.0f;
+    }
+  }
+}
+
 }  // namespace sim

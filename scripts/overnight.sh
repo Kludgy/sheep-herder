@@ -25,7 +25,8 @@ while grep -q "^- \[ \]" PLAN.md; do
     echo "Starting Task: $SHORT_TITLE"
     echo "=========================================="
 
-    aider --model openai/qwen4-coder \
+    aider --edit-format diff-fenced \
+          --model openai/qwen4-coder \
           --yes \
           --no-auto-commits \
           --auto-test \

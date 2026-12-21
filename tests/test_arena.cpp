@@ -15,3 +15,38 @@ TEST_CASE("clampToArena keeps positions inside the arena") {
   REQUIRE(sim::isInsideArena(sim::Position{10.0f, 10.0f}));
   REQUIRE_FALSE(sim::isInsideArena(sim::Position{10.1f, 0.0f}));
 }
+
+TEST_CASE("clampActorsToArena clamps sheep and wolves and stops outward velocity") {
+  entt::registry reg;
+
+  const auto sheep = reg.create();
+  reg.emplace<sim::Sheep>(sheep);
+  reg.emplace<sim::Position>(sheep, sim::Position{14.0f, 0.0f});
+  reg.emplace<sim::Velocity>(sheep, sim::Velocity{2.0f, 1.0f});
+
+  const auto wolf = reg.create();
+  reg.emplace<sim::Wolf>(wolf);
+  reg.emplace<sim::Position>(wolf, sim::Position{-30.0f, 30.0f});
+
+  // A sheep with no Velocity component must not crash the clamp.
+  const auto bareSheep = reg.create();
+  reg.emplace<sim::Sheep>(bareSheep);
+  reg.emplace<sim::Position>(bareSheep, sim::Position{0.0f, -11.0f});
+
+  sim::clampActorsToArena(reg);
+
+  const auto& sheepPos = reg.get<sim::Position>(sheep);
+  REQUIRE(sheepPos.x == Catch::Approx(10.0f));
+  REQUIRE(sheepPos.z == Catch::Approx(0.0f));
+  const auto& sheepVel = reg.get<sim::Velocity>(sheep);
+  REQUIRE(sheepVel.x == Catch::Approx(0.0f));
+  REQUIRE(sheepVel.z == Catch::Approx(1.0f));
+
+  const auto& wolfPos = reg.get<sim::Position>(wolf);
+  REQUIRE(wolfPos.x == Catch::Approx(-10.0f));
+  REQUIRE(wolfPos.z == Catch::Approx(10.0f));
+
+  const auto& barePos = reg.get<sim::Position>(bareSheep);
+  REQUIRE(barePos.x == Catch::Approx(0.0f));
+  REQUIRE(barePos.z == Catch::Approx(-10.0f));
+}
