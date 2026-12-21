@@ -51,18 +51,21 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # --- sheep_sim: headless simulation library ---------------------------
-add_library(sheep_sim STATIC
-  src/sim/world.cpp
-  src/sim/wolf_ai.cpp
+file(GLOB SIM_SOURCES CONFIGURE_DEPENDS
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/sim/*.cpp
 )
+add_library(sheep_sim STATIC ${SIM_SOURCES})
 target_include_directories(sheep_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(sheep_sim PUBLIC EnTT::EnTT)
 target_compile_features(sheep_sim PUBLIC cxx_std_20)
 
 # --- sheep_herder: main executable ------------------------------------
+file(GLOB RENDER_SOURCES CONFIGURE_DEPENDS
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/render/*.cpp
+)
 add_executable(sheep_herder
   src/main.cpp
-  src/render/renderer.cpp
+  ${RENDER_SOURCES}
 )
 target_link_libraries(sheep_herder PRIVATE sheep_sim raylib)
 
@@ -82,9 +85,10 @@ endif()
 if(NOT EMSCRIPTEN)
   enable_testing()
 
-  add_executable(test_sim
-    tests/test_sim.cpp
+  file(GLOB TEST_SOURCES CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp
   )
+  add_executable(test_sim ${TEST_SOURCES})
   target_link_libraries(test_sim PRIVATE sheep_sim Catch2::Catch2WithMain)
 
   catch_discover_tests(test_sim)
