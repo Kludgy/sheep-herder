@@ -1,7 +1,10 @@
+#include <cmath>
+
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_approx.hpp>
 
 #include "sim/arena.hpp"
+#include "sim/world.hpp"
 
 TEST_CASE("clampToArena keeps positions inside the arena") {
   const sim::Position clamped = sim::clampToArena(sim::Position{15.0f, -20.0f});
@@ -49,4 +52,26 @@ TEST_CASE("clampActorsToArena clamps sheep and wolves and stops outward velocity
   const auto& barePos = reg.get<sim::Position>(bareSheep);
   REQUIRE(barePos.x == Catch::Approx(0.0f));
   REQUIRE(barePos.z == Catch::Approx(-10.0f));
+}
+
+TEST_CASE("world update keeps sheep inside the arena") {
+  sim::World world;
+  world.buySheep(1);
+
+  // Teleport the only sheep far outside the playable field.
+  for (auto [e, sheep, pos] : world.registry().view<sim::Sheep, sim::Position>().each()) {
+    (void)e;
+    (void)sheep;
+    pos.x = 50.0f;
+    pos.z = -50.0f;
+  }
+
+  world.update(0.1f);
+
+  for (const auto [e, sheep, pos] : world.registry().view<sim::Sheep, sim::Position>().each()) {
+    (void)e;
+    (void)sheep;
+    REQUIRE(std::abs(pos.x) <= 10.0f);
+    REQUIRE(std::abs(pos.z) <= 10.0f);
+  }
 }

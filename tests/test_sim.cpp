@@ -205,11 +205,15 @@ TEST_CASE("Sheep flock together using boids algorithm", "[sim]") {
   sim::World world;
   world.startLevel(1);
 
-  // Create three sheep at different positions with initial velocities.
+  // Keep the cursor far away so fleeing cannot interfere with this test.
+  world.setCursor(-100.0f, -100.0f);
+
+  // Create three sheep inside the arena (clampActorsToArena zeroes the
+  // velocity of any actor pushed outside [-10, 10]) with initial velocities.
   for (int i = 0; i < 3; ++i) {
     const auto e = world.registry().create();
     world.registry().emplace<sim::Sheep>(e, sim::Sheep{1, 1.0f});
-    world.registry().emplace<sim::Position>(e, sim::Position{static_cast<float>(i * 2), 0.0f});
+    world.registry().emplace<sim::Position>(e, sim::Position{-2.0f + static_cast<float>(i), 0.0f});
     world.registry().emplace<sim::Velocity>(e, sim::Velocity{1.0f, 0.0f});
   }
 

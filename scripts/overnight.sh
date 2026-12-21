@@ -54,19 +54,46 @@ while grep -q "^- \[ \]" PLAN.md; do
         fi
     done
 
+    # Attempt 1: Primary implementation pass (up to 3 reflections)
     aider --edit-format diff \
         --model openai/qwen4-coder \
         --yes \
         --no-auto-commits \
+        --no-restore-chat-history \
         --auto-test \
         --test-cmd "bash -c 'set -o pipefail; ($VERIFY_CMD) 2>&1 | tail -n 50'" \
         --read AGENTS.md \
-        --message "Read AGENTS.md. Implement ONLY this single task and all of its sub-bullets atomically:
+        --message "Read AGENTS.md. Implement ONLY this single task and all of its sub-bullets:
 
 $TASK_BLOCK
 
 Write real code/tests (never header-only stubs) and keep src/sim/ free of raylib headers. Do not edit PLAN.md." \
         "${TASK_FILES[@]}" || true
+
+    # Attempt 2 (Rescue pass): If changes exist but verification still fails, run a fresh 3-reflection pass with the exact error
+    if [ -n "$(git status --porcelain)" ] && ! ERR_LOG=$(eval "$VERIFY_CMD" 2>&1); then
+        echo "Attempt 1 incomplete for '$SHORT_TITLE'. Launching fresh rescue pass with compiler/test output..."
+        TAIL_ERR=$(echo "$ERR_LOG" | tail -n 40)
+
+        aider --edit-format diff \
+            --model openai/qwen4-coder \
+            --yes \
+            --no-auto-commits \
+            --no-restore-chat-history \
+            --auto-test \
+            --test-cmd "bash -c 'set -o pipefail; ($VERIFY_CMD) 2>&1 | tail -n 50'" \
+            --read AGENTS.md \
+            --message "Read AGENTS.md. We are finishing this task:
+
+$TASK_BLOCK
+
+The code changes are partially applied, but verification failed with:
+\`\`\`
+$TAIL_ERR
+\`\`\`
+Fix the remaining compilation, linker, or test issue. If a file outside your current list is needed (such as CMakeLists.txt or a header), ask to add it. Do not edit PLAN.md." \
+            "${TASK_FILES[@]}" || true
+    fi
 
     # Guard 1: Reject empty/no-op runs so unimplemented tasks never advance silently
     if [ -z "$(git status --porcelain)" ]; then

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <vector>
 
+#include "sim/arena.hpp"
 #include "sim/components.hpp"
 #include "sim/wolf_ai.hpp"
 
@@ -134,6 +135,7 @@ void World::update(float dt) {
   flee(dt);
   flock(dt);
   updateWolves(registry_, dt);
+  clampActorsToArena(registry_);
   graze(dt);
   resolveMerges();
 
