@@ -1,0 +1,39 @@
+#include <cmath>
+
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+
+#include "sim/steering.hpp"
+
+TEST_CASE("grassSeekDirection points to the nearest grassy tile") {
+  sim::Pasture pasture;
+  pasture.clear();
+  pasture.setTileAmount(8, 8, 1.0f);
+
+  SECTION("points toward and normalizes the direction to the nearest tile") {
+    const sim::Velocity dir = sim::grassSeekDirection(pasture, sim::Position{0.0f, 0.0f});
+
+    REQUIRE(dir.x > 0.0f);
+    REQUIRE(dir.z > 0.0f);
+    REQUIRE(std::sqrt(dir.x * dir.x + dir.z * dir.z) == Catch::Approx(1.0f));
+  }
+
+  SECTION("returns zero when no grass remains") {
+    pasture.clear();
+
+    const sim::Velocity dir = sim::grassSeekDirection(pasture, sim::Position{0.0f, 0.0f});
+
+    REQUIRE(dir.x == Catch::Approx(0.0f));
+    REQUIRE(dir.z == Catch::Approx(0.0f));
+  }
+
+  SECTION("returns zero within the arrival radius of a full tile") {
+    const sim::Position center = sim::tileCenter(8, 8);
+    const sim::Position from{center.x + 0.1f, center.z};
+
+    const sim::Velocity dir = sim::grassSeekDirection(pasture, from);
+
+    REQUIRE(dir.x == Catch::Approx(0.0f));
+    REQUIRE(dir.z == Catch::Approx(0.0f));
+  }
+}
