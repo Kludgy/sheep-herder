@@ -104,7 +104,7 @@
 - [x] Flee damping (files: src/sim/steering.hpp, tests/test_steering.cpp)
   - Add inline `float fleeDamping(const Position& sheep, const Position& cursor)` returning `std::clamp(dist / kSteeringFleeRadius, 0.0f, 1.0f)` where `dist` is Euclidean distance between `sheep` and `cursor` (add `#include <algorithm>`).
   - Add `TEST_CASE("fleeDamping fades grass seeking near the cursor")`: assert `0.0f` when sheep is at cursor, `Approx(0.5f)` at `2.5` units away, and `Approx(1.0f)` at `20` units away.
-- [ ] Apply grass seeking to Velocity (files: src/sim/steering.cpp, tests/test_steering.cpp)
+- [x] Apply grass seeking to Velocity (files: src/sim/steering.cpp, tests/test_steering.cpp)
   - Create `src/sim/steering.cpp` including `"sim/steering.hpp"` and define `void applyGrassSeek(entt::registry& registry, const Pasture& pasture, const Position& cursor, float dt)`.
   - For each entity in `registry.view<Sheep, Position, Velocity>()`, compute `dir = grassSeekDirection(pasture, pos)` and `w = kGrassSeekWeight * fleeDamping(pos, cursor)`, then add `dir.x * w * dt` to `vel.x` and `dir.z * w * dt` to `vel.z`.
   - Add `TEST_CASE("applyGrassSeek accelerates sheep toward grass and not when cursor is on top")`: test positive `vel.x` and `vel.z` when cursor is at `{100,100}`, and `Approx(0.0f)` velocity in a second `SECTION` when cursor is at the sheep's position.
