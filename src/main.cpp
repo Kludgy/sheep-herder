@@ -24,8 +24,13 @@ int main(int argc, char** argv) {
   const int headlessFrames = parseHeadlessFrames(argc, argv);
 
   sim::World world;
-  world.startLevel(1);
-  world.buySheep(1);
+  if (headlessFrames >= 0) {
+    world.confirm();
+    world.confirm();
+    world.tryBuySheep();
+  } else {
+    world.showTitle();
+  }
 
   render::Renderer renderer;
   if (!renderer.init(1280, 720, "Isometric Sheep Herder")) {
@@ -38,6 +43,8 @@ int main(int argc, char** argv) {
     // Raycast the mouse onto the ground plane and feed it to the simulation.
     const sim::Position cursor = renderer.cursorGroundPosition();
     world.setCursor(cursor.x, cursor.z);
+    if (renderer.confirmPressed()) world.confirm();
+    if (renderer.buyPressed()) world.tryBuySheep();
 
     world.update(dt);
     renderer.drawFrame(world);

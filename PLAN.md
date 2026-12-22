@@ -152,7 +152,7 @@
 - [x] State overlays (files: src/render/renderer.hpp, src/render/renderer.cpp)
   - Declare private `void drawStateOverlay(const sim::World& world) const;` on `Renderer` and call it at the end of `drawHud`, removing the old `bannerTimer()` banner drawing code from `drawHud`.
   - When `world.state() != sim::GameState::Playing`, draw `DrawRectangle(0, 0, width_, height_, Fade(BLACK, 0.5f));` and horizontally centered text (`MeasureText`) at `y = height_/3`, `height_/3 + 60`, `height_/3 + 110` for `TitleScreen`, `LevelIntro` (including `Beware: %d wolf(s)` when `wolfCount() > 0`), `LevelComplete`, and `GameOver`.
-- [ ] Main loop game flow (files: src/main.cpp)
+- [x] Main loop game flow (files: src/main.cpp)
   - Replace `world.startLevel(1); world.buySheep(1);` at startup with `world.showTitle();`, except when `headlessFrames >= 0` (smoke mode), where startup calls `world.confirm(); world.confirm(); world.tryBuySheep();` so smoke runs render `Playing`.
   - In the frame loop next to the cursor update, add `if (renderer.confirmPressed()) world.confirm(); if (renderer.buyPressed()) world.tryBuySheep();` and verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
 - [ ] Main loop dev hotkeys (files: src/main.cpp)
