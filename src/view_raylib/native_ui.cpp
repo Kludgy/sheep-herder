@@ -1,5 +1,7 @@
 #include "view_raylib/native_ui.hpp"
 
+#include "view_raylib/tuning_panel.hpp"
+
 #include "raylib.h"
 
 namespace view_raylib {
@@ -68,8 +70,11 @@ std::vector<sim::UiCommand> pollCommands(const sim::UiSnapshot& snap) {
   (void)snap;
   std::vector<sim::UiCommand> commands;
 
-  const bool clicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+  const bool mouseCaptured = tuningCapturesMouse();
+  const bool clicked =
+      !mouseCaptured && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
   const bool overBuyButton =
+      !mouseCaptured &&
       CheckCollisionPointRec(GetMousePosition(), buyButtonRect(GetScreenWidth()));
 
   if (IsKeyPressed(KEY_SPACE) || (clicked && !overBuyButton)) {
@@ -88,6 +93,7 @@ std::vector<sim::UiCommand> pollCommands(const sim::UiSnapshot& snap) {
     appendCommand(commands, sim::UiCommand::Type::DevJumpLevel, 0.0f, 3);
   }
 
+  drainTuningCommands(commands);
   return commands;
 }
 
@@ -122,8 +128,9 @@ void drawHud(const sim::UiSnapshot& snap) {
   }
 
   drawStateOverlay(snap, width, height);
+  drawTuningPanel();
 }
 
-void shutdownNativeUi() {}
+void shutdownNativeUi() { shutdownTuningPanel(); }
 
 }  // namespace view_raylib
