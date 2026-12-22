@@ -92,6 +92,22 @@ TEST_CASE("sheep graze the tile they stand on") {
   REQUIRE(world.grassQuota() < 100.0f);
 }
 
+TEST_CASE("grassQuota never goes negative") {
+  sim::World world;
+  world.addMoney(1000.0f);
+  for (int i = 0; i < 20; ++i) {
+    world.buySheep(1);
+  }
+
+  for (int i = 0; i < 10; ++i) {
+    world.update(5.0f);
+    REQUIRE(world.grassQuota() >= 0.0f);
+  }
+
+  world.clearGrass();
+  REQUIRE(world.grassQuota() == Catch::Approx(0.0f));
+}
+
 TEST_CASE("level completion uses the 0.01 pasture threshold") {
   sim::World world;
   world.pasture().clear();

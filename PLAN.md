@@ -77,7 +77,7 @@
   - Remove every read and write of `grassQuota_` in `World::startLevel`, `World::graze`, and `World::update`.
   - In `World::update`, replace the `grassQuota_ <= 0.0f` check with `levelComplete()`.
   - Add `TEST_CASE("clearing grass through the pasture pays out once")`: `sim::World world; world.pasture().clear(); const float before = world.money(); world.update(0.1f);` -> assert `world.money() > before` and `world.level() == 2`.
-- [ ] Remove the grassQuota_ member (files: src/sim/world.hpp, tests/test_pasture.cpp)
+- [x] Remove the grassQuota_ member (files: src/sim/world.hpp, tests/test_pasture.cpp)
   - Delete the `grassQuota_` member variable from `sim::World` and simplify `clearGrass()` to `void clearGrass() { pasture_.clear(); }`.
   - Add `TEST_CASE("grassQuota never goes negative")`: add money with `world.addMoney(1000.0f)`, buy 20 Tier 1 sheep, call `world.update(5.0f)` 10 times asserting `world.grassQuota() >= 0.0f` each step, then call `world.clearGrass()` and assert `world.grassQuota() == Catch::Approx(0.0f)`.
 - [ ] Fence renderer (files: src/render/arena_draw.hpp, src/render/arena_draw.cpp)

@@ -35,10 +35,7 @@ class World {
   // Pasture accessors and temporary helper to clear all grass.
   const Pasture& pasture() const { return pasture_; }
   Pasture& pasture() { return pasture_; }
-  void clearGrass() {
-    pasture_.clear();
-    grassQuota_ = 0.0f;
-  }
+  void clearGrass() { pasture_.clear(); }
 
   // Flock queries.
   std::size_t sheepCount() const;
@@ -74,7 +71,6 @@ class World {
   Pasture pasture_{};
   Position cursor_{};
   LevelConfig config_{};
-  float grassQuota_{0.0f};
   float money_{0.0f};
   int level_{1};
 };
