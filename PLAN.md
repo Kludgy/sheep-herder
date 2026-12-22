@@ -136,7 +136,7 @@
   - Set `hadSheep_ = false;` inside `World::startLevel`.
   - In `World::update`, immediately after the level-complete check, add `if (sheepCount() > 0) { hadSheep_ = true; } else if (hadSheep_) { state_ = GameState::GameOver; return; }`.
   - Add `TEST_CASE("losing every sheep ends the game")` testing `GameOver` when all bought sheep are destroyed (collecting entities in a `std::vector` before destroying), transition to `TitleScreen` on `confirm()`, and a `SECTION` confirming a fresh world with 0 sheep stays `Playing`.
-- [ ] Gated buy and dev helpers (files: src/sim/world.hpp, tests/test_game_state.cpp)
+- [x] Gated buy and dev helpers (files: src/sim/world.hpp, tests/test_game_state.cpp)
   - Add public inline `bool tryBuySheep() { if (state_ != GameState::Playing || !canBuySheep()) return false; buySheep(1); return true; }` and `void devJumpToLevel(int level) { startLevel(level); state_ = GameState::Playing; addMoney(static_cast<float>(config_.sheepPrice)); buySheep(1); }` (do not call `spawnWolves()` again).
   - Add `TEST_CASE("tryBuySheep only works while Playing and affordable")` and `TEST_CASE("devJumpToLevel(3) starts level 3 with a wolf and one sheep")`.
 - [ ] Renderer input queries (files: src/render/renderer.hpp, src/render/renderer.cpp)

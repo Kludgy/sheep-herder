@@ -91,6 +91,19 @@ class World {
   void buySheep(int tier);
   void addMoney(float amount);
 
+  bool tryBuySheep() {
+    if (state_ != GameState::Playing || !canBuySheep()) return false;
+    buySheep(1);
+    return true;
+  }
+
+  void devJumpToLevel(int level) {
+    startLevel(level);
+    state_ = GameState::Playing;
+    addMoney(static_cast<float>(config_.sheepPrice));
+    buySheep(1);
+  }
+
   // Spawns config_.wolves wolves (max(0, level - 2)) into the registry.
   void spawnWolves();
 

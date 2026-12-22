@@ -109,3 +109,41 @@ TEST_CASE("losing every sheep ends the game") {
     REQUIRE_FALSE(world.hadSheepThisLevel());
   }
 }
+
+TEST_CASE("tryBuySheep only works while Playing and affordable") {
+  SECTION("purchases are rejected outside Playing") {
+    sim::World world;
+    world.showTitle();
+    REQUIRE_FALSE(world.tryBuySheep());
+
+    world.confirm();
+    REQUIRE(world.state() == sim::GameState::LevelIntro);
+    REQUIRE_FALSE(world.tryBuySheep());
+    REQUIRE(world.sheepCount() == 0);
+
+    world.confirm();
+    REQUIRE(world.state() == sim::GameState::Playing);
+    REQUIRE(world.tryBuySheep());
+    REQUIRE(world.sheepCount() == 1);
+  }
+
+  SECTION("purchases are rejected when unaffordable") {
+    sim::World world;
+    REQUIRE(world.tryBuySheep());
+    REQUIRE(world.tryBuySheep());
+    REQUIRE_FALSE(world.canBuySheep());
+    REQUIRE_FALSE(world.tryBuySheep());
+    REQUIRE(world.sheepCount() == 2);
+  }
+}
+
+TEST_CASE("devJumpToLevel(3) starts level 3 with a wolf and one sheep") {
+  sim::World world;
+  world.devJumpToLevel(3);
+
+  REQUIRE(world.level() == 3);
+  REQUIRE(world.state() == sim::GameState::Playing);
+  REQUIRE(world.wolfCount() == 1);
+  REQUIRE(world.sheepCount() == 1);
+  REQUIRE(world.sheepCountOfTier(1) == 1);
+}
