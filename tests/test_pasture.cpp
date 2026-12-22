@@ -45,6 +45,27 @@ TEST_CASE("grazing reduces only the tile under the sheep") {
   REQUIRE(p.graze(-9.0f, -9.0f, -1.0f) == Catch::Approx(0.0f));
 }
 
+TEST_CASE("findNearestGrass skips depleted and sparse tiles") {
+  sim::Pasture p;
+  p.clear();
+  p.setTileAmount(8, 8, 1.0f);
+  p.setTileAmount(1, 1, 0.05f);
+  p.setTileAmount(5, 5, 0.5f);
+
+  sim::Position outCenter{};
+  REQUIRE(sim::findNearestGrass(p, sim::Position{0.0f, 0.0f},
+                                sim::kGrassSeekMinAmount, outCenter));
+  const sim::Position expected = sim::tileCenter(5, 5);
+  REQUIRE(outCenter.x == Catch::Approx(expected.x));
+  REQUIRE(outCenter.z == Catch::Approx(expected.z));
+
+  p.clear();
+  REQUIRE_FALSE(sim::findNearestGrass(p, sim::Position{0.0f, 0.0f},
+                                      sim::kGrassSeekMinAmount, outCenter));
+  REQUIRE(outCenter.x == Catch::Approx(expected.x));
+  REQUIRE(outCenter.z == Catch::Approx(expected.z));
+}
+
 TEST_CASE("world exposes a full pasture and clearGrass finishes the level") {
   sim::World world;
   

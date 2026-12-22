@@ -93,7 +93,7 @@
   - Verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`
 
 ## Phase 5B - Grass-seeking steering
-- [ ] Nearest grass query (files: src/sim/pasture.cpp, tests/test_pasture.cpp)
+- [x] Nearest grass query (files: src/sim/pasture.cpp, tests/test_pasture.cpp)
   - Define `bool findNearestGrass(const Pasture& pasture, const Position& from, float minAmount, Position& outCenter)` in `namespace sim`.
   - Loop over `iz` and `ix` in `[0, kPastureTiles)`, skip tiles where `tileAmount(ix, iz) <= minAmount`, compute squared distance from `from` to `tileCenter(ix, iz)`, and track the closest tile center; return `false` without modifying `outCenter` if none qualifies, else set `outCenter` and return `true`.
   - Add `TEST_CASE("findNearestGrass skips depleted and sparse tiles")`: clear `Pasture p`, set `(8,8)=1.0f`, `(1,1)=0.05f`, `(5,5)=0.5f`, query from `{0,0}` with `kGrassSeekMinAmount` -> returns `true` and `tileCenter(5,5)`; after `p.clear()` returns `false`.
