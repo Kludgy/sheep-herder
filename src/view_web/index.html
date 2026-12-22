@@ -191,6 +191,8 @@
         <button id="btn-dev-money" type="button">+$50</button>
         <button id="btn-dev-clear-grass" type="button">Clear Grass</button>
         <button id="btn-dev-level-3" type="button">Level 3</button>
+        <button id="btn-copy-defaults" type="button">Copy C++ Defaults</button>
+        <output id="copy-defaults-status" role="status" aria-live="polite"></output>
       </div>
       <div id="tune-sliders"></div>
     </aside>
@@ -242,6 +244,7 @@
           ["levelIntroSeconds", "Level intro seconds"]
         ];
         const tuningSliders = [];
+        let copyStatusTimer = 0;
 
         const setTuneDrawerOpen = (open) => {
           tuneDrawer.hidden = !open;
@@ -283,12 +286,28 @@
         tuneButton.addEventListener("click", () => {
           setTuneDrawerOpen(tuneDrawer.hidden);
         });
-        document.addEventListener("keydown", (event) => {
-          if ((event.key === "t" || event.key === "T") && !event.repeat) {
+        const devShortcutButtons = {
+          Digit1: "btn-dev-money",
+          Digit2: "btn-dev-clear-grass",
+          Digit3: "btn-dev-level-3"
+        };
+        window.addEventListener("keydown", (event) => {
+          if (event.repeat) return;
+
+          if (event.code === "KeyT") {
+            if (event.target instanceof HTMLInputElement) return;
             event.preventDefault();
+            event.stopPropagation();
             setTuneDrawerOpen(tuneDrawer.hidden);
+            return;
           }
-        });
+
+          const buttonId = devShortcutButtons[event.code];
+          if (tuneDrawer.hidden || !buttonId) return;
+          event.preventDefault();
+          event.stopPropagation();
+          document.getElementById(buttonId).click();
+        }, true);
         document.getElementById("btn-dev-money").addEventListener("click", () => {
           Module.sendCommand(3, 50, 0);
         });
@@ -297,6 +316,24 @@
         });
         document.getElementById("btn-dev-level-3").addEventListener("click", () => {
           Module.sendCommand(5, 0, 3);
+        });
+        document.getElementById("btn-copy-defaults").addEventListener("click", async () => {
+          const status = document.getElementById("copy-defaults-status");
+          const defaults = tuningSliders
+            .map(({ input, property }) =>
+              `${property} = ${Number(input.value).toFixed(3)}f;`)
+            .join("\n");
+
+          clearTimeout(copyStatusTimer);
+          try {
+            await navigator.clipboard.writeText(defaults);
+            status.textContent = "Copied!";
+          } catch {
+            status.textContent = "Copy failed";
+          }
+          copyStatusTimer = setTimeout(() => {
+            status.textContent = "";
+          }, 1500);
         });
 
         confirmButton.addEventListener("click", () => {

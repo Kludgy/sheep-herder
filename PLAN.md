@@ -19,7 +19,7 @@
 - [x] Re-enable F1-F3 dev hotkeys inside native tuning panel (files: src/view_raylib/tuning_panel.cpp)
   - In `drawTuningPanel()` in `src/view_raylib/tuning_panel.cpp`, when `visible` is true and `!ImGui::GetIO().WantTextInput`, handle `IsKeyPressed(KEY_F1)` (push `DevAddMoney` `50.0f`), `IsKeyPressed(KEY_F2)` (push `DevClearGrass`), and `IsKeyPressed(KEY_F3)` (push `DevJumpLevel` `3`), and show `[F1]`, `[F2]`, `[F3]` labels on the Dev Actions buttons.
   - Keep `src/view_raylib/tuning_panel.cpp` under 250 lines and verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
-- [ ] Fix web Tune drawer shortcuts and add Copy C++ Defaults button (files: src/view_web/index.html)
+- [x] Fix web Tune drawer shortcuts and add Copy C++ Defaults button (files: src/view_web/index.html)
   - In `src/view_web/index.html`, attach a `window.addEventListener('keydown', ..., true)` capture listener (so Emscripten GLFW doesn't swallow keys) that toggles `#tune-drawer` on `KeyT` (ignoring when focus is inside an `<input>`), and triggers `+$50` (`Digit1`), `Clear Grass` (`Digit2`), and `Level 3` (`Digit3`) while `#tune-drawer` is open.
   - Add a `"Copy C++ Defaults"` button inside `#tune-drawer` that formats all current tuning sliders as `fieldName = value.toFixed(3) + 'f';` lines and copies them via `navigator.clipboard.writeText(...)` with a brief `"Copied!"` status label.
   - Verify `emcmake cmake -B build-web -G Ninja && cmake --build build-web -j12` passes cleanly.
