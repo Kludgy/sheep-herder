@@ -11,7 +11,7 @@
 ## Milestone 7 - Unified Property Grid, Grazing Overhaul, WebAudio Fix & SFX Soundboard
 
 ## Phase 10A - Fix WebAudio, web keyboard shortcuts, and incremental SFX
-- [ ] Play C++ PCM buffers via WebAudio AudioBuffer on Emscripten (files: src/view_raylib/sound_fx.cpp, src/main_web.cpp)
+- [x] Play C++ PCM buffers via WebAudio AudioBuffer on Emscripten (files: src/view_raylib/sound_fx.cpp, src/main_web.cpp)
   - Keep the existing C++ PCM sample generation (`std::vector<int16_t>`) shared for both native and web builds.
   - Under `#ifdef __EMSCRIPTEN__` in `src/view_raylib/sound_fx.cpp`, add two tiny `EM_JS` helpers: `int webAudioUpload(const float* ptr, int len, int rate)` (creates/resumes `window._sheepCtx = window._sheepCtx || new (window.AudioContext || window.webkitAudioContext)()`, copies `HEAPF32` slice into `ctx.createBuffer(1, len, rate)`, stores in `window._sheepBufs`, returns index) and `void webAudioPlay(int id, float pitch, float gain)` (resumes `ctx`, plays `AudioBufferSourceNode` with `playbackRate.value = pitch` through a `GainNode`). Convert each generated `std::vector<int16_t>` to `std::vector<float>` (`sample / 32768.0f`) and upload via `webAudioUpload` instead of calling `LoadSoundFromWave` when `__EMSCRIPTEN__` is defined.
   - In `src/main_web.cpp`, remove `InitAudioDevice()` from `unlockWebAudio()` (calling only `view_raylib::initSoundFx()`) so Raylib's `miniaudio` `ScriptProcessorNode` is never initialized on the web.

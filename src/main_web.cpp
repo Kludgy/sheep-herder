@@ -12,12 +12,7 @@ sim::World& webWorld() {
   return world;
 }
 
-void unlockWebAudio() {
-  if (!IsAudioDeviceReady()) {
-    InitAudioDevice();
-    view_raylib::initSoundFx();
-  }
-}
+void unlockWebAudio() { view_raylib::initSoundFx(); }
 
 namespace {
 

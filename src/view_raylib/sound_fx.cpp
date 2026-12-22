@@ -9,6 +9,34 @@
 
 #include "raylib.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+
+EM_JS(int, webAudioUpload, (const float* ptr, int len, int rate), {
+  const ctx = window._sheepCtx = window._sheepCtx ||
+      new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume();
+  window._sheepBufs = window._sheepBufs || [];
+  const buffer = ctx.createBuffer(1, len, rate);
+  buffer.getChannelData(0).set(HEAPF32.subarray(ptr / 4, ptr / 4 + len));
+  return window._sheepBufs.push(buffer) - 1;
+});
+
+EM_JS(void, webAudioPlay, (int id, float pitch, float gain), {
+  const ctx = window._sheepCtx;
+  const buffer = window._sheepBufs && window._sheepBufs[id];
+  if (!ctx || !buffer) return;
+  ctx.resume();
+  const source = ctx.createBufferSource();
+  const volume = ctx.createGain();
+  source.buffer = buffer;
+  source.playbackRate.value = pitch;
+  volume.gain.value = gain;
+  source.connect(volume).connect(ctx.destination);
+  source.start();
+});
+#endif
+
 namespace view_raylib {
 namespace {
 
@@ -20,7 +48,13 @@ using Samples = std::vector<int16_t>;
 
 enum class Waveform { Square, Triangle, Noise };
 
-std::array<Sound, kSoundCount> sounds{};
+#ifdef __EMSCRIPTEN__
+using SoundHandle = int;
+#else
+using SoundHandle = Sound;
+#endif
+
+std::array<SoundHandle, kSoundCount> sounds{};
 bool initialized = false;
 
 constexpr std::size_t soundIndex(sim::SoundId id) {
@@ -121,16 +155,30 @@ Samples makeBleat() {
   return buf;
 }
 
-Sound loadSound(Samples buf) {
+SoundHandle loadSound(Samples buf) {
+#ifdef __EMSCRIPTEN__
+  std::vector<float> pcm;
+  pcm.reserve(buf.size());
+  for (const int16_t sample : buf) {
+    pcm.push_back(static_cast<float>(sample) / 32768.0f);
+  }
+  return webAudioUpload(pcm.data(), static_cast<int>(pcm.size()),
+                        kSampleRate);
+#else
   Wave wave{static_cast<unsigned int>(buf.size()), kSampleRate, 16, 1,
             buf.data()};
   return LoadSoundFromWave(wave);
+#endif
 }
 
 }  // namespace
 
 void initSoundFx() {
+#ifdef __EMSCRIPTEN__
+  if (initialized) return;
+#else
   if (initialized || !IsAudioDeviceReady()) return;
+#endif
 
   sounds[soundIndex(sim::SoundId::BuySheep)] = loadSound(makeBlip(880.0f, 1320.0f));
   sounds[soundIndex(sim::SoundId::MergeSheep)] =
@@ -152,30 +200,47 @@ void initSoundFx() {
 }
 
 void playSoundEvents(const std::vector<sim::SoundEvent>& events) {
+#ifdef __EMSCRIPTEN__
+  if (!initialized) return;
+#else
   if (!initialized || !IsAudioDeviceReady()) return;
+#endif
 
   for (const sim::SoundEvent& event : events) {
-    Sound& sound = sounds[soundIndex(event.id)];
+    SoundHandle& sound = sounds[soundIndex(event.id)];
+#ifdef __EMSCRIPTEN__
+    if (sound < 0) continue;
+#else
     if (!IsSoundValid(sound)) continue;
+#endif
 
     float pitch = 1.0f;
     if (event.id == sim::SoundId::SheepBaa) {
       const int tier = std::clamp(event.tier, 1, 24);
       pitch = 1.0f + 0.04f * static_cast<float>(tier - 1);
     }
+#ifdef __EMSCRIPTEN__
+    webAudioPlay(sound, pitch, 1.0f);
+#else
     SetSoundPitch(sound, pitch);
     SetSoundPan(sound, std::clamp(event.pan, -1.0f, 1.0f));
     PlaySound(sound);
+#endif
   }
 }
 
 void shutdownSoundFx() {
+#ifdef __EMSCRIPTEN__
+  if (!initialized) return;
+  sounds.fill(-1);
+#else
   if (!IsAudioDeviceReady()) return;
 
   for (Sound& sound : sounds) {
     if (IsSoundValid(sound)) UnloadSound(sound);
     sound = Sound{};
   }
+#endif
   initialized = false;
 }
 
