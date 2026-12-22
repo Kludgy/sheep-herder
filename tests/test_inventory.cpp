@@ -47,3 +47,17 @@ TEST_CASE("resetRun clears the flock inventory") {
     REQUIRE(count == 0);
   }
 }
+
+TEST_CASE("inventory follows buys and merges") {
+  sim::World world;
+  world.startLevel(1);
+  world.addMoney(50.0f);
+
+  for (int i = 0; i < 10; ++i) {
+    world.buySheep(1);
+  }
+  world.update(0.001f);
+
+  REQUIRE(world.flockByTier()[1] == 0);
+  REQUIRE(world.flockByTier()[2] == 1);
+}

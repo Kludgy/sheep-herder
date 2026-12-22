@@ -6,6 +6,7 @@
 #include "sim/arena.hpp"
 #include "sim/boids.hpp"
 #include "sim/components.hpp"
+#include "sim/flock_inventory.hpp"
 #include "sim/steering.hpp"
 #include "sim/wolf_ai.hpp"
 
@@ -13,13 +14,6 @@ namespace sim {
 namespace {
 
 constexpr int kMergeThreshold = 10;
-constexpr float kBaseGrazeSpeed = 1.0f;
-
-float grazeSpeedForTier(int tier) {
-  // Tier N grazes at 2^(N-1); clamp to keep the shift well defined.
-  const int t = std::clamp(tier, 1, 24);
-  return kBaseGrazeSpeed * static_cast<float>(1u << (t - 1));
-}
 
 }  // namespace
 
@@ -50,12 +44,10 @@ bool World::canBuySheep() const {
 }
 
 void World::buySheep(int tier) {
-  if (tier < 1 || !canBuySheep()) return;
+  if (tier < 1 || tier > kMaxSheepTier || !canBuySheep()) return;
   money_ -= static_cast<float>(config_.sheepPrice);
-  const auto e = registry_.create();
-  registry_.emplace<Sheep>(e, Sheep{tier, grazeSpeedForTier(tier)});
-  registry_.emplace<Position>(e);
-  registry_.emplace<Velocity>(e);
+  spawnSheepEntity(registry_, tier, Position{});
+  ++flockByTier_[tier];
 }
 
 std::size_t World::sheepCount() const {
@@ -84,7 +76,7 @@ void World::graze(float dt) {
 
 void World::resolveMerges() {
   // Collapse 10 sheep of tier N into 1 sheep of tier N+1, repeatedly.
-  for (int tier = 1; tier < 24; ++tier) {
+  for (int tier = 1; tier < kMaxSheepTier; ++tier) {
     while (sheepCountOfTier(tier) >= kMergeThreshold) {
       // Collect victims first: destroying entities straight out of a view
       // invalidates the iteration and skips sheep.
@@ -99,12 +91,11 @@ void World::resolveMerges() {
       if (victims.size() != static_cast<std::size_t>(kMergeThreshold)) break;
 
       for (entt::entity e : victims) registry_.destroy(e);
+      flockByTier_[tier] =
+          std::max(0, flockByTier_[tier] - kMergeThreshold);
 
-      const auto survivor = registry_.create();
-      registry_.emplace<Sheep>(survivor,
-                               Sheep{tier + 1, grazeSpeedForTier(tier + 1)});
-      registry_.emplace<Position>(survivor);
-      registry_.emplace<Velocity>(survivor);
+      spawnSheepEntity(registry_, tier + 1, Position{});
+      ++flockByTier_[tier + 1];
     }
   }
 }

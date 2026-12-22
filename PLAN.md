@@ -195,7 +195,7 @@
   - Add private `FlockCounts flockByTier_{};` and public `const FlockCounts& flockByTier() const { return flockByTier_; }`.
   - Change `resetRun()` to `money_ = kStartingMoney; flockByTier_.fill(0); startLevel(1);`.
   - `TEST_CASE("resetRun clears the flock inventory")`: fresh world, `resetRun()`, every element of `flockByTier()` is 0 and `money() == Approx(sim::kStartingMoney)` is NOT asserted yet.
-- [ ] Sync inventory on buy and merge (files: src/sim/world.cpp, tests/test_inventory.cpp)
+- [x] Sync inventory on buy and merge (files: src/sim/world.cpp, tests/test_inventory.cpp)
   - Include `"sim/flock_inventory.hpp"`. Delete the anonymous-namespace `grazeSpeedForTier` and `kBaseGrazeSpeed` (they would clash with the header).
   - `buySheep`: also return when `tier > kMaxSheepTier`; create with `spawnSheepEntity(registry_, tier, Position{});` and `++flockByTier_[tier];`.
   - `resolveMerges`: loop `tier < kMaxSheepTier`; after destroying victims set `flockByTier_[tier] = std::max(0, flockByTier_[tier] - kMergeThreshold);`, spawn the survivor with `spawnSheepEntity`, then `++flockByTier_[tier + 1];`.
