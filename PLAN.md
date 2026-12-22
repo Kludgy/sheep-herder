@@ -11,10 +11,10 @@
 ## Milestone 7 - Unified Property Grid, Grazing Overhaul, WebAudio Fix & SFX Soundboard
 
 ## Phase 10A - Fix WebAudio, web keyboard shortcuts, and incremental SFX
-- [ ] Replace Emscripten miniaudio with native WebAudio EM_JS in sound_fx (files: src/view_raylib/sound_fx.cpp)
-  - Wrap the Raylib `Wave`/`LoadSoundFromWave`/`PlaySound` implementation in `#ifndef __EMSCRIPTEN__`.
-  - Under `#ifdef __EMSCRIPTEN__`, use `<emscripten/emscripten.h>` `EM_JS` helpers to lazily create/resume a single `window._sheepAudioCtx = new (window.AudioContext || window.webkitAudioContext)()` on `initSoundFx()`/`playSoundEvents()` and schedule short chiptune `OscillatorNode` + `GainNode` sweeps (and white-noise buffer bursts for `GrazeTick`/`WolfGrowl`) directly on `AudioContext.currentTime`, eliminating `ScriptProcessorNode` errors completely.
-  - Verify both native (`ctest` + `xvfb-run`) and `emcmake cmake -B build-web -G Ninja && cmake --build build-web -j12` pass cleanly.
+- [ ] Play C++ PCM buffers via WebAudio AudioBuffer on Emscripten (files: src/view_raylib/sound_fx.cpp, src/main_web.cpp)
+  - Keep the existing C++ PCM sample generation (`std::vector<int16_t>`) shared for both native and web builds.
+  - Under `#ifdef __EMSCRIPTEN__` in `src/view_raylib/sound_fx.cpp`, add two tiny `EM_JS` helpers: `int webAudioUpload(const float* ptr, int len, int rate)` (creates/resumes `window._sheepCtx = window._sheepCtx || new (window.AudioContext || window.webkitAudioContext)()`, copies `HEAPF32` slice into `ctx.createBuffer(1, len, rate)`, stores in `window._sheepBufs`, returns index) and `void webAudioPlay(int id, float pitch, float gain)` (resumes `ctx`, plays `AudioBufferSourceNode` with `playbackRate.value = pitch` through a `GainNode`). Convert each generated `std::vector<int16_t>` to `std::vector<float>` (`sample / 32768.0f`) and upload via `webAudioUpload` instead of calling `LoadSoundFromWave` when `__EMSCRIPTEN__` is defined.
+  - In `src/main_web.cpp`, remove `InitAudioDevice()` from `unlockWebAudio()` (calling only `view_raylib::initSoundFx()`) so Raylib's `miniaudio` `ScriptProcessorNode` is never initialized on the web.
 - [ ] Add BuyUpgrade and SheepdogBark sound events and cooldown throttling (files: src/sim/ui_contract.hpp, src/view_raylib/sound_fx.cpp)
   - Append `BuyUpgrade` and `SheepdogBark` to `enum class SoundId` in `src/sim/ui_contract.hpp`.
   - In `src/view_raylib/sound_fx.cpp`, add distinct chiptune tones for `BuyUpgrade` and `SheepdogBark`, plus a per-`SoundId` cooldown gate (`0.08s` for `GrazeTick`, `1.1s` for `SheepBaa`, `1.4s` for `SheepdogBark`/`WolfGrowl`) and `±5%` pitch jitter on repeated ambient sounds so automation never fatigues.
