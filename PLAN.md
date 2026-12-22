@@ -322,7 +322,7 @@
   - Add `TEST_CASE("TuningConfig defaults match playtested values")` in `tests/test_tuning.cpp` checking `fleeWeight == Catch::Approx(0.276f)`, `wolfCooldown == Catch::Approx(2.0f)`, and `grassSeekWeight == Catch::Approx(1.165f)`.
 
 ## Phase 7B - Migrate dev cheats into ImGui panel and clean player HUD
-- [ ] Add dev actions and clipboard export to tuning panel (files: src/view_raylib/tuning_panel.cpp)
+- [x] Add dev actions and clipboard export to tuning panel (files: src/view_raylib/tuning_panel.cpp)
   - At the top of the `"Tuning"` ImGui window in `drawTuningPanel()`, add a `"Dev Actions"` row with three buttons: `"Add $50"` (pushes `UiCommand{UiCommand::Type::DevAddMoney, 0.0f, 0.0f, 50.0f, 0}`), `"Clear Grass"` (pushes `UiCommand{UiCommand::Type::DevClearGrass, 0.0f, 0.0f, 0.0f, 0}`), and `"Level 3"` (pushes `UiCommand{UiCommand::Type::DevJumpLevel, 0.0f, 0.0f, 0.0f, 3}`).
   - At the bottom of the `"Tuning"` window, add a `"Copy C++ Defaults"` button that formats all current `sim::TuningConfig` fields as `fieldName = value;` lines into a `std::string` and calls Raylib's `SetClipboardText(str.c_str())`.
   - Keep `src/view_raylib/tuning_panel.cpp` under 250 lines and verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.

@@ -1,5 +1,7 @@
 #include "view_raylib/tuning_panel.hpp"
 
+#include <string>
+
 #include "raylib.h"
 #include "imgui.h"
 #include "rlImGui.h"
@@ -21,6 +23,57 @@ void addSlider(const char* label, sim::TuningKey key, float& value,
   pendingCommands.push_back(sim::UiCommand{
       sim::UiCommand::Type::SetTuning, 0.0f, 0.0f, value,
       static_cast<int>(key)});
+}
+
+void drawDevActions() {
+  ImGui::Text("Dev Actions");
+  if (ImGui::Button("Add $50")) {
+    pendingCommands.push_back(sim::UiCommand{
+        sim::UiCommand::Type::DevAddMoney, 0.0f, 0.0f, 50.0f, 0});
+  }
+  ImGui::SameLine();
+  if (ImGui::Button("Clear Grass")) {
+    pendingCommands.push_back(sim::UiCommand{
+        sim::UiCommand::Type::DevClearGrass, 0.0f, 0.0f, 0.0f, 0});
+  }
+  ImGui::SameLine();
+  if (ImGui::Button("Level 3")) {
+    pendingCommands.push_back(sim::UiCommand{
+        sim::UiCommand::Type::DevJumpLevel, 0.0f, 0.0f, 0.0f, 3});
+  }
+}
+
+void appendDefault(std::string& text, const char* name, float value) {
+  text += name;
+  text += " = ";
+  text += std::to_string(value);
+  text += ";\n";
+}
+
+void copyCppDefaults() {
+  std::string text;
+  appendDefault(text, "separationRadius", tuning.separationRadius);
+  appendDefault(text, "alignmentRadius", tuning.alignmentRadius);
+  appendDefault(text, "cohesionRadius", tuning.cohesionRadius);
+  appendDefault(text, "separationWeight", tuning.separationWeight);
+  appendDefault(text, "alignmentWeight", tuning.alignmentWeight);
+  appendDefault(text, "cohesionWeight", tuning.cohesionWeight);
+  appendDefault(text, "fleeRadius", tuning.fleeRadius);
+  appendDefault(text, "fleeWeight", tuning.fleeWeight);
+  appendDefault(text, "grassSeekWeight", tuning.grassSeekWeight);
+  appendDefault(text, "grassArriveRadius", tuning.grassArriveRadius);
+  appendDefault(text, "steeringFleeRadius", tuning.steeringFleeRadius);
+  appendDefault(text, "grassSeekMinAmount", tuning.grassSeekMinAmount);
+  appendDefault(text, "wolfSpeedScale", tuning.wolfSpeedScale);
+  appendDefault(text, "wolfCooldown", tuning.wolfCooldown);
+  appendDefault(text, "wolfCatchRadius", tuning.wolfCatchRadius);
+  appendDefault(text, "startingMoney", tuning.startingMoney);
+  appendDefault(text, "sheepPrice", tuning.sheepPrice);
+  appendDefault(text, "payoutPerLevel", tuning.payoutPerLevel);
+  appendDefault(text, "mergeThreshold", tuning.mergeThreshold);
+  appendDefault(text, "grazeSpeedScale", tuning.grazeSpeedScale);
+  appendDefault(text, "levelIntroSeconds", tuning.levelIntroSeconds);
+  SetClipboardText(text.c_str());
 }
 
 void drawSliders() {
@@ -83,7 +136,9 @@ void drawTuningPanel() {
   rlImGuiBegin();
   if (visible) {
     if (ImGui::Begin("Tuning", &visible)) {
+      drawDevActions();
       drawSliders();
+      if (ImGui::Button("Copy C++ Defaults")) copyCppDefaults();
     }
     ImGui::End();
   }
