@@ -155,7 +155,7 @@
 - [x] Main loop game flow (files: src/main.cpp)
   - Replace `world.startLevel(1); world.buySheep(1);` at startup with `world.showTitle();`, except when `headlessFrames >= 0` (smoke mode), where startup calls `world.confirm(); world.confirm(); world.tryBuySheep();` so smoke runs render `Playing`.
   - In the frame loop next to the cursor update, add `if (renderer.confirmPressed()) world.confirm(); if (renderer.buyPressed()) world.tryBuySheep();` and verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
-- [ ] Main loop dev hotkeys (files: src/main.cpp)
+- [x] Main loop dev hotkeys (files: src/main.cpp)
   - In the frame loop before `world.update(dt)`, read `const render::DevInput dev = renderer.devInput();` and handle `addMoney` (`world.addMoney(50.0f)`), `clearGrass` (`world.clearGrass()`), and `jumpToLevel3` (`world.devJumpToLevel(3)`).
   - Verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
 - [ ] Milestone 2 verification (files: CMakeLists.txt)

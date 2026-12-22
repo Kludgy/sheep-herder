@@ -46,6 +46,11 @@ int main(int argc, char** argv) {
     if (renderer.confirmPressed()) world.confirm();
     if (renderer.buyPressed()) world.tryBuySheep();
 
+    const render::DevInput dev = renderer.devInput();
+    if (dev.addMoney) world.addMoney(50.0f);
+    if (dev.clearGrass) world.clearGrass();
+    if (dev.jumpToLevel3) world.devJumpToLevel(3);
+
     world.update(dt);
     renderer.drawFrame(world);
     if (headlessFrames >= 0 && ++frames >= headlessFrames) break;
