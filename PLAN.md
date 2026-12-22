@@ -310,3 +310,36 @@
   - Include `"view_raylib/tuning_panel.hpp"` in `src/view_raylib/native_ui.cpp`.
   - In `pollCommands`, skip mouse-click handling when `tuningCapturesMouse()` is true, and call `drainTuningCommands(commands);` before returning `commands`.
   - Call `drawTuningPanel();` at the end of `drawHud` and `shutdownTuningPanel();` inside `shutdownNativeUi()`.
+
+## Milestone 4 - Tuned Defaults, Dev Tool Migration, and Web Tuning Drawer
+
+## Phase 7A - Bake playtested tuning defaults
+- [ ] Bake playtested defaults into TuningConfig (files: src/sim/tuning.hpp, tests/test_tuning.cpp)
+  - Update default member initializers in `sim::TuningConfig` (`src/sim/tuning.hpp`) to: `separationRadius{1.354f}`, `alignmentRadius{0.163f}`, `cohesionRadius{0.341f}`, `separationWeight{0.045f}`, `alignmentWeight{0.268f}`, `cohesionWeight{0.106f}`, `fleeRadius{5.000f}`, `fleeWeight{0.276f}`, `grassSeekWeight{1.165f}`, `grassArriveRadius{0.300f}`, `steeringFleeRadius{5.000f}`, `grassSeekMinAmount{0.100f}`, `wolfSpeedScale{1.000f}`, `wolfCooldown{2.000f}`, `wolfCatchRadius{0.600f}`, `startingMoney{10.000f}`, `sheepPrice{5.000f}`, `payoutPerLevel{10.000f}`, `mergeThreshold{10.000f}`, `grazeSpeedScale{1.000f}`, `levelIntroSeconds{2.000f}`.
+  - Update any existing assertions in `tests/test_tuning.cpp` (and add `TEST_CASE("TuningConfig defaults match playtested values")` checking `fleeWeight == Catch::Approx(0.276f)`, `wolfCooldown == Catch::Approx(2.0f)`, and `grassSeekWeight == Catch::Approx(1.165f)`).
+- [ ] Update legacy default assertions in sim tests (files: tests/test_boids.cpp, tests/test_sim.cpp)
+  - In `tests/test_boids.cpp` and `tests/test_sim.cpp`, update any test that assumed the old default `fleeWeight == 3.0f` or `wolfCooldown == 30.0f` on a default-constructed `World`/`TuningConfig` (either assert against `sim::TuningConfig{}.fleeWeight` / `sim::TuningConfig{}.wolfCooldown` or insert an explicit `TuningConfig` into `registry.ctx()`).
+  - Run the full build and `ctest` suite to confirm all unit tests pass with the new defaults.
+
+## Phase 7B - Migrate dev cheats into ImGui panel and clean player HUD
+- [ ] Add dev actions and clipboard export to tuning panel (files: src/view_raylib/tuning_panel.cpp)
+  - At the top of the `"Tuning"` ImGui window in `drawTuningPanel()`, add a `"Dev Actions"` row with three buttons: `"Add $50"` (pushes `UiCommand{UiCommand::Type::DevAddMoney, 0.0f, 0.0f, 50.0f, 0}`), `"Clear Grass"` (pushes `UiCommand{UiCommand::Type::DevClearGrass, 0.0f, 0.0f, 0.0f, 0}`), and `"Level 3"` (pushes `UiCommand{UiCommand::Type::DevJumpLevel, 0.0f, 0.0f, 0.0f, 3}`).
+  - At the bottom of the `"Tuning"` window, add a `"Copy C++ Defaults"` button that formats all current `sim::TuningConfig` fields as `fieldName = value;` lines into a `std::string` and calls Raylib's `SetClipboardText(str.c_str())`.
+  - Keep `src/view_raylib/tuning_panel.cpp` under 250 lines and verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
+- [ ] Remove dev hotkeys and cheat hints from native HUD (files: src/view_raylib/native_ui.cpp)
+  - In `pollCommands()`, delete the `IsKeyPressed(KEY_F1)`, `IsKeyPressed(KEY_F2)`, and `IsKeyPressed(KEY_F3)` branches so dev cheats are triggered exclusively from the `F4` ImGui tuning panel.
+  - In `drawHud()`, delete the bottom-left `"F1 +$50   F2 clear grass   F3 level 3"` `DrawText` call so the native player HUD stays clean.
+  - Verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
+
+## Phase 7C - Expose tuning in UiSnapshot and add Web Tune Drawer
+- [ ] Include TuningConfig in UiSnapshot (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
+  - In `src/sim/ui_contract.hpp`, include `"sim/tuning.hpp"` and add `TuningConfig tuning{};` to `struct UiSnapshot`.
+  - In `src/sim/world.hpp`, populate `snap.tuning = tuning_;` inside `World::snapshot()`.
+  - Verify build and `ctest` pass.
+- [ ] Export tuning fields in web embind snapshot (files: src/view_web/web_ui_bridge.cpp, tests/test_ui_contract.cpp)
+  - In `getSnapshot()` in `src/view_web/web_ui_bridge.cpp`, attach a `tuning` JS object (or flat fields on the returned `emscripten::val`) containing all `UiSnapshot::tuning` float fields so `index.html` can read initial slider values.
+  - In `tests/test_ui_contract.cpp`, add `TEST_CASE("snapshot exposes active tuning values")` dispatching `SetTuning` for `TuningKey::WolfCooldown` to `5.0f` and asserting `world.snapshot().tuning.wolfCooldown == Catch::Approx(5.0f)`.
+- [ ] Add collapsible Tune drawer and dev buttons to web HUD (files: src/view_web/index.html)
+  - Add a top-right `"Tune [T]"` toggle button (`pointer-events: auto`, min 44px touch target, toggled by click or `T` key) and a collapsible `<aside id="tune-drawer">` panel (`pointer-events: auto`, `max-height: 70vh; overflow-y: auto;`).
+  - Inside `#tune-drawer`, add dev action buttons (`"+$50"` -> `sendCommand(3, 50, 0)`, `"Clear Grass"` -> `sendCommand(4, 0, 0)`, `"Level 3"` -> `sendCommand(5, 0, 3)`) and `<input type="range">` sliders for each `TuningKey` (`0..20`) that initialize from `snap.tuning` and call `Module.sendCommand(6, parseFloat(val), keyIndex)` on input.
+  - Verify both native (`ctest` + `xvfb-run`) and Emscripten (`emcmake cmake -B build-web -G Ninja && cmake --build build-web`) builds pass cleanly.

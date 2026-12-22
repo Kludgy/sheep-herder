@@ -18,14 +18,17 @@ PLAN_MODEL="${PLAN_MODEL:-openrouter/anthropic/claude-sonnet-5.6}"
 READ_FILES=(
     AGENTS.md
     CMakeLists.txt
-    src/main.cpp
+    src/main_native.cpp
+    src/main_web.cpp
     src/sim/components.hpp
+    src/sim/tuning.hpp
+    src/sim/ui_contract.hpp
     src/sim/world.hpp
     src/sim/world.cpp
-    src/sim/wolf_ai.hpp
-    src/sim/wolf_ai.cpp
-    src/render/renderer.hpp
-    src/render/renderer.cpp
+    src/view_raylib/world_renderer.hpp
+    src/view_raylib/native_ui.hpp
+    src/view_raylib/tuning_panel.hpp
+    src/view_web/index.html
 )
 
 READ_ARGS=()

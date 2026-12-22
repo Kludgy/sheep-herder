@@ -61,8 +61,15 @@ while grep -q "^- \[ \]" PLAN.md; do
         fi
     done
 
+    for f in "${TASK_FILES[@]}"; do
+        if [[ "$f" == src/view_web/* ]] && command -v emcmake >/dev/null 2>&1; then
+            VERIFY_CMD="$VERIFY_CMD && (test -f build-web/build.ninja || emcmake cmake -B build-web -G Ninja) && cmake --build build-web -j12"
+            break
+        fi
+    done
+
     READ_ARGS=(--read AGENTS.md)
-    for src_file in src/sim/*.hpp src/sim/*.cpp src/view_raylib/*.hpp src/view_raylib/*.cpp src/render/*.hpp src/render/*.cpp; do
+    for src_file in src/sim/*.hpp src/sim/*.cpp src/view_raylib/*.hpp src/view_raylib/*.cpp src/view_web/*.cpp src/view_web/*.html; do
         if [ -f "$src_file" ] && [[ " ${TASK_FILES[*]} " != *" $src_file "* ]]; then
             READ_ARGS+=(--read "$src_file")
         fi
