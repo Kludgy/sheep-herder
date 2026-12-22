@@ -8,7 +8,7 @@
 
 An isometric incremental sheep-herding game built in C++20 with **EnTT** and **Raylib 5.5**, targeting native desktop (Linux, Windows, macOS) and **WebAssembly** (Emscripten + HTML5/WebAudio).
 
-**[Play Live Web Demo](https://github.io)**
+**[Play Live Web Demo](https://github.io/sheep-herder/)**
 
 ---
 
