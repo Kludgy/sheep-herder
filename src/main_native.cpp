@@ -5,6 +5,7 @@
 #include "sim/ui_contract.hpp"
 #include "sim/world.hpp"
 #include "view_raylib/native_ui.hpp"
+#include "view_raylib/sound_fx.hpp"
 #include "view_raylib/world_renderer.hpp"
 
 namespace {
@@ -38,6 +39,10 @@ int main(int argc, char** argv) {
   InitWindow(1280, 720, "Isometric Sheep Herder");
   if (!IsWindowReady()) return 1;
   SetTargetFPS(60);
+  if (headlessFrames < 0) {
+    InitAudioDevice();
+    view_raylib::initSoundFx();
+  }
 
   int frames = 0;
   while (!WindowShouldClose()) {
@@ -54,16 +59,22 @@ int main(int argc, char** argv) {
     }
 
     world.update(1.0f / 60.0f);
+    const sim::UiSnapshot snap = world.snapshot();
+    view_raylib::playSoundEvents(snap.events);
 
     BeginDrawing();
     ClearBackground(RAYWHITE);
     view_raylib::drawWorld(world);
-    view_raylib::drawHud(world.snapshot());
+    view_raylib::drawHud(snap);
     EndDrawing();
 
     if (headlessFrames >= 0 && ++frames >= headlessFrames) break;
   }
 
+  if (headlessFrames < 0) {
+    view_raylib::shutdownSoundFx();
+    CloseAudioDevice();
+  }
   view_raylib::shutdownNativeUi();
   CloseWindow();
   return 0;

@@ -4,6 +4,7 @@
 #include "raylib.h"
 #include "sim/ui_contract.hpp"
 #include "sim/world.hpp"
+#include "view_raylib/sound_fx.hpp"
 #include "view_raylib/world_renderer.hpp"
 
 sim::World& webWorld() {
@@ -32,6 +33,12 @@ void syncCanvasSize() {
 }
 
 void updateFrame() {
+  if (!IsAudioDeviceReady() &&
+      (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || GetKeyPressed() != 0)) {
+    InitAudioDevice();
+    view_raylib::initSoundFx();
+  }
+
   syncCanvasSize();
 
   sim::World& world = webWorld();
@@ -43,6 +50,7 @@ void updateFrame() {
     dt = 1.0f / 60.0f;
   }
   world.update(dt);
+  view_raylib::playSoundEvents(world.snapshot().events);
 
   BeginDrawing();
   ClearBackground(RAYWHITE);
