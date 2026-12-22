@@ -16,7 +16,7 @@
   - Update `TEST_CASE("findNearestGrass skips depleted and sparse tiles")` in `tests/test_pasture.cpp` (and add a `SECTION` verifying that when only a `0.02f` tile remains above `0.0f`, `findNearestGrass` returns `true` with that tile's center, and returns `false` only when all tiles are `0.0f`).
 
 ## Phase 8B - Native & Web tuning shortcuts + clipboard export
-- [ ] Re-enable F1-F3 dev hotkeys inside native tuning panel (files: src/view_raylib/tuning_panel.cpp)
+- [x] Re-enable F1-F3 dev hotkeys inside native tuning panel (files: src/view_raylib/tuning_panel.cpp)
   - In `drawTuningPanel()` in `src/view_raylib/tuning_panel.cpp`, when `visible` is true and `!ImGui::GetIO().WantTextInput`, handle `IsKeyPressed(KEY_F1)` (push `DevAddMoney` `50.0f`), `IsKeyPressed(KEY_F2)` (push `DevClearGrass`), and `IsKeyPressed(KEY_F3)` (push `DevJumpLevel` `3`), and show `[F1]`, `[F2]`, `[F3]` labels on the Dev Actions buttons.
   - Keep `src/view_raylib/tuning_panel.cpp` under 250 lines and verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
 - [ ] Fix web Tune drawer shortcuts and add Copy C++ Defaults button (files: src/view_web/index.html)

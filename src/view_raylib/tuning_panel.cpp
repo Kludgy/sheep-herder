@@ -27,17 +27,17 @@ void addSlider(const char* label, sim::TuningKey key, float& value,
 
 void drawDevActions() {
   ImGui::Text("Dev Actions");
-  if (ImGui::Button("Add $50")) {
+  if (ImGui::Button("Add $50 [F1]")) {
     pendingCommands.push_back(sim::UiCommand{
         sim::UiCommand::Type::DevAddMoney, 0.0f, 0.0f, 50.0f, 0});
   }
   ImGui::SameLine();
-  if (ImGui::Button("Clear Grass")) {
+  if (ImGui::Button("Clear Grass [F2]")) {
     pendingCommands.push_back(sim::UiCommand{
         sim::UiCommand::Type::DevClearGrass, 0.0f, 0.0f, 0.0f, 0});
   }
   ImGui::SameLine();
-  if (ImGui::Button("Level 3")) {
+  if (ImGui::Button("Level 3 [F3]")) {
     pendingCommands.push_back(sim::UiCommand{
         sim::UiCommand::Type::DevJumpLevel, 0.0f, 0.0f, 0.0f, 3});
   }
@@ -127,6 +127,21 @@ void drawSliders() {
 
 void drawTuningPanel() {
   if (IsKeyPressed(KEY_F4)) visible = !visible;
+
+  if (visible && !ImGui::GetIO().WantTextInput) {
+    if (IsKeyPressed(KEY_F1)) {
+      pendingCommands.push_back(sim::UiCommand{
+          sim::UiCommand::Type::DevAddMoney, 0.0f, 0.0f, 50.0f, 0});
+    }
+    if (IsKeyPressed(KEY_F2)) {
+      pendingCommands.push_back(sim::UiCommand{
+          sim::UiCommand::Type::DevClearGrass, 0.0f, 0.0f, 0.0f, 0});
+    }
+    if (IsKeyPressed(KEY_F3)) {
+      pendingCommands.push_back(sim::UiCommand{
+          sim::UiCommand::Type::DevJumpLevel, 0.0f, 0.0f, 0.0f, 3});
+    }
+  }
 
   if (!isSetup) {
     rlImGuiSetup(true);
