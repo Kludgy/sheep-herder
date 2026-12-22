@@ -262,7 +262,7 @@
   - `frame`: resize with `SetWindowSize` when the canvas CSS size changes (`emscripten_get_element_css_size("#canvas", ...)`), dispatch `SetPointerWorld`, `update(GetFrameTime())`, then `drawWorld` between `BeginDrawing`/`EndDrawing`. Do not draw the native HUD.
   - CMake: `if(EMSCRIPTEN)` builds `sheep_web` (`src/main_web.cpp`, linked to `sheep_view_raylib`, suffix `.html`, `-sUSE_GLFW=3`, `--shell-file` pointing to `src/view_web/index.html`); `else()` builds `sheep_herder`. Remove `-sASYNCIFY` and the minshell fallback.
   - Verify native loop and `emcmake cmake -B build-web -G Ninja && cmake --build build-web`.
-- [ ] Expose snapshot and commands via embind (files: src/view_web/web_ui_bridge.cpp, CMakeLists.txt)
+- [x] Expose snapshot and commands via embind (files: src/view_web/web_ui_bridge.cpp, CMakeLists.txt)
   - Declare `sim::World& webWorld();`. With `<emscripten/bind.h>`, export `getSnapshot()` returning `emscripten::val` (all `UiSnapshot` fields, `state` as `gameStateName`, `tierCounts` as an array).
   - Export `sendCommand(int type, float value, int intValue)` building a `UiCommand` and calling `webWorld().dispatch`.
   - CMake: add the source to `sheep_web` only and add `target_link_options(sheep_web PRIVATE -lembind)`.
