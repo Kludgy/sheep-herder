@@ -5,6 +5,7 @@
 
 #include "sim/components.hpp"
 #include "sim/flock_inventory.hpp"
+#include "sim/wolf_ai.hpp"
 #include "sim/world.hpp"
 
 TEST_CASE("flock counts are indexed by tier") {
@@ -60,4 +61,21 @@ TEST_CASE("inventory follows buys and merges") {
 
   REQUIRE(world.flockByTier()[1] == 0);
   REQUIRE(world.flockByTier()[2] == 1);
+}
+
+TEST_CASE("wolf catch updates the flock ledger") {
+  entt::registry reg;
+  sim::FlockCounts c{};
+  c[2] = 1;
+  reg.ctx().emplace<sim::FlockLedger>(sim::FlockLedger{&c});
+
+  const auto wolf = reg.create();
+  reg.emplace<sim::Wolf>(wolf);
+  reg.emplace<sim::Position>(wolf, sim::Position{0.0f, 0.0f});
+  sim::spawnSheepEntity(reg, 2, sim::Position{0.0f, 0.0f});
+
+  sim::resolveWolfCatches(reg);
+
+  REQUIRE(c[2] == 0);
+  REQUIRE(reg.view<sim::Sheep>().size() == 0u);
 }

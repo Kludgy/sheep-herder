@@ -200,7 +200,7 @@
   - `buySheep`: also return when `tier > kMaxSheepTier`; create with `spawnSheepEntity(registry_, tier, Position{});` and `++flockByTier_[tier];`.
   - `resolveMerges`: loop `tier < kMaxSheepTier`; after destroying victims set `flockByTier_[tier] = std::max(0, flockByTier_[tier] - kMergeThreshold);`, spawn the survivor with `spawnSheepEntity`, then `++flockByTier_[tier + 1];`.
   - `TEST_CASE("inventory follows buys and merges")`: world, `startLevel(1)`, `addMoney(50.0f)`, buy 10 Tier 1, `update(0.001f)`, expect `flockByTier()[1] == 0` and `flockByTier()[2] == 1`.
-- [ ] Remove eaten sheep from the ledger (files: src/sim/wolf_ai.cpp, tests/test_inventory.cpp)
+- [x] Remove eaten sheep from the ledger (files: src/sim/wolf_ai.cpp, tests/test_inventory.cpp)
   - Include `"sim/flock_inventory.hpp"`. In `resolveWolfCatches`, before `registry.destroy(target)`: `if (auto* ledger = registry.ctx().find<FlockLedger>(); ledger && ledger->counts)` decrement `(*ledger->counts)[tier]` when it is > 0, where `tier` comes from the target's `Sheep`.
   - `TEST_CASE("wolf catch updates the flock ledger")`: raw registry, `FlockCounts c{}; c[2] = 1;`, `reg.ctx().emplace<sim::FlockLedger>(sim::FlockLedger{&c});`, wolf and tier-2 sheep both at `{0,0}`, call `resolveWolfCatches`, expect `c[2] == 0`.
 - [ ] Attach the ledger in World::update (files: src/sim/world.cpp, tests/test_inventory.cpp)

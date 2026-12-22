@@ -5,6 +5,8 @@
 #include <limits>
 #include <vector>
 
+#include "sim/flock_inventory.hpp"
+
 namespace sim {
 
 void spawnWolfEntities(entt::registry& registry, int count) {
@@ -86,6 +88,13 @@ void resolveWolfCatches(entt::registry& registry) {
     const float dz = tp.z - wp.z;
 
     if (dx * dx + dz * dz <= kCatchDistSq) {
+      if (auto* ledger = registry.ctx().find<FlockLedger>();
+          ledger && ledger->counts) {
+        const int tier = registry.get<Sheep>(target).tier;
+        if ((*ledger->counts)[tier] > 0) {
+          --(*ledger->counts)[tier];
+        }
+      }
       registry.destroy(target);
       registry.get<Wolf>(w).cooldown = kWolfHuntCooldown;
     }
