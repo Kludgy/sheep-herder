@@ -49,3 +49,12 @@ TEST_CASE("dispatch drives the world headlessly") {
                                 0.0f, 3});
   REQUIRE(world.level() == 3);
 }
+
+TEST_CASE("snapshot reports the last payout") {
+  sim::World world;
+  world.resetRun();
+  world.clearGrass();
+  world.update(0.1f);
+
+  REQUIRE(world.snapshot().lastPayout == Catch::Approx(10.0f));
+}

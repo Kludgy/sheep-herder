@@ -143,7 +143,8 @@ void World::update(float dt) {
 
   // Pay out once, then pause until the player confirms the next level.
   if (levelComplete()) {
-    addMoney(config_.payout * static_cast<float>(level_));
+    lastPayout_ = config_.payout * static_cast<float>(level_);
+    addMoney(lastPayout_);
     state_ = GameState::LevelComplete;
     return;
   }

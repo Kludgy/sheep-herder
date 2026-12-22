@@ -227,7 +227,7 @@
 - [x] Add World::dispatch (files: src/sim/world.hpp, tests/test_ui_contract.cpp)
   - Define inline `void dispatch(const UiCommand& c)` as a `switch`: `Confirm` -> `confirm()`; `BuySheep` -> `tryBuySheep()`; `SetPointerWorld` -> `setCursor(c.x, c.z)`; `DevAddMoney` -> `addMoney(c.value)`; `DevClearGrass` -> `clearGrass()`; `DevJumpLevel` -> `devJumpToLevel(std::max(1, c.intValue))`; `SetTuning` -> `break` (wired in Phase 6D). Include `<algorithm>`.
   - `TEST_CASE("dispatch drives the world headlessly")`: `showTitle()`, Confirm twice -> `Playing`; BuySheep -> 1 sheep; SetPointerWorld `{2,3}` -> `cursorPosition()` matches; DevJumpLevel 3 -> `level() == 3`.
-- [ ] Record the last payout (files: src/sim/world.cpp, tests/test_ui_contract.cpp)
+- [x] Record the last payout (files: src/sim/world.cpp, tests/test_ui_contract.cpp)
   - In the level-complete branch of `World::update`: `lastPayout_ = config_.payout * static_cast<float>(level_); addMoney(lastPayout_);`.
   - `TEST_CASE("snapshot reports the last payout")`: `resetRun()`, `clearGrass()`, `update(0.1f)`, expect `snapshot().lastPayout == Approx(10.0f)`.
 
