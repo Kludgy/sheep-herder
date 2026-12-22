@@ -14,7 +14,7 @@
 - [x] Separate drainSoundEvents from snapshot on sim::World (files: src/sim/world.hpp, tests/test_ui_contract.cpp)
   - In `src/sim/world.hpp`, add `std::vector<SoundEvent> drainSoundEvents()` (which moves `pendingSounds_` into a local vector, clears `pendingSounds_`, and returns it) and remove the `pendingSounds_` drain from `World::snapshot() const` so polling `snapshot()` never steals queued audio events.
   - Update `TEST_CASE("snapshot drains gameplay sound events")` in `tests/test_ui_contract.cpp` to call `world.drainSoundEvents()` and assert `BuySheep` is returned once and drained on the next call.
-- [ ] Update native main loop to use drainSoundEvents (files: src/main_native.cpp)
+- [x] Update native main loop to use drainSoundEvents (files: src/main_native.cpp)
   - In `src/main_native.cpp`, replace `snap.events` with `view_raylib::playSoundEvents(world.drainSoundEvents());` each frame.
   - Verify `cmake -B build -G Ninja && cmake --build build -j12 && ctest --test-dir build --output-on-failure` and `xvfb-run -a ./build/sheep_herder --headless-frames=3` pass cleanly.
 - [ ] Unlock WebAudio synchronously on user gestures (files: src/main_web.cpp, src/view_web/web_ui_bridge.cpp)

@@ -60,7 +60,7 @@ int main(int argc, char** argv) {
 
     world.update(1.0f / 60.0f);
     const sim::UiSnapshot snap = world.snapshot();
-    view_raylib::playSoundEvents(snap.events);
+    view_raylib::playSoundEvents(world.drainSoundEvents());
 
     BeginDrawing();
     ClearBackground(RAYWHITE);
