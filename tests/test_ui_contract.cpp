@@ -27,3 +27,25 @@ TEST_CASE("snapshot mirrors world state") {
   REQUIRE(snapshot.tierCounts[1] == 1);
   REQUIRE(snapshot.grassCapacity == Catch::Approx(100.0f));
 }
+
+TEST_CASE("dispatch drives the world headlessly") {
+  sim::World world;
+  world.showTitle();
+
+  const sim::UiCommand confirm{sim::UiCommand::Type::Confirm};
+  world.dispatch(confirm);
+  world.dispatch(confirm);
+  REQUIRE(world.state() == sim::GameState::Playing);
+
+  world.dispatch(sim::UiCommand{sim::UiCommand::Type::BuySheep});
+  REQUIRE(world.sheepCount() == 1u);
+
+  world.dispatch(
+      sim::UiCommand{sim::UiCommand::Type::SetPointerWorld, 2.0f, 3.0f});
+  REQUIRE(world.cursorPosition().x == Catch::Approx(2.0f));
+  REQUIRE(world.cursorPosition().z == Catch::Approx(3.0f));
+
+  world.dispatch(sim::UiCommand{sim::UiCommand::Type::DevJumpLevel, 0.0f, 0.0f,
+                                0.0f, 3});
+  REQUIRE(world.level() == 3);
+}

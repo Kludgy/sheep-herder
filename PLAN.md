@@ -224,7 +224,7 @@
   - Include `"sim/ui_contract.hpp"`. Add private `float lastPayout_{0.0f};`, public `float lastPayout() const`, and set `lastPayout_ = 0.0f;` in `resetRun()`.
   - Define inline `UiSnapshot snapshot() const` filling every field: `grassRemaining = pasture_.totalUnits()`, `grassCapacity = pasture_.capacity * kPastureTiles * kPastureTiles`, `sheepPrice = config_.sheepPrice`, `tierCounts[t] = static_cast<int>(sheepCountOfTier(t))` for t in 1..kMaxSheepTier.
   - `TEST_CASE("snapshot mirrors world state")`: `resetRun()`, `buySheep(1)`, check money, level 1, `sheepCount == 1`, `tierCounts[1] == 1`, `grassCapacity == Approx(100.0f)`.
-- [ ] Add World::dispatch (files: src/sim/world.hpp, tests/test_ui_contract.cpp)
+- [x] Add World::dispatch (files: src/sim/world.hpp, tests/test_ui_contract.cpp)
   - Define inline `void dispatch(const UiCommand& c)` as a `switch`: `Confirm` -> `confirm()`; `BuySheep` -> `tryBuySheep()`; `SetPointerWorld` -> `setCursor(c.x, c.z)`; `DevAddMoney` -> `addMoney(c.value)`; `DevClearGrass` -> `clearGrass()`; `DevJumpLevel` -> `devJumpToLevel(std::max(1, c.intValue))`; `SetTuning` -> `break` (wired in Phase 6D). Include `<algorithm>`.
   - `TEST_CASE("dispatch drives the world headlessly")`: `showTitle()`, Confirm twice -> `Playing`; BuySheep -> 1 sheep; SetPointerWorld `{2,3}` -> `cursorPosition()` matches; DevJumpLevel 3 -> `level() == 3`.
 - [ ] Record the last payout (files: src/sim/world.cpp, tests/test_ui_contract.cpp)

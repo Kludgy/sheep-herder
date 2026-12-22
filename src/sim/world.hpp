@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 
 #include <entt/entt.hpp>
@@ -107,6 +108,31 @@ class World {
       snap.tierCounts[tier] = static_cast<int>(sheepCountOfTier(tier));
     }
     return snap;
+  }
+
+  void dispatch(const UiCommand& c) {
+    switch (c.type) {
+      case UiCommand::Type::Confirm:
+        confirm();
+        break;
+      case UiCommand::Type::BuySheep:
+        tryBuySheep();
+        break;
+      case UiCommand::Type::SetPointerWorld:
+        setCursor(c.x, c.z);
+        break;
+      case UiCommand::Type::DevAddMoney:
+        addMoney(c.value);
+        break;
+      case UiCommand::Type::DevClearGrass:
+        clearGrass();
+        break;
+      case UiCommand::Type::DevJumpLevel:
+        devJumpToLevel(std::max(1, c.intValue));
+        break;
+      case UiCommand::Type::SetTuning:
+        break;
+    }
   }
 
   // Mutators used by the game layer.
