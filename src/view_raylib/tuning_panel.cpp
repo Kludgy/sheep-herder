@@ -1,11 +1,13 @@
 #include "view_raylib/tuning_panel.hpp"
 
 #include <string>
+#include <string_view>
 
 #include "raylib.h"
 #include "imgui.h"
 #include "rlImGui.h"
 
+#include "sim/property_grid.hpp"
 #include "sim/tuning.hpp"
 
 namespace view_raylib {
@@ -76,51 +78,57 @@ void copyCppDefaults() {
   SetClipboardText(text.c_str());
 }
 
-void drawSliders() {
+float& tuningValue(sim::TuningConfig& t, int key) {
   using sim::TuningKey;
+  switch (static_cast<TuningKey>(key)) {
+    case TuningKey::SeparationRadius: return t.separationRadius;
+    case TuningKey::AlignmentRadius: return t.alignmentRadius;
+    case TuningKey::CohesionRadius: return t.cohesionRadius;
+    case TuningKey::SeparationWeight: return t.separationWeight;
+    case TuningKey::AlignmentWeight: return t.alignmentWeight;
+    case TuningKey::CohesionWeight: return t.cohesionWeight;
+    case TuningKey::FleeRadius: return t.fleeRadius;
+    case TuningKey::FleeWeight: return t.fleeWeight;
+    case TuningKey::GrassSeekWeight: return t.grassSeekWeight;
+    case TuningKey::GrassArriveRadius: return t.grassArriveRadius;
+    case TuningKey::SteeringFleeRadius: return t.steeringFleeRadius;
+    case TuningKey::GrassSeekMinAmount: return t.grassSeekMinAmount;
+    case TuningKey::WolfSpeedScale: return t.wolfSpeedScale;
+    case TuningKey::WolfCooldown: return t.wolfCooldown;
+    case TuningKey::WolfCatchRadius: return t.wolfCatchRadius;
+    case TuningKey::StartingMoney: return t.startingMoney;
+    case TuningKey::SheepPrice: return t.sheepPrice;
+    case TuningKey::PayoutPerLevel: return t.payoutPerLevel;
+    case TuningKey::MergeThreshold: return t.mergeThreshold;
+    case TuningKey::GrazeSpeedScale: return t.grazeSpeedScale;
+    case TuningKey::LevelIntroSeconds: return t.levelIntroSeconds;
+    case TuningKey::VelocityDamping: return t.velocityDamping;
+    case TuningKey::GrassLockSeconds: return t.grassLockSeconds;
+    case TuningKey::WhistleBonusPerLevel: return t.whistleBonusPerLevel;
+    case TuningKey::YieldBonusPerLevel: return t.yieldBonusPerLevel;
+    case TuningKey::SheepdogSpeed: return t.sheepdogSpeed;
+    case TuningKey::SfxMasterVolume: return t.sfxMasterVolume;
+    case TuningKey::Count: break;
+  }
+  return t.sfxMasterVolume;
+}
 
-  addSlider("Separation radius", TuningKey::SeparationRadius,
-            tuning.separationRadius, 0.0f, 20.0f);
-  addSlider("Alignment radius", TuningKey::AlignmentRadius,
-            tuning.alignmentRadius, 0.0f, 20.0f);
-  addSlider("Cohesion radius", TuningKey::CohesionRadius,
-            tuning.cohesionRadius, 0.0f, 30.0f);
-  addSlider("Separation weight", TuningKey::SeparationWeight,
-            tuning.separationWeight, 0.0f, 10.0f);
-  addSlider("Alignment weight", TuningKey::AlignmentWeight,
-            tuning.alignmentWeight, 0.0f, 10.0f);
-  addSlider("Cohesion weight", TuningKey::CohesionWeight,
-            tuning.cohesionWeight, 0.0f, 10.0f);
-  addSlider("Flee radius", TuningKey::FleeRadius, tuning.fleeRadius,
-            0.0f, 20.0f);
-  addSlider("Flee weight", TuningKey::FleeWeight, tuning.fleeWeight,
-            0.0f, 10.0f);
-  addSlider("Grass seek weight", TuningKey::GrassSeekWeight,
-            tuning.grassSeekWeight, 0.0f, 10.0f);
-  addSlider("Grass arrive radius", TuningKey::GrassArriveRadius,
-            tuning.grassArriveRadius, 0.0f, 5.0f);
-  addSlider("Steering flee radius", TuningKey::SteeringFleeRadius,
-            tuning.steeringFleeRadius, 0.0f, 20.0f);
-  addSlider("Grass seek minimum", TuningKey::GrassSeekMinAmount,
-            tuning.grassSeekMinAmount, 0.0f, 1.0f);
-  addSlider("Wolf speed scale", TuningKey::WolfSpeedScale,
-            tuning.wolfSpeedScale, 0.0f, 10.0f);
-  addSlider("Wolf cooldown", TuningKey::WolfCooldown, tuning.wolfCooldown,
-            0.0f, 60.0f);
-  addSlider("Wolf catch radius", TuningKey::WolfCatchRadius,
-            tuning.wolfCatchRadius, 0.0f, 5.0f);
-  addSlider("Starting money", TuningKey::StartingMoney,
-            tuning.startingMoney, 0.0f, 1000.0f);
-  addSlider("Sheep price", TuningKey::SheepPrice, tuning.sheepPrice,
-            1.0f, 100.0f);
-  addSlider("Payout per level", TuningKey::PayoutPerLevel,
-            tuning.payoutPerLevel, 0.0f, 1000.0f);
-  addSlider("Merge threshold", TuningKey::MergeThreshold,
-            tuning.mergeThreshold, 2.0f, 100.0f);
-  addSlider("Graze speed scale", TuningKey::GrazeSpeedScale,
-            tuning.grazeSpeedScale, 0.0f, 10.0f);
-  addSlider("Level intro seconds", TuningKey::LevelIntroSeconds,
-            tuning.levelIntroSeconds, 0.0f, 10.0f);
+void drawPropertyGrid() {
+  std::string_view section;
+  for (const sim::PropertyItem& item : sim::kPropertyGrid) {
+    if (item.section != section) {
+      ImGui::SeparatorText(item.section.data());
+      section = item.section;
+    }
+
+    if (item.type == sim::PropertyType::Float) {
+      addSlider(item.label.data(), static_cast<sim::TuningKey>(item.key),
+                tuningValue(tuning, item.key), item.min, item.max);
+    } else if (ImGui::Button(item.label.data())) {
+      pendingCommands.push_back(sim::UiCommand{
+          sim::UiCommand::Type::PreviewSound, 0.0f, 0.0f, 0.0f, item.key});
+    }
+  }
 }
 
 }  // namespace
@@ -152,7 +160,7 @@ void drawTuningPanel() {
   if (visible) {
     if (ImGui::Begin("Tuning", &visible)) {
       drawDevActions();
-      drawSliders();
+      drawPropertyGrid();
       if (ImGui::Button("Copy C++ Defaults")) copyCppDefaults();
     }
     ImGui::End();

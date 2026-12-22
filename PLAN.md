@@ -29,7 +29,7 @@
 - [x] Add PreviewSound command to UiCommand and World::dispatch (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
   - Append `PreviewSound` to `UiCommand::Type` in `src/sim/ui_contract.hpp` (using `intValue` as `SoundId`).
   - In `src/sim/world.hpp`, handle `UiCommand::Type::PreviewSound` in `dispatch()` by calling `pushSound(static_cast<SoundId>(c.intValue))`, and emit `SoundId::BuyUpgrade` (instead of `BuySheep`) when `BuyUpgrade` succeeds.
-- [ ] Drive native ImGui tuning panel from kPropertyGrid (files: src/view_raylib/tuning_panel.cpp)
+- [x] Drive native ImGui tuning panel from kPropertyGrid (files: src/view_raylib/tuning_panel.cpp)
   - Refactor `src/view_raylib/tuning_panel.cpp` to iterate `sim::kPropertyGrid`: render `ImGui::SeparatorText(item.section)` on section changes, `ImGui::SliderFloat` for `PropertyType::Float`, and `ImGui::Button` (pushing `UiCommand::Type::PreviewSound`) for `PropertyType::Button` SFX soundboard items. Keep under 250 lines.
 - [ ] Drive web Tune drawer and SFX soundboard from kPropertyGrid (files: src/view_web/web_ui_bridge.cpp, src/view_web/index.html)
   - In `src/view_web/web_ui_bridge.cpp`, export `getPropertyGrid()` returning an `emscripten::val` array of `{ section, label, type, key, min, max }` from `sim::kPropertyGrid`.
