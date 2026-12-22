@@ -13,6 +13,9 @@
 
 namespace sim {
 
+bool findBestGrassPatch(const Pasture& pasture, const Position& from, float minAmount,
+                        Position& outCenter);
+
 namespace {
 
 constexpr float kBaaInterval = 4.0f;
@@ -78,10 +81,40 @@ std::size_t World::wolfCount() const {
 
 void World::graze(float dt) {
   const float grazeScale = tuning_.grazeSpeedScale * yieldMultiplier(upgrades_);
+  constexpr float kTargetRadius = kPastureTileSize * 0.85f;
+  constexpr float kTargetRadiusSq = kTargetRadius * kTargetRadius;
+
   for (entt::entity e : registry_.view<Sheep, Position>()) {
-    const auto& s = registry_.get<Sheep>(e);
+    auto& s = registry_.get<Sheep>(e);
     const auto& p = registry_.get<Position>(e);
-    pasture_.graze(p.x, p.z, s.grazeSpeed * grazeScale * dt);
+    s.targetLockTimer -= dt;
+
+    bool hasTarget = s.targetLockTimer > 0.0f && s.targetTileX >= 0 &&
+                     s.targetTileX < kPastureTiles && s.targetTileZ >= 0 &&
+                     s.targetTileZ < kPastureTiles;
+    if (hasTarget) {
+      hasTarget = pasture_.tileAmount(s.targetTileX, s.targetTileZ) > 0.001f;
+    }
+
+    if (!hasTarget) {
+      Position target{};
+      if (!findBestGrassPatch(pasture_, p, 0.001f, target)) {
+        s.targetTileX = -1;
+        s.targetTileZ = -1;
+        s.targetLockTimer = 0.0f;
+        continue;
+      }
+      s.targetTileX = Pasture::tileCoord(target.x);
+      s.targetTileZ = Pasture::tileCoord(target.z);
+      s.targetLockTimer = tuning_.grassLockSeconds;
+    }
+
+    const Position center = tileCenter(s.targetTileX, s.targetTileZ);
+    const float dx = center.x - p.x;
+    const float dz = center.z - p.z;
+    if (dx * dx + dz * dz > kTargetRadiusSq) continue;
+
+    pasture_.graze(center.x, center.z, s.grazeSpeed * grazeScale * dt);
   }
 }
 

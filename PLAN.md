@@ -47,6 +47,6 @@
 - [x] Add PreviewSound command to UiCommand and World::dispatch (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
   - Append `PreviewSound` (`= 8`) to `UiCommand::Type` in `src/sim/ui_contract.hpp` (using `intValue` as `SoundId`).
   - In `src/sim/world.hpp`, handle `UiCommand::Type::PreviewSound` in `dispatch()` by calling `pushSound(static_cast<SoundId>(c.intValue))`, and emit `SoundId::BuyUpgrade` when `BuyUpgrade` succeeds.
-- [ ] Lock sheep grazing targets and restrict grazing to target patch (files: src/sim/components.hpp, src/sim/world.cpp)
+- [x] Lock sheep grazing targets and restrict grazing to target patch (files: src/sim/components.hpp, src/sim/world.cpp)
   - In `src/sim/components.hpp`, add `int targetTileX{-1}; int targetTileZ{-1}; float targetLockTimer{0.0f};` to `struct Sheep`.
   - In `src/sim/world.cpp` (`World::graze`), keep each sheep locked to `(targetTileX, targetTileZ)` until `targetLockTimer <= 0.0f` or that tile is depleted (`<= 0.001f`), re-selecting via `findBestGrassPatch` for `tuning_.grassLockSeconds`, and only call `pasture_.graze(...)` when the sheep is within `kPastureTileSize * 0.85f` of its locked target tile center.

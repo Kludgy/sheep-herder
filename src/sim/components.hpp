@@ -20,10 +20,13 @@ struct Velocity {
   float z{0.0f};
 };
 
-// Tier 1 sheep graze at 1.0x; tier N grazes at 2^(N-1).
+ // Tier 1 sheep graze at 1.0x; tier N grazes at 2^(N-1).
 struct Sheep {
   int tier{1};
   float grazeSpeed{1.0f};
+  int targetTileX{-1};
+  int targetTileZ{-1};
+  float targetLockTimer{0.0f};
 };
 
 // Wolves only exist from level 3 onward and cycle through hunt/cooldown.
