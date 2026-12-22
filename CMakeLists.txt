@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.28)
 project(sheep_herder LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -59,7 +59,7 @@ add_library(imgui_rl STATIC
   ${imgui_SOURCE_DIR}/imgui_widgets.cpp
   ${rlimgui_SOURCE_DIR}/rlImGui.cpp
 )
-target_include_directories(imgui_rl PUBLIC
+target_include_directories(imgui_rl SYSTEM PUBLIC
   ${imgui_SOURCE_DIR}
   ${rlimgui_SOURCE_DIR}
 )
@@ -136,4 +136,30 @@ if(NOT EMSCRIPTEN)
   target_link_libraries(test_sim PRIVATE sheep_sim Catch2::Catch2WithMain)
 
   catch_discover_tests(test_sim)
+endif()
+
+# --- Silence third-party header warnings via SYSTEM targets -----------
+set_target_properties(EnTT PROPERTIES SYSTEM ON)
+set_target_properties(raylib PROPERTIES SYSTEM ON)
+if(NOT EMSCRIPTEN)
+  set_target_properties(Catch2 PROPERTIES SYSTEM ON)
+endif()
+
+# Silence internal C warnings when compiling raylib itself
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(raylib PRIVATE -w)
+endif()
+
+# --- Strict warnings on project targets only --------------------------
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  set(PROJECT_TARGETS sheep_sim sheep_view_raylib)
+  if(EMSCRIPTEN)
+    list(APPEND PROJECT_TARGETS sheep_web)
+  else()
+    list(APPEND PROJECT_TARGETS sheep_herder sheep_headless test_sim)
+  endif()
+
+  foreach(tgt IN LISTS PROJECT_TARGETS)
+    target_compile_options(${tgt} PRIVATE -Wall -Wextra -Wpedantic)
+  endforeach()
 endif()

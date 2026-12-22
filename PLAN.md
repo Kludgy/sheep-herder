@@ -14,8 +14,6 @@
 - [x] Normalize grass-seeking attraction for sparse end-of-level tiles (files: src/sim/pasture.cpp, tests/test_pasture.cpp)
   - Update `findNearestGrass(const Pasture& pasture, const Position& from, float minAmount, Position& outCenter)` in `src/sim/pasture.cpp`: first search for the nearest tile with `tileAmount(ix, iz) > minAmount`; if none qualifies, fall back to the tile with the maximum positive `tileAmount(ix, iz) > 0.0f` (breaking ties by closest distance to `from`) so the last remaining sparse tiles always attract sheep with full steering weight.
   - Update `TEST_CASE("findNearestGrass skips depleted and sparse tiles")` in `tests/test_pasture.cpp` (and add a `SECTION` verifying that when only a `0.02f` tile remains above `0.0f`, `findNearestGrass` returns `true` with that tile's center, and returns `false` only when all tiles are `0.0f`).
-- [ ] Audit and remove unused files and unreferenced symbols (files: CMakeLists.txt, src/view_raylib/native_ui.cpp)
-  - Check for any leftover dead files or unreferenced helpers across `src/sim/` and `src/view_raylib/` (such as unused `gameStateName` or orphaned declarations), remove dead code while keeping all tests green, and verify both native (`ctest` + `xvfb-run`) and `build-web` compile cleanly with zero warnings.
 
 ## Phase 8B - Native & Web tuning shortcuts + clipboard export
 - [ ] Re-enable F1-F3 dev hotkeys inside native tuning panel (files: src/view_raylib/tuning_panel.cpp)

@@ -112,10 +112,6 @@ Keep every file under 250 lines. Write real code/tests (never header-only stubs)
         exit "$RC"
     fi
 
-    if [[ "$SHORT_TITLE" == "Switch to main_native and retire src/render" ]] && [ -d src/render ]; then
-        git rm -rf src/render src/main.cpp
-    fi
-
     # Retry once if the model returned prose with zero file edits
     if [ -z "$(git status --porcelain)" ]; then
         echo "No edits applied on first pass for '$SHORT_TITLE'. Nudging worker to emit diff block..."
