@@ -42,7 +42,7 @@ namespace {
 
 constexpr int kSampleRate = 22050;
 constexpr float kPi = 3.14159265358979323846f;
-constexpr std::size_t kSoundCount = 8;
+constexpr std::size_t kSoundCount = 10;
 
 using Samples = std::vector<int16_t>;
 
@@ -55,10 +55,29 @@ using SoundHandle = Sound;
 #endif
 
 std::array<SoundHandle, kSoundCount> sounds{};
+std::array<double, kSoundCount> cooldownUntil{};
+std::uint32_t jitterState = 0x00c0ffeeu;
 bool initialized = false;
 
 constexpr std::size_t soundIndex(sim::SoundId id) {
   return static_cast<std::size_t>(id);
+}
+
+constexpr float cooldownFor(sim::SoundId id) {
+  if (id == sim::SoundId::GrazeTick) return 0.08f;
+  if (id == sim::SoundId::SheepBaa) return 1.1f;
+  if (id == sim::SoundId::SheepdogBark || id == sim::SoundId::WolfGrowl) {
+    return 1.4f;
+  }
+  return 0.0f;
+}
+
+float ambientPitchJitter() {
+  jitterState ^= jitterState << 13;
+  jitterState ^= jitterState >> 17;
+  jitterState ^= jitterState << 5;
+  return 0.95f + 0.1f * static_cast<float>(jitterState) /
+                     static_cast<float>(UINT32_MAX);
 }
 
 float oscillator(Waveform waveform, float phase, std::uint32_t& noiseState) {
@@ -180,6 +199,7 @@ void initSoundFx() {
   if (initialized || !IsAudioDeviceReady()) return;
 #endif
 
+  cooldownUntil.fill(0.0);
   sounds[soundIndex(sim::SoundId::BuySheep)] = loadSound(makeBlip(880.0f, 1320.0f));
   sounds[soundIndex(sim::SoundId::MergeSheep)] =
       loadSound(makeArpeggio({440.0f, 554.37f, 659.25f}, 0.07f,
@@ -196,6 +216,11 @@ void initSoundFx() {
   sounds[soundIndex(sim::SoundId::GameOver)] =
       loadSound(makeArpeggio({392.0f, 329.63f, 261.63f, 196.0f}, 0.12f,
                              Waveform::Triangle, 0.55f));
+  sounds[soundIndex(sim::SoundId::BuyUpgrade)] =
+      loadSound(makeArpeggio({659.25f, 830.61f, 987.77f, 1318.51f}, 0.045f,
+                             Waveform::Square, 0.38f));
+  sounds[soundIndex(sim::SoundId::SheepdogBark)] =
+      loadSound(makeSweep(620.0f, 140.0f, 0.16f, 0.60f, 0.18f));
   initialized = true;
 }
 
@@ -206,19 +231,25 @@ void playSoundEvents(const std::vector<sim::SoundEvent>& events) {
   if (!initialized || !IsAudioDeviceReady()) return;
 #endif
 
+  const double now = GetTime();
   for (const sim::SoundEvent& event : events) {
-    SoundHandle& sound = sounds[soundIndex(event.id)];
+    const std::size_t index = soundIndex(event.id);
+    SoundHandle& sound = sounds[index];
 #ifdef __EMSCRIPTEN__
     if (sound < 0) continue;
 #else
     if (!IsSoundValid(sound)) continue;
 #endif
 
+    const float cooldown = cooldownFor(event.id);
+    if (now < cooldownUntil[index]) continue;
+
     float pitch = 1.0f;
     if (event.id == sim::SoundId::SheepBaa) {
       const int tier = std::clamp(event.tier, 1, 24);
       pitch = 1.0f + 0.04f * static_cast<float>(tier - 1);
     }
+    if (cooldown > 0.0f) pitch *= ambientPitchJitter();
 #ifdef __EMSCRIPTEN__
     webAudioPlay(sound, pitch, 1.0f);
 #else
@@ -226,6 +257,7 @@ void playSoundEvents(const std::vector<sim::SoundEvent>& events) {
     SetSoundPan(sound, std::clamp(event.pan, -1.0f, 1.0f));
     PlaySound(sound);
 #endif
+    cooldownUntil[index] = now + cooldown;
   }
 }
 
@@ -241,6 +273,7 @@ void shutdownSoundFx() {
     sound = Sound{};
   }
 #endif
+  cooldownUntil.fill(0.0);
   initialized = false;
 }
 

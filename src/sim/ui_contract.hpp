@@ -10,7 +10,10 @@
 
 namespace sim {
 
-enum class SoundId { BuySheep, MergeSheep, GrazeTick, SheepBaa, WolfGrowl, WolfCatch, LevelComplete, GameOver };
+enum class SoundId {
+  BuySheep, MergeSheep, GrazeTick, SheepBaa, WolfGrowl, WolfCatch,
+  LevelComplete, GameOver, BuyUpgrade, SheepdogBark
+};
 
 struct SoundEvent {
   SoundId id;
