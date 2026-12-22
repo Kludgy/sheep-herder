@@ -129,6 +129,51 @@ void Renderer::drawHud(const sim::World& world) const {
     const int y = height_ - 28;
     DrawText("F1 +$50   F2 clear grass   F3 level 3", 12, y, 16, GRAY);
   }
+
+  drawStateOverlay(world);
+}
+
+void Renderer::drawStateOverlay(const sim::World& world) const {
+  if (world.state() == sim::GameState::Playing) return;
+
+  DrawRectangle(0, 0, width_, height_, Fade(BLACK, 0.5f));
+
+  const auto centered = [this](const char* text, int y, int fontSize) {
+    const int x = (width_ - MeasureText(text, fontSize)) / 2;
+    DrawText(text, x, y, fontSize, WHITE);
+  };
+  const int top = height_ / 3;
+
+  switch (world.state()) {
+    case sim::GameState::TitleScreen:
+      centered("Isometric Sheep Herder", top, 32);
+      centered("Press SPACE or click to start", top + 60, 24);
+      centered("Herd sheep to eat all the grass", top + 110, 24);
+      break;
+    case sim::GameState::LevelIntro:
+      centered(TextFormat("Level %d", world.level()), top, 32);
+      centered("Get ready!", top + 60, 24);
+      if (world.wolfCount() > 0) {
+        centered(TextFormat("Beware: %d wolf(s)",
+                            static_cast<int>(world.wolfCount())),
+                 top + 110, 24);
+      } else {
+        centered("Buy sheep with [B]", top + 110, 24);
+      }
+      break;
+    case sim::GameState::LevelComplete:
+      centered("Level Complete!", top, 32);
+      centered(TextFormat("Level %d cleared", world.level()), top + 60, 24);
+      centered("Press SPACE or click to continue", top + 110, 24);
+      break;
+    case sim::GameState::GameOver:
+      centered("Game Over", top, 32);
+      centered("All your sheep were lost", top + 60, 24);
+      centered("Press SPACE or click to return to the title", top + 110, 24);
+      break;
+    case sim::GameState::Playing:
+      break;
+  }
 }
 
 void Renderer::drawFrame(const sim::World& world) {

@@ -149,7 +149,7 @@
 - [x] Buy button and hotkey hints in HUD (files: src/render/renderer.cpp)
   - In `Renderer::drawHud`, when `world.state() == sim::GameState::Playing`, draw the buy button using `buyButtonRect(width_)` with fill `world.canBuySheep() ? Color{70, 160, 70, 255} : Color{150, 150, 150, 255}`, border `DrawRectangleLinesEx(..., 2.0f, DARKGRAY)`, and label `DrawText("Buy Sheep [B]", x + 12, y + 11, 18, WHITE)`.
   - At `y = height_ - 28` while `Playing`, draw `DrawText("F1 +$50   F2 clear grass   F3 level 3", 12, y, 16, GRAY)`.
-- [ ] State overlays (files: src/render/renderer.hpp, src/render/renderer.cpp)
+- [x] State overlays (files: src/render/renderer.hpp, src/render/renderer.cpp)
   - Declare private `void drawStateOverlay(const sim::World& world) const;` on `Renderer` and call it at the end of `drawHud`, removing the old `bannerTimer()` banner drawing code from `drawHud`.
   - When `world.state() != sim::GameState::Playing`, draw `DrawRectangle(0, 0, width_, height_, Fade(BLACK, 0.5f));` and horizontally centered text (`MeasureText`) at `y = height_/3`, `height_/3 + 60`, `height_/3 + 110` for `TitleScreen`, `LevelIntro` (including `Beware: %d wolf(s)` when `wolfCount() > 0`), `LevelComplete`, and `GameOver`.
 - [ ] Main loop game flow (files: src/main.cpp)
