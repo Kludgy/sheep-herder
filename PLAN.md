@@ -44,6 +44,9 @@
 - [x] Implement 1/d scored grass selection and target-lock duration (files: src/sim/pasture.cpp, tests/test_pasture.cpp)
   - Add `bool findBestGrassPatch(const Pasture& pasture, const Position& from, float minAmount, Position& outCenter)` in `src/sim/pasture.cpp` scoring each non-depleted tile by `score = tileAmount(ix, iz) / (distance(from, tileCenter) + 1.0f)` and picking the highest score.
   - Add `TEST_CASE("findBestGrassPatch balances richness and proximity via 1/d law")` in `tests/test_pasture.cpp`.
-- [ ] Lock sheep grazing targets and restrict grazing to target patch in range (files: src/sim/components.hpp, src/sim/world.cpp)
+- [ ] Add PreviewSound command to UiCommand and World::dispatch (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
+  - Append `PreviewSound` (`= 8`) to `UiCommand::Type` in `src/sim/ui_contract.hpp` (using `intValue` as `SoundId`).
+  - In `src/sim/world.hpp`, handle `UiCommand::Type::PreviewSound` in `dispatch()` by calling `pushSound(static_cast<SoundId>(c.intValue))`, and emit `SoundId::BuyUpgrade` when `BuyUpgrade` succeeds.
+- [ ] Lock sheep grazing targets and restrict grazing to target patch (files: src/sim/components.hpp, src/sim/world.cpp)
   - In `src/sim/components.hpp`, add `int targetTileX{-1}; int targetTileZ{-1}; float targetLockTimer{0.0f};` to `struct Sheep`.
-  - In `src/sim/world.cpp` (`World::graze` and `World::update`), keep each sheep locked to `(targetTileX, targetTileZ)` until `targetLockTimer <= 0.0f` or that tile is depleted (`<= 0.001f`), re-selecting via `findBestGrassPatch` for `tuning_.grassLockSeconds`, and only call `pasture_.graze(...)` when the sheep is within `kPastureTileSize * 0.65f` of its locked target tile center.
+  - In `src/sim/world.cpp` (`World::graze`), keep each sheep locked to `(targetTileX, targetTileZ)` until `targetLockTimer <= 0.0f` or that tile is depleted (`<= 0.001f`), re-selecting via `findBestGrassPatch` for `tuning_.grassLockSeconds`, and only call `pasture_.graze(...)` when the sheep is within `kPastureTileSize * 0.85f` of its locked target tile center.
