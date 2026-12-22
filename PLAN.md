@@ -272,7 +272,7 @@
   - Verify with the web build.
 
 ## Phase 6D - Runtime TuningConfig and Dear ImGui panel
-- [ ] Define TuningConfig (files: src/sim/tuning.hpp, tests/test_tuning.cpp)
+- [x] Define TuningConfig (files: src/sim/tuning.hpp, tests/test_tuning.cpp)
   - Include `<algorithm>`, `<entt/entt.hpp>`, `"sim/wolf_ai.hpp"`, `"sim/steering.hpp"`, `"sim/game_state.hpp"`.
   - `struct TuningConfig` float fields and defaults: separationRadius 1.5, alignmentRadius 3, cohesionRadius 4, separationWeight 2, alignmentWeight 1, cohesionWeight 1, fleeRadius 5, fleeWeight 3, grassSeekWeight/grassArriveRadius/steeringFleeRadius from the `steering.hpp` constants, grassSeekMinAmount from `kGrassSeekMinAmount`, wolfSpeedScale 1, wolfCooldown `kWolfHuntCooldown`, wolfCatchRadius `kWolfCatchRadius`, startingMoney 10, sheepPrice 5, payoutPerLevel 10, mergeThreshold 10, grazeSpeedScale 1, levelIntroSeconds `kLevelIntroSeconds`.
   - `enum class TuningKey : int` with one value per field in that order, ending in `Count`.
