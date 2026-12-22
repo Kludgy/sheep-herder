@@ -339,7 +339,7 @@
 - [x] Export tuning fields in web embind snapshot (files: src/view_web/web_ui_bridge.cpp, tests/test_ui_contract.cpp)
   - In `getSnapshot()` in `src/view_web/web_ui_bridge.cpp`, attach a `tuning` JS object (or flat fields on the returned `emscripten::val`) containing all `UiSnapshot::tuning` float fields so `index.html` can read initial slider values.
   - In `tests/test_ui_contract.cpp`, add `TEST_CASE("snapshot exposes active tuning values")` dispatching `SetTuning` for `TuningKey::WolfCooldown` to `5.0f` and asserting `world.snapshot().tuning.wolfCooldown == Catch::Approx(5.0f)`.
-- [ ] Add collapsible Tune drawer and dev buttons to web HUD (files: src/view_web/index.html)
+- [x] Add collapsible Tune drawer and dev buttons to web HUD (files: src/view_web/index.html)
   - Add a top-right `"Tune [T]"` toggle button (`pointer-events: auto`, min 44px touch target, toggled by click or `T` key) and a collapsible `<aside id="tune-drawer">` panel (`pointer-events: auto`, `max-height: 70vh; overflow-y: auto;`).
   - Inside `#tune-drawer`, add dev action buttons (`"+$50"` -> `sendCommand(3, 50, 0)`, `"Clear Grass"` -> `sendCommand(4, 0, 0)`, `"Level 3"` -> `sendCommand(5, 0, 3)`) and `<input type="range">` sliders for each `TuningKey` (`0..20`) that initialize from `snap.tuning` and call `Module.sendCommand(6, parseFloat(val), keyIndex)` on input.
   - Verify both native (`ctest` + `xvfb-run`) and Emscripten (`emcmake cmake -B build-web -G Ninja && cmake --build build-web`) builds pass cleanly.

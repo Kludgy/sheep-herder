@@ -47,7 +47,58 @@
       top: 12px;
       right: 12px;
       display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       gap: 8px;
+    }
+
+    #tune-drawer {
+      position: absolute;
+      top: 72px;
+      right: 12px;
+      width: min(320px, calc(100vw - 24px));
+      max-height: 70vh;
+      overflow-y: auto;
+      padding: 12px;
+      border: 1px solid #555;
+      border-radius: 8px;
+      background: rgb(255 255 255 / 95%);
+      pointer-events: auto;
+    }
+
+    #tune-drawer[hidden] {
+      display: none;
+    }
+
+    #tune-dev-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    #tune-dev-actions button {
+      min-height: 44px;
+      padding: 8px 12px;
+    }
+
+    .tune-slider {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .tune-slider input {
+      grid-column: 1 / -1;
+      width: 100%;
+      min-height: 44px;
+      margin: 0;
+    }
+
+    .tune-slider output {
+      font-variant-numeric: tabular-nums;
     }
 
     button {
@@ -108,6 +159,14 @@
         justify-content: center;
       }
 
+      #tune-drawer {
+        top: auto;
+        right: 12px;
+        bottom: 76px;
+        left: 12px;
+        width: auto;
+      }
+
       #overlay-text {
         font-size: 20px;
       }
@@ -124,8 +183,17 @@
       <div id="hud-tiers"></div>
     </div>
     <div id="controls">
+      <button id="btn-tune" type="button" aria-controls="tune-drawer" aria-expanded="false">Tune [T]</button>
       <button id="btn-buy" type="button">Buy Sheep [B]</button>
     </div>
+    <aside id="tune-drawer" aria-label="Tuning controls" hidden>
+      <div id="tune-dev-actions">
+        <button id="btn-dev-money" type="button">+$50</button>
+        <button id="btn-dev-clear-grass" type="button">Clear Grass</button>
+        <button id="btn-dev-level-3" type="button">Level 3</button>
+      </div>
+      <div id="tune-sliders"></div>
+    </aside>
     <div id="overlay" role="status" aria-live="polite">
       <div id="overlay-card">
         <div id="overlay-text"></div>
@@ -147,6 +215,89 @@
         const overlayText = document.getElementById("overlay-text");
         const confirmButton = document.getElementById("btn-confirm");
         const buyButton = document.getElementById("btn-buy");
+        const tuneButton = document.getElementById("btn-tune");
+        const tuneDrawer = document.getElementById("tune-drawer");
+        const tuneSliders = document.getElementById("tune-sliders");
+        const tuningFields = [
+          ["separationRadius", "Separation radius"],
+          ["alignmentRadius", "Alignment radius"],
+          ["cohesionRadius", "Cohesion radius"],
+          ["separationWeight", "Separation weight"],
+          ["alignmentWeight", "Alignment weight"],
+          ["cohesionWeight", "Cohesion weight"],
+          ["fleeRadius", "Flee radius"],
+          ["fleeWeight", "Flee weight"],
+          ["grassSeekWeight", "Grass seek weight"],
+          ["grassArriveRadius", "Grass arrive radius"],
+          ["steeringFleeRadius", "Steering flee radius"],
+          ["grassSeekMinAmount", "Grass seek minimum"],
+          ["wolfSpeedScale", "Wolf speed scale"],
+          ["wolfCooldown", "Wolf cooldown"],
+          ["wolfCatchRadius", "Wolf catch radius"],
+          ["startingMoney", "Starting money"],
+          ["sheepPrice", "Sheep price"],
+          ["payoutPerLevel", "Payout per level"],
+          ["mergeThreshold", "Merge threshold"],
+          ["grazeSpeedScale", "Graze speed scale"],
+          ["levelIntroSeconds", "Level intro seconds"]
+        ];
+        const tuningSliders = [];
+
+        const setTuneDrawerOpen = (open) => {
+          tuneDrawer.hidden = !open;
+          tuneButton.setAttribute("aria-expanded", String(open));
+        };
+
+        tuningFields.forEach(([property, label], keyIndex) => {
+          const row = document.createElement("label");
+          row.className = "tune-slider";
+
+          const name = document.createElement("span");
+          name.textContent = label;
+          const output = document.createElement("output");
+          const input = document.createElement("input");
+          input.type = "range";
+          input.min = "0";
+          input.max = "20";
+          input.step = "0.001";
+          input.setAttribute("aria-label", label);
+          input.addEventListener("input", () => {
+            output.textContent = Number(input.value).toFixed(3);
+            Module.sendCommand(6, parseFloat(input.value), keyIndex);
+          });
+
+          row.append(name, output, input);
+          tuneSliders.appendChild(row);
+          tuningSliders.push({ input, output, property });
+        });
+
+        const syncTuningSliders = (tuning) => {
+          for (const slider of tuningSliders) {
+            if (document.activeElement !== slider.input) {
+              slider.input.value = String(tuning[slider.property]);
+            }
+            slider.output.textContent = Number(slider.input.value).toFixed(3);
+          }
+        };
+
+        tuneButton.addEventListener("click", () => {
+          setTuneDrawerOpen(tuneDrawer.hidden);
+        });
+        document.addEventListener("keydown", (event) => {
+          if ((event.key === "t" || event.key === "T") && !event.repeat) {
+            event.preventDefault();
+            setTuneDrawerOpen(tuneDrawer.hidden);
+          }
+        });
+        document.getElementById("btn-dev-money").addEventListener("click", () => {
+          Module.sendCommand(3, 50, 0);
+        });
+        document.getElementById("btn-dev-clear-grass").addEventListener("click", () => {
+          Module.sendCommand(4, 0, 0);
+        });
+        document.getElementById("btn-dev-level-3").addEventListener("click", () => {
+          Module.sendCommand(5, 0, 3);
+        });
 
         confirmButton.addEventListener("click", () => {
           Module.sendCommand(0, 0, 0);
@@ -157,6 +308,7 @@
 
         const updateHud = () => {
           const snap = Module.getSnapshot();
+          syncTuningSliders(snap.tuning);
 
           level.textContent = `Level ${snap.level}`;
           money.textContent = `Money $${snap.money.toFixed(0)}`;
