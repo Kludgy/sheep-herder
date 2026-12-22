@@ -7,6 +7,7 @@
 #include "sim/world.hpp"
 
 sim::World& webWorld();
+void unlockWebAudio();
 
 namespace {
 
@@ -63,6 +64,8 @@ emscripten::val snapshotToJs(const sim::UiSnapshot& snap) {
 emscripten::val getSnapshot() { return snapshotToJs(webWorld().snapshot()); }
 
 void sendCommand(int type, float value, int intValue) {
+  unlockWebAudio();
+
   sim::UiCommand command;
   command.type = static_cast<sim::UiCommand::Type>(type);
   command.value = value;

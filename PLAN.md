@@ -17,7 +17,7 @@
 - [x] Update native main loop to use drainSoundEvents (files: src/main_native.cpp)
   - In `src/main_native.cpp`, replace `snap.events` with `view_raylib::playSoundEvents(world.drainSoundEvents());` each frame.
   - Verify `cmake -B build -G Ninja && cmake --build build -j12 && ctest --test-dir build --output-on-failure` and `xvfb-run -a ./build/sheep_herder --headless-frames=3` pass cleanly.
-- [ ] Unlock WebAudio synchronously on user gestures (files: src/main_web.cpp, src/view_web/web_ui_bridge.cpp)
+- [x] Unlock WebAudio synchronously on user gestures (files: src/main_web.cpp, src/view_web/web_ui_bridge.cpp)
   - In `src/main_web.cpp`, define external-linkage `void unlockWebAudio()` (`if (!IsAudioDeviceReady()) { InitAudioDevice(); view_raylib::initSoundFx(); }`), plus three `EM_BOOL` callbacks (`onMouseDown(int, const EmscriptenMouseEvent*, void*)`, `onTouchStart(int, const EmscriptenTouchEvent*, void*)`, `onKeyDown(int, const EmscriptenKeyboardEvent*, void*)`) that call `unlockWebAudio()` and return `EM_FALSE`, registered in `main()` on `EMSCRIPTEN_EVENT_TARGET_WINDOW` via `emscripten_set_mousedown_callback`, `emscripten_set_touchstart_callback`, and `emscripten_set_keydown_callback`. Replace `world.snapshot().events` in `updateFrame()` with `world.drainSoundEvents()`.
   - In `src/view_web/web_ui_bridge.cpp`, forward-declare `void unlockWebAudio();` and call `unlockWebAudio();` at the start of `sendCommand(...)`.
   - Verify `emcmake cmake -B build-web -G Ninja && cmake --build build-web -j12` passes cleanly.

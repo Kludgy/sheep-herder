@@ -12,10 +12,32 @@ sim::World& webWorld() {
   return world;
 }
 
+void unlockWebAudio() {
+  if (!IsAudioDeviceReady()) {
+    InitAudioDevice();
+    view_raylib::initSoundFx();
+  }
+}
+
 namespace {
 
 int gCanvasWidth = 1280;
 int gCanvasHeight = 720;
+
+EM_BOOL onMouseDown(int, const EmscriptenMouseEvent*, void*) {
+  unlockWebAudio();
+  return EM_FALSE;
+}
+
+EM_BOOL onTouchStart(int, const EmscriptenTouchEvent*, void*) {
+  unlockWebAudio();
+  return EM_FALSE;
+}
+
+EM_BOOL onKeyDown(int, const EmscriptenKeyboardEvent*, void*) {
+  unlockWebAudio();
+  return EM_FALSE;
+}
 
 void syncCanvasSize() {
   double cssWidth = 0.0;
@@ -33,12 +55,6 @@ void syncCanvasSize() {
 }
 
 void updateFrame() {
-  if (!IsAudioDeviceReady() &&
-      (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || GetKeyPressed() != 0)) {
-    InitAudioDevice();
-    view_raylib::initSoundFx();
-  }
-
   syncCanvasSize();
 
   sim::World& world = webWorld();
@@ -50,7 +66,7 @@ void updateFrame() {
     dt = 1.0f / 60.0f;
   }
   world.update(dt);
-  view_raylib::playSoundEvents(world.snapshot().events);
+  view_raylib::playSoundEvents(world.drainSoundEvents());
 
   BeginDrawing();
   ClearBackground(RAYWHITE);
@@ -68,6 +84,13 @@ int main() {
     return 1;
   }
   syncCanvasSize();
+
+  emscripten_set_mousedown_callback(
+      EMSCRIPTEN_EVENT_TARGET_WINDOW, nullptr, false, onMouseDown);
+  emscripten_set_touchstart_callback(
+      EMSCRIPTEN_EVENT_TARGET_WINDOW, nullptr, false, onTouchStart);
+  emscripten_set_keydown_callback(
+      EMSCRIPTEN_EVENT_TARGET_WINDOW, nullptr, false, onKeyDown);
 
   emscripten_set_main_loop(updateFrame, 0, 1);
   return 0;
