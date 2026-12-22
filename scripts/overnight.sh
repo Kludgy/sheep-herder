@@ -20,9 +20,6 @@ else
 fi
 
 WORKER_MODEL="${WORKER_MODEL:-openrouter/mistralai/mistral-5-flash}"
-RESCUE_MODEL="${RESCUE_MODEL:-openrouter/google/gemini-3.6-flash}"
-# High reasoning rescue model on the next line
-#RESCUE_MODEL="${RESCUE_MODEL:-openrouter/deepseek/deepseek-v4-pro-0813}"
 
 SIM_VERIFY_CMD="cmake -B build -G Ninja && cmake --build build -j12 && ctest --test-dir build --output-on-failure"
 FULL_VERIFY_CMD="$SIM_VERIFY_CMD && (test ! -x ./build/sheep_headless || ./build/sheep_headless --headless-frames=3) && xvfb-run -a ./build/sheep_herder --headless-frames=3"
@@ -64,8 +61,6 @@ while grep -q "^- \[ \]" PLAN.md; do
         fi
     done
 
-    # Always give read-only visibility into core sim headers so workers never blind-guess
-    # (Revisit as code grows.)
     READ_ARGS=(--read AGENTS.md)
     for src_file in src/sim/*.hpp src/sim/*.cpp src/view_raylib/*.hpp src/view_raylib/*.cpp src/render/*.hpp src/render/*.cpp; do
         if [ -f "$src_file" ] && [[ " ${TASK_FILES[*]} " != *" $src_file "* ]]; then
@@ -73,16 +68,15 @@ while grep -q "^- \[ \]" PLAN.md; do
         fi
     done
 
-    # Attempt 1: Fast, ultra-cheap primary worker with low reasoning effort + 90s timeout
     RC=0
-    timeout 90s aider --edit-format diff \
+    timeout --foreground 60s aider --edit-format diff \
         --model "$WORKER_MODEL" \
         --reasoning-effort low \
+        --no-detect-urls \
         --yes \
         --no-auto-commits \
         --no-restore-chat-history \
         --map-tokens 1024 \
-        --test-cmd "bash -c 'set -o pipefail; ($VERIFY_CMD) 2>&1 | tail -n 50'" \
         "${READ_ARGS[@]}" \
         --message "Read AGENTS.md and the read-only headers. Implement ONLY this single task and all of its sub-bullets:
 
@@ -92,40 +86,12 @@ Keep every file under 250 lines. Write real code/tests (never header-only stubs)
         "${TASK_FILES[@]}" || RC=$?
 
     if [ "$RC" -eq 130 ] || [ "$RC" -eq 143 ]; then
-        echo "Interrupted during Attempt 1. Exiting immediately."
+        echo "Interrupted during task. Exiting immediately."
         exit "$RC"
     fi
 
-    # Attempt 2: Cross-family mid-tier rescue (only runs if Attempt 1 failed verification)
-    if ! ERR_LOG=$(eval "$VERIFY_CMD" 2>&1); then
-        echo "Attempt 1 failed for '$SHORT_TITLE'. Escalating to $RESCUE_MODEL..."
-        TAIL_ERR=$(echo "$ERR_LOG" | tail -n 45)
-
-        RC=0
-        timeout 90s aider --edit-format diff \
-            --model "$RESCUE_MODEL" \
-            --reasoning-effort low \
-            --yes \
-            --no-auto-commits \
-            --no-restore-chat-history \
-            --map-tokens 2048 \
-            --test-cmd "bash -c 'set -o pipefail; ($VERIFY_CMD) 2>&1 | tail -n 50'" \
-            "${READ_ARGS[@]}" \
-            --message "Read AGENTS.md and the read-only headers. Complete or fix this task:
-
-$TASK_BLOCK
-
-Verification failed with:
-\`\`\`
-$TAIL_ERR
-\`\`\`
-Fix the remaining compilation, linker, or Catch2 test issue. Do not edit PLAN.md." \
-            "${TASK_FILES[@]}" || RC=$?
-
-        if [ "$RC" -eq 130 ] || [ "$RC" -eq 143 ]; then
-            echo "Interrupted during Attempt 2. Exiting immediately."
-            exit "$RC"
-        fi
+    if [[ "$SHORT_TITLE" == "Switch to main_native and retire src/render" ]] && [ -d src/render ]; then
+        git rm -rf src/render src/main.cpp
     fi
 
     # Guard 1: Reject empty/no-op runs
@@ -135,8 +101,9 @@ Fix the remaining compilation, linker, or Catch2 test issue. Do not edit PLAN.md
     fi
 
     # Guard 2: Hard build + test (+ headless render) verification gate
-    if ! eval "$VERIFY_CMD"; then
-        echo "ERROR: Task '$SHORT_TITLE' failed final verification. Reverting working tree and stopping."
+    if ! ERR_LOG=$(eval "$VERIFY_CMD" 2>&1); then
+        echo "$ERR_LOG" | tail -n 50
+        echo "ERROR: Task '$SHORT_TITLE' failed verification. Reverting working tree and stopping."
         git checkout -- .
         git clean -fd
         exit 1
