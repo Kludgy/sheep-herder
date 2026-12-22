@@ -25,7 +25,7 @@
   - Verify `emcmake cmake -B build-web -G Ninja && cmake --build build-web -j12` passes cleanly.
 
 ## Phase 8C - Procedural Game Boy PCM audio engine
-- [ ] Emit SoundEvent queue from sim::World (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
+- [x] Emit SoundEvent queue from sim::World (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
   - In `src/sim/ui_contract.hpp`, define `enum class SoundId { BuySheep, MergeSheep, GrazeTick, SheepBaa, WolfGrowl, WolfCatch, LevelComplete, GameOver };` and `struct SoundEvent { SoundId id; int tier{1}; float pan{0.0f}; };`, plus `std::vector<SoundEvent> events;` on `UiSnapshot`.
   - In `src/sim/world.hpp` ONLY (do not touch `world.cpp` yet), add `mutable std::vector<SoundEvent> pendingSounds_;`, `float baaTimer_{0.0f};`, `float grazeSoundTimer_{0.0f};`, an inline helper `void pushSound(SoundId id, int tier = 1, float pan = 0.0f) { pendingSounds_.push_back(SoundEvent{id, tier, pan}); }`, and drain `pendingSounds_` into `snap.events` inside `World::snapshot()`.
 - [ ] Wire sound event emission in world.cpp (files: src/sim/world.cpp, tests/test_ui_contract.cpp)

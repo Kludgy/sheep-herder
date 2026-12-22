@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <vector>
 
 #include <entt/entt.hpp>
 
@@ -110,6 +111,7 @@ class World {
     for (int tier = 1; tier <= kMaxSheepTier; ++tier) {
       snap.tierCounts[tier] = static_cast<int>(sheepCountOfTier(tier));
     }
+    snap.events.swap(pendingSounds_);
     return snap;
   }
 
@@ -169,6 +171,14 @@ class World {
   void graze(float dt);
   void resolveMerges();
   void updatePlayerMarker();
+
+  void pushSound(SoundId id, int tier = 1, float pan = 0.0f) {
+    pendingSounds_.push_back(SoundEvent{id, tier, pan});
+  }
+
+  mutable std::vector<SoundEvent> pendingSounds_;
+  float baaTimer_{0.0f};
+  float grazeSoundTimer_{0.0f};
 
   GameState state_{GameState::Playing};
   float introTimer_{0.0f};

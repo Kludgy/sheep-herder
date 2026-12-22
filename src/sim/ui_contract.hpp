@@ -1,10 +1,20 @@
 #pragma once
 
+#include <vector>
+
 #include "sim/components.hpp"
 #include "sim/game_state.hpp"
 #include "sim/tuning.hpp"
 
 namespace sim {
+
+enum class SoundId { BuySheep, MergeSheep, GrazeTick, SheepBaa, WolfGrowl, WolfCatch, LevelComplete, GameOver };
+
+struct SoundEvent {
+  SoundId id;
+  int tier{1};
+  float pan{0.0f};
+};
 
 struct UiSnapshot {
   GameState state{GameState::Playing};
@@ -19,6 +29,7 @@ struct UiSnapshot {
   int sheepPrice{0};
   TuningConfig tuning{};
   FlockCounts tierCounts{};
+  std::vector<SoundEvent> events;
 };
 
 struct UiCommand {
