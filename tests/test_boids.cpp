@@ -2,6 +2,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "sim/boids.hpp"
+#include "sim/world.hpp"
 
 TEST_CASE("applyFlee pushes sheep away from the player") {
   entt::registry reg;
@@ -31,4 +32,23 @@ TEST_CASE("applyFlock integrates a lone sheep") {
   sim::applyFlock(reg, 0.5f);
 
   REQUIRE(reg.get<sim::Position>(sheep).x == Catch::Approx(0.5f));
+}
+
+TEST_CASE("world update still flees sheep from the cursor") {
+  sim::World world;
+  world.buySheep(1);
+  world.setCursor(1.0f, 0.0f);
+
+  world.update(0.1f);
+
+  float sheepX = 0.0f;
+  for (const auto [entity, sheep, position] :
+       world.registry().view<sim::Sheep, sim::Position>().each()) {
+    (void)entity;
+    (void)sheep;
+    sheepX = position.x;
+  }
+
+  REQUIRE(world.sheepCount() == 1);
+  REQUIRE(sheepX < 0.0f);
 }

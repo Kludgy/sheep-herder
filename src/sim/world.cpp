@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "sim/arena.hpp"
+#include "sim/boids.hpp"
 #include "sim/components.hpp"
 #include "sim/steering.hpp"
 #include "sim/wolf_ai.hpp"
@@ -164,128 +165,11 @@ void World::update(float dt) {
   }
 }
 
-void World::flock(float dt) {
-  // Boids algorithm: separation, alignment, cohesion for sheep entities.
-  constexpr float kSeparationRadius = 1.5f;
-  constexpr float kAlignmentRadius = 3.0f;
-  constexpr float kCohesionRadius = 4.0f;
-  constexpr float kSeparationWeight = 2.0f;
-  constexpr float kAlignmentWeight = 1.0f;
-  constexpr float kCohesionWeight = 1.0f;
-
-  // Collect sheep positions and velocities for neighbor queries.
-  std::vector<entt::entity> sheepEntities;
-  for (entt::entity e : registry_.view<Sheep, Position, Velocity>()) {
-    sheepEntities.push_back(e);
-  }
-
-  if (sheepEntities.empty()) return;
-
-  // Compute steering forces for each sheep.
-  for (entt::entity e : sheepEntities) {
-    const auto& pos = registry_.get<Position>(e);
-    const auto& vel = registry_.get<Velocity>(e);
-
-    float separationX{0.0f}, separationZ{0.0f};
-    int separationCount{0};
-    float alignmentVx{0.0f}, alignmentVz{0.0f};
-    int alignmentCount{0};
-    float cohesionCenterX{0.0f}, cohesionCenterZ{0.0f};
-    int cohesionCount{0};
-
-    // Accumulate neighbor contributions within each radius.
-    for (entt::entity other : sheepEntities) {
-      if (other == e) continue;
-
-      const auto& otherPos = registry_.get<Position>(other);
-      const auto& otherVel = registry_.get<Velocity>(other);
-
-      const float dx = pos.x - otherPos.x;
-      const float dz = pos.z - otherPos.z;
-      const float distSq = dx * dx + dz * dz;
-
-      // Separation: steer away from close neighbors.
-      if (distSq > 0.0f && distSq < kSeparationRadius * kSeparationRadius) {
-        separationX += dx / distSq;
-        separationZ += dz / distSq;
-        ++separationCount;
-      }
-
-      // Alignment: match velocity of nearby sheep.
-      if (distSq < kAlignmentRadius * kAlignmentRadius) {
-        alignmentVx += otherVel.x;
-        alignmentVz += otherVel.z;
-        ++alignmentCount;
-      }
-
-      // Cohesion: steer toward center of mass of local flock.
-      if (distSq < kCohesionRadius * kCohesionRadius) {
-        cohesionCenterX += otherPos.x;
-        cohesionCenterZ += otherPos.z;
-        ++cohesionCount;
-      }
-    }
-
-    // Apply separation force.
-    auto& steer = registry_.get<Velocity>(e);
-    if (separationCount > 0) {
-      steer.x += kSeparationWeight * separationX / static_cast<float>(separationCount);
-      steer.z += kSeparationWeight * separationZ / static_cast<float>(separationCount);
-    }
-
-    // Apply alignment force.
-    if (alignmentCount > 0) {
-      const float avgVx = alignmentVx / static_cast<float>(alignmentCount);
-      const float avgVz = alignmentVz / static_cast<float>(alignmentCount);
-      steer.x += kAlignmentWeight * (avgVx - vel.x);
-      steer.z += kAlignmentWeight * (avgVz - vel.z);
-    }
-
-    // Apply cohesion force.
-    if (cohesionCount > 0) {
-      const float centerX = cohesionCenterX / static_cast<float>(cohesionCount);
-      const float centerZ = cohesionCenterZ / static_cast<float>(cohesionCount);
-      steer.x += kCohesionWeight * (centerX - pos.x);
-      steer.z += kCohesionWeight * (centerZ - pos.z);
-    }
-
-    // Integrate position from velocity.
-    auto& updatedPos = registry_.get<Position>(e);
-    updatedPos.x += vel.x * dt;
-    updatedPos.z += vel.z * dt;
-  }
-}
+void World::flock(float dt) { applyFlock(registry_, dt); }
 
 void World::flee(float dt) {
-  // Steer sheep away from the player/cursor position.
-  constexpr float kFleeRadius = 5.0f;
-  constexpr float kFleeWeight = 3.0f;
-
-  entt::entity cursor{entt::null};
-  for (auto e : registry_.view<const Player>()) {
-    cursor = e;
-    break;
-  }
-  if (cursor == entt::null) return;
-
-  const auto& cursorPos = registry_.get<Position>(cursor);
-
-  for (entt::entity e : registry_.view<Sheep, Position, Velocity>()) {
-    const auto& pos = registry_.get<Position>(e);
-    float dx = pos.x - cursorPos.x;
-    float dz = pos.z - cursorPos.z;
-    const float distSq = dx * dx + dz * dz;
-
-    if (distSq > 0.0f && distSq < kFleeRadius * kFleeRadius) {
-      auto& vel = registry_.get<Velocity>(e);
-      // Inverse-distance repulsion: stronger when closer.
-      const float invDist = 1.0f / std::sqrt(distSq);
-      vel.x += kFleeWeight * dx * invDist * invDist;
-      vel.z += kFleeWeight * dz * invDist * invDist;
-    }
-  }
-
-  (void)dt;  // Position integration is owned by flock().
+  applyFlee(registry_);
+  (void)dt;
 }
 
 }  // namespace sim

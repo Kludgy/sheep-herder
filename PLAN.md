@@ -182,7 +182,7 @@
   - Then on `e`'s `Velocity& vel`, in this order and only when that count > 0: `vel += 2.0f * separation / count`; `vel += 1.0f * (avgVelocity - vel)`; `vel += 1.0f * (center - pos)`. Finally `pos += vel * dt`.
   - `TEST_CASE("applyFlee pushes sheep away from the player")`: sheep at `{0,0}`, Player with Position `{1,0}`, expect `vel.x == Approx(-3.0f)`.
   - `TEST_CASE("applyFlock integrates a lone sheep")`: velocity `{1,0}`, `applyFlock(reg, 0.5f)`, expect `pos.x == Approx(0.5f)`.
-- [ ] Delegate flee and flock to boids (files: src/sim/world.cpp, tests/test_boids.cpp)
+- [x] Delegate flee and flock to boids (files: src/sim/world.cpp, tests/test_boids.cpp)
   - Include `"sim/boids.hpp"`. Replace the body of `World::flee` with `applyFlee(registry_); (void)dt;` and the body of `World::flock` with `applyFlock(registry_, dt);`. Keep both declarations in `world.hpp`. This brings `world.cpp` under 250 lines.
   - `TEST_CASE("world update still flees sheep from the cursor")` (include `"sim/world.hpp"`): fresh world, `buySheep(1)`, `setCursor(1.0f, 0.0f)`, `update(0.1f)`, expect the sheep's `pos.x < 0.0f`.
 - [ ] Fund sim tests explicitly (files: tests/test_sim.cpp)
