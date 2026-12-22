@@ -33,6 +33,9 @@ FetchContent_Declare(
 )
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
+if(EMSCRIPTEN)
+  set(PLATFORM "Web" CACHE STRING "" FORCE)
+endif()
 FetchContent_MakeAvailable(raylib)
 
 # --- Dear ImGui and rlImGui -------------------------------------------
@@ -77,8 +80,11 @@ FetchContent_MakeAvailable(Catch2)
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 
-if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    add_compile_options(-fmax-errors=3)
+# Limit error spam for GCC and Clang (including Emscripten Web)
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  add_compile_options(-fmax-errors=3)
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-ferror-limit=3)
 endif()
 
 # --- sheep_sim: headless simulation library ---------------------------
