@@ -2,6 +2,7 @@
 #include <catch2/catch_approx.hpp>
 
 #include <string>
+#include <vector>
 
 #include "sim/game_state.hpp"
 #include "sim/world.hpp"
@@ -74,4 +75,37 @@ TEST_CASE("confirm walks Title -> LevelIntro -> Playing") {
   REQUIRE(world.introTimer() == Catch::Approx(introTimer));
   REQUIRE(world.level() == level);
   REQUIRE(world.money() == Catch::Approx(money));
+}
+
+TEST_CASE("losing every sheep ends the game") {
+  SECTION("losing the flock after it existed triggers GameOver") {
+    sim::World world;
+    world.startLevel(1);
+    world.buySheep(1);
+    world.update(0.1f);
+    REQUIRE(world.hadSheepThisLevel());
+
+    std::vector<entt::entity> sheep;
+    for (entt::entity e : world.registry().view<sim::Sheep>()) {
+      sheep.push_back(e);
+    }
+    for (entt::entity e : sheep) {
+      world.registry().destroy(e);
+    }
+
+    world.update(0.1f);
+    REQUIRE(world.state() == sim::GameState::GameOver);
+
+    world.confirm();
+    REQUIRE(world.state() == sim::GameState::TitleScreen);
+  }
+
+  SECTION("a fresh world with no sheep stays Playing") {
+    sim::World world;
+    REQUIRE(world.sheepCount() == 0);
+
+    world.update(0.1f);
+    REQUIRE(world.state() == sim::GameState::Playing);
+    REQUIRE_FALSE(world.hadSheepThisLevel());
+  }
 }

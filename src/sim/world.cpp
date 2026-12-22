@@ -23,6 +23,8 @@ float grazeSpeedForTier(int tier) {
 }  // namespace
 
 void World::startLevel(int level) {
+  hadSheep_ = false;
+
   // A level starts from a clean slate: drop every sheep and wolf.
   registry_.destroy(registry_.storage<entt::entity>().begin(),
                     registry_.storage<entt::entity>().end());
@@ -151,6 +153,13 @@ void World::update(float dt) {
   if (levelComplete()) {
     addMoney(config_.payout * static_cast<float>(level_));
     state_ = GameState::LevelComplete;
+    return;
+  }
+
+  if (sheepCount() > 0) {
+    hadSheep_ = true;
+  } else if (hadSheep_) {
+    state_ = GameState::GameOver;
     return;
   }
 }
