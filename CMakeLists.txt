@@ -59,6 +59,13 @@ target_include_directories(sheep_sim PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(sheep_sim PUBLIC EnTT::EnTT)
 target_compile_features(sheep_sim PUBLIC cxx_std_20)
 
+# --- sheep_view_raylib: raylib world renderer --------------------------
+file(GLOB VIEW_RAYLIB_SOURCES CONFIGURE_DEPENDS
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/view_raylib/*.cpp
+)
+add_library(sheep_view_raylib STATIC ${VIEW_RAYLIB_SOURCES})
+target_link_libraries(sheep_view_raylib PUBLIC sheep_sim raylib)
+
 # --- sheep_herder: main executable ------------------------------------
 file(GLOB RENDER_SOURCES CONFIGURE_DEPENDS
   ${CMAKE_CURRENT_SOURCE_DIR}/src/render/*.cpp
