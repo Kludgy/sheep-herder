@@ -20,17 +20,16 @@ constexpr int kMergeThreshold = 10;
 void World::startLevel(int level) {
   hadSheep_ = false;
 
-  // A level starts from a clean slate: drop every sheep and wolf.
-  registry_.destroy(registry_.storage<entt::entity>().begin(),
-                    registry_.storage<entt::entity>().end());
+  // Clear every actor, then recreate the persistent flock below.
+  registry_.clear();
 
   level_ = std::max(1, level);
   config_.level = level_;
   config_.wolves = std::max(0, level_ - 2);
   config_.payout = 10.0f * static_cast<float>(level_);
   pasture_.reset(static_cast<float>(level_));
-  money_ = 50.0f;  // Starting capital so the player can buy sheep.
   spawnWolves();
+  spawnFlock(registry_, flockByTier_);
 }
 
 void World::addMoney(float amount) { money_ += amount; }

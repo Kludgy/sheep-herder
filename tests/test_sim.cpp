@@ -408,3 +408,42 @@ TEST_CASE("spawned wolves start inside the arena", "[sim]") {
     REQUIRE(sim::isInsideArena(pos));
   }
 }
+
+TEST_CASE("merged flock survives devJumpToLevel and merges again", "[sim]") {
+  sim::World world;
+  world.startLevel(1);
+  world.addMoney(500.0f);
+
+  for (int i = 0; i < 10; ++i) world.buySheep(1);
+  world.update(0.001f);
+
+  world.devJumpToLevel(3);
+  for (int i = 0; i < 10; ++i) world.buySheep(1);
+  world.update(0.001f);
+
+  REQUIRE(world.sheepCountOfTier(2) == 2);
+  REQUIRE(world.sheepCountOfTier(1) == 1);
+}
+
+TEST_CASE("money and flock carry over until resetRun", "[sim]") {
+  sim::World world;
+  world.startLevel(1);
+  world.addMoney(100.0f);
+
+  for (int i = 0; i < 10; ++i) world.buySheep(1);
+  world.update(0.001f);
+
+  world.clearGrass();
+  world.update(0.1f);
+  const float moneyBeforeConfirm = world.money();
+
+  world.confirm();
+  REQUIRE(world.level() == 2);
+  REQUIRE(world.money() == Catch::Approx(moneyBeforeConfirm));
+  REQUIRE(world.sheepCountOfTier(2) == 1);
+
+  world.resetRun();
+  REQUIRE(world.money() == Catch::Approx(sim::kStartingMoney));
+  REQUIRE(world.sheepCount() == 0);
+  REQUIRE(world.flockByTier()[2] == 0);
+}

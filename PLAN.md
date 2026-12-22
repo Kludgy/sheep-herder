@@ -206,7 +206,7 @@
 - [x] Attach the ledger in World::update (files: src/sim/world.cpp, tests/test_inventory.cpp)
   - Immediately before `updateWolves(registry_, dt);` add `registry_.ctx().insert_or_assign(FlockLedger{&flockByTier_});` (refreshed every frame so the pointer never goes stale).
   - `TEST_CASE("world wolf catch removes sheep from inventory")`: world, `startLevel(1)`, `buySheep(1)`, `setCursor(100.0f, 100.0f)`, create a `Wolf` entity with `Position{0,0}`, `update(0.001f)`, expect `flockByTier()[1] == 0`.
-- [ ] Fix startLevel and carry over the flock (files: src/sim/world.cpp, tests/test_sim.cpp)
+- [x] Fix startLevel and carry over the flock (files: src/sim/world.cpp, tests/test_sim.cpp)
   - In `World::startLevel` replace the `registry_.destroy(storage begin, end)` call with `registry_.clear();` (destroying while iterating the entity storage double-destroys and segfaults).
   - Delete `money_ = 50.0f;`. Money is set only by the member initializer and `resetRun()`.
   - After `spawnWolves();` call `spawnFlock(registry_, flockByTier_);`.
