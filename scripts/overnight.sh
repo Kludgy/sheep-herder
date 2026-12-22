@@ -144,6 +144,16 @@ Do not edit PLAN.md." \
         exit 1
     fi
 
+    # Guard 1b: Reject empty (0-byte) target files from interrupted streams
+    for f in "${TASK_FILES[@]}"; do
+        if [ -f "$f" ] && [ ! -s "$f" ]; then
+            echo "ERROR: Target file '$f' is empty (0 bytes). Reverting and stopping."
+            git checkout -- .
+            git clean -fd
+            exit 1
+        fi
+    done
+
     # Guard 2: Hard build + test (+ headless render) verification gate
     if ! ERR_LOG=$(eval "$VERIFY_CMD" 2>&1); then
         echo "$ERR_LOG" | tail -n 50
