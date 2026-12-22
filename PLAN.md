@@ -294,7 +294,7 @@
 - [x] Apply steering tuning (files: src/sim/steering.cpp, tests/test_tuning.cpp)
   - Include `"sim/tuning.hpp"`. In `applyGrassSeek` use `t = tuningFrom(registry)`: call `findNearestGrass` with `t.grassSeekMinAmount`, skip when distance `<= t.grassArriveRadius`, normalize, and weight by `t.grassSeekWeight * std::clamp(cursorDist / std::max(t.steeringFleeRadius, 0.001f), 0.0f, 1.0f) * dt`.
   - `TEST_CASE("zero grass seek weight stops seeking")`: ctx weight 0, sheep `{0,0}`, cursor `{100,100}`, velocity stays `{0,0}`.
-- [ ] Apply wolf tuning (files: src/sim/wolf_ai.cpp, tests/test_tuning.cpp)
+- [x] Apply wolf tuning (files: src/sim/wolf_ai.cpp, tests/test_tuning.cpp)
   - Include `"sim/tuning.hpp"`. Chase step uses `wolf.speed * t.wolfSpeedScale * dt`; catch uses `t.wolfCatchRadius` and `t.wolfCooldown`.
   - `TEST_CASE("wolf speed scale is tunable")`: ctx scale 2, wolf `{0,0}`, sheep `{10,0}`, `chaseNearestSheep(reg, 1.0f)`, wolf `x == Approx(6.0f)`.
 - [ ] Fetch Dear ImGui and rlImGui (files: CMakeLists.txt)

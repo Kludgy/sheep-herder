@@ -83,3 +83,22 @@ TEST_CASE("zero grass seek weight stops seeking") {
   REQUIRE(velocity.x == Catch::Approx(0.0f));
   REQUIRE(velocity.z == Catch::Approx(0.0f));
 }
+
+TEST_CASE("wolf speed scale is tunable") {
+  entt::registry reg;
+  sim::TuningConfig tuning;
+  tuning.wolfSpeedScale = 2.0f;
+  reg.ctx().emplace<sim::TuningConfig>(tuning);
+
+  const entt::entity wolf = reg.create();
+  reg.emplace<sim::Wolf>(wolf);
+  reg.emplace<sim::Position>(wolf, sim::Position{0.0f, 0.0f});
+
+  const entt::entity sheep = reg.create();
+  reg.emplace<sim::Sheep>(sheep);
+  reg.emplace<sim::Position>(sheep, sim::Position{10.0f, 0.0f});
+
+  sim::chaseNearestSheep(reg, 1.0f);
+
+  REQUIRE(reg.get<sim::Position>(wolf).x == Catch::Approx(6.0f));
+}
