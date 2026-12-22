@@ -158,5 +158,5 @@
 - [x] Main loop dev hotkeys (files: src/main.cpp)
   - In the frame loop before `world.update(dt)`, read `const render::DevInput dev = renderer.devInput();` and handle `addMoney` (`world.addMoney(50.0f)`), `clearGrass` (`world.clearGrass()`), and `jumpToLevel3` (`world.devJumpToLevel(3)`).
   - Verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
-- [ ] Milestone 2 verification (files: CMakeLists.txt)
+- [x] Milestone 2 verification (files: CMakeLists.txt)
   - Run `cmake --build build -j12 && ctest --test-dir build --output-on-failure`, `xvfb-run -a ./build/sheep_herder --headless-frames=3`, `xvfb-run -a ./build/sheep_herder --headless-frames=300`, and `emcmake cmake -B build-web -G Ninja && cmake --build build-web` to confirm all native, headless, and WebAssembly targets pass cleanly without modifying `PLAN.md`.

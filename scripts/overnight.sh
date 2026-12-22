@@ -24,8 +24,8 @@ RESCUE_MODEL="${RESCUE_MODEL:-openrouter/google/gemini-3.6-flash}"
 # High reasoning rescue model on the next line
 #RESCUE_MODEL="${RESCUE_MODEL:-openrouter/deepseek/deepseek-v4-pro-0813}"
 
-SIM_VERIFY_CMD="cmake --build build -j12 && ctest --test-dir build --output-on-failure"
-FULL_VERIFY_CMD="$SIM_VERIFY_CMD && xvfb-run -a ./build/sheep_herder --headless-frames=3"
+SIM_VERIFY_CMD="cmake -B build -G Ninja && cmake --build build -j12 && ctest --test-dir build --output-on-failure"
+FULL_VERIFY_CMD="$SIM_VERIFY_CMD && (test ! -x ./build/sheep_headless || ./build/sheep_headless --headless-frames=3) && xvfb-run -a ./build/sheep_herder --headless-frames=3"
 
 while grep -q "^- \[ \]" PLAN.md; do
     TASK_LINE=$(grep -m 1 "^- \[ \]" PLAN.md)
@@ -58,7 +58,7 @@ while grep -q "^- \[ \]" PLAN.md; do
 
     VERIFY_CMD="$SIM_VERIFY_CMD"
     for f in "${TASK_FILES[@]}"; do
-        if [[ "$f" == src/render/* || "$f" == "src/main.cpp" ]]; then
+        if [[ "$f" == src/view_raylib/* || "$f" == src/render/* || "$f" == src/main*.cpp || "$f" == "CMakeLists.txt" ]]; then
             VERIFY_CMD="$FULL_VERIFY_CMD"
             break
         fi
@@ -67,7 +67,7 @@ while grep -q "^- \[ \]" PLAN.md; do
     # Always give read-only visibility into core sim headers so workers never blind-guess
     # (Revisit as code grows.)
     READ_ARGS=(--read AGENTS.md)
-    for src_file in src/sim/*.hpp src/sim/*.cpp src/render/*.hpp src/render/*.cpp; do
+    for src_file in src/sim/*.hpp src/sim/*.cpp src/view_raylib/*.hpp src/view_raylib/*.cpp src/render/*.hpp src/render/*.cpp; do
         if [ -f "$src_file" ] && [[ " ${TASK_FILES[*]} " != *" $src_file "* ]]; then
             READ_ARGS+=(--read "$src_file")
         fi

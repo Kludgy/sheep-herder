@@ -15,14 +15,40 @@ fi
 PROMPT="${1:?Usage: ./scripts/plan.sh \"<planning instruction>\"}"
 PLAN_MODEL="${PLAN_MODEL:-openrouter/anthropic/claude-sonnet-5.6}"
 
+READ_FILES=(
+    AGENTS.md
+    CMakeLists.txt
+    src/main.cpp
+    src/sim/components.hpp
+    src/sim/world.hpp
+    src/sim/world.cpp
+    src/sim/wolf_ai.hpp
+    src/sim/wolf_ai.cpp
+    src/render/renderer.hpp
+    src/render/renderer.cpp
+)
+
+READ_ARGS=()
+for f in "${READ_FILES[@]}"; do
+    if [ -f "$f" ]; then
+        READ_ARGS+=(--read "$f")
+    fi
+done
+
 aider --model "$PLAN_MODEL" \
-      --reasoning-effort high \
-      --edit-format whole \
+      --reasoning-effort medium \
+      --edit-format diff \
       --no-restore-chat-history \
       --yes \
-      --read AGENTS.md \
-      --message "Follow all rules in AGENTS.md—especially the PLAN.md Two-Level Task Format (short '- [ ] Title (files: path1, path2)' line under 100 chars, followed by 2-space indented '-' sub-bullets with no blank lines inside a task). Instruction: $PROMPT" \
+      "${READ_ARGS[@]}" \
+      --message "Apply edits directly to PLAN.md using SEARCH/REPLACE blocks. Follow all rules in AGENTS.md—especially the PLAN.md Two-Level Task Format (short '- [ ] Title (files: path1, path2)' line under 100 chars, followed by 2-space indented '-' sub-bullets with no blank lines inside a task). Do NOT request additional files. Instruction: $PROMPT" \
       PLAN.md
+
+# Post-flight check 0: ensure PLAN.md was actually modified on disk
+if git diff --quiet HEAD -- PLAN.md 2>/dev/null && git diff --quiet PLAN.md; then
+    echo "ERROR: PLAN.md was not modified on disk."
+    exit 1
+fi
 
 # Post-flight check 1: verify every '- [ ]' line includes '(files: ...)'
 BAD_LINES=$(grep -E '^- \[ \]' PLAN.md | grep -Ev '\(files?:[[:space:]]*[^)]+\)' || true)
