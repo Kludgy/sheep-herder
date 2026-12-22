@@ -1,5 +1,6 @@
 #include <cmath>
 
+#include "render/arena_draw.hpp"
 #include "render/renderer.hpp"
 
 #include "raylib.h"
@@ -102,6 +103,9 @@ void Renderer::drawFrame(const sim::World& world) {
 
   const Camera3D camera = makeCamera();
   BeginMode3D(camera);
+
+  render::drawPastureTiles(world.pasture());
+  render::drawFence();
 
   DrawGrid(20, 1.0f);
 

@@ -87,7 +87,7 @@
 - [x] Pasture tile renderer (files: src/render/arena_draw.cpp, src/render/arena_draw.hpp)
   - In an anonymous namespace in `arena_draw.cpp`, add `Color grassColor(float amount)` linearly blending per RGB channel (`amount` clamped to `0..1`) from tan `{196, 164, 110}` at `0.0` to green `{64, 160, 64}` at `1.0` with alpha `255`.
   - Define `void drawPastureTiles(const sim::Pasture& pasture)` iterating `iz` and `ix` in `[0, sim::kPastureTiles)`: compute `const sim::Position c = sim::tileCenter(ix, iz);` and call `DrawCube(Vector3{c.x, -0.05f, c.z}, sim::kPastureTileSize - 0.06f, 0.1f, sim::kPastureTileSize - 0.06f, grassColor(pasture.tileAmount(ix, iz)));`.
-- [ ] Wire arena drawing into the frame (files: src/render/renderer.cpp)
+- [x] Wire arena drawing into the frame (files: src/render/renderer.cpp)
   - Add `#include "render/arena_draw.hpp"` to `src/render/renderer.cpp`.
   - In `Renderer::drawFrame`, immediately after `BeginMode3D(camera);` and before drawing sheep or wolves, call `render::drawPastureTiles(world.pasture());` then `render::drawFence();`.
   - Verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`
