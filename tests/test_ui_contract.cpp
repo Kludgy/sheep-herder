@@ -58,3 +58,12 @@ TEST_CASE("snapshot reports the last payout") {
 
   REQUIRE(world.snapshot().lastPayout == Catch::Approx(10.0f));
 }
+
+TEST_CASE("snapshot exposes active tuning values") {
+  sim::World world;
+  world.dispatch(sim::UiCommand{
+      sim::UiCommand::Type::SetTuning, 0.0f, 0.0f, 5.0f,
+      static_cast<int>(sim::TuningKey::WolfCooldown)});
+
+  REQUIRE(world.snapshot().tuning.wolfCooldown == Catch::Approx(5.0f));
+}

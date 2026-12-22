@@ -336,7 +336,7 @@
   - In `src/sim/ui_contract.hpp`, include `"sim/tuning.hpp"` and add `TuningConfig tuning{};` to `struct UiSnapshot`.
   - In `src/sim/world.hpp`, populate `snap.tuning = tuning_;` inside `World::snapshot()`.
   - Verify build and `ctest` pass.
-- [ ] Export tuning fields in web embind snapshot (files: src/view_web/web_ui_bridge.cpp, tests/test_ui_contract.cpp)
+- [x] Export tuning fields in web embind snapshot (files: src/view_web/web_ui_bridge.cpp, tests/test_ui_contract.cpp)
   - In `getSnapshot()` in `src/view_web/web_ui_bridge.cpp`, attach a `tuning` JS object (or flat fields on the returned `emscripten::val`) containing all `UiSnapshot::tuning` float fields so `index.html` can read initial slider values.
   - In `tests/test_ui_contract.cpp`, add `TEST_CASE("snapshot exposes active tuning values")` dispatching `SetTuning` for `TuningKey::WolfCooldown` to `5.0f` and asserting `world.snapshot().tuning.wolfCooldown == Catch::Approx(5.0f)`.
 - [ ] Add collapsible Tune drawer and dev buttons to web HUD (files: src/view_web/index.html)
