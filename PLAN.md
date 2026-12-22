@@ -27,7 +27,7 @@
   - Create `src/sim/upgrades.hpp` (`#pragma once`, `<algorithm>`, `<cmath>`) in `namespace sim` with `enum class UpgradeId : int { WhistleRadius = 0, PastureYield = 1, Sheepdog = 2, Count = 3 };` and `struct UpgradeState { int whistleLevel{0}; int yieldLevel{0}; int sheepdogLevel{0}; };`.
   - Add inline helpers: `int upgradeLevel(const UpgradeState& u, UpgradeId id)`, `int upgradeCost(const UpgradeState& u, UpgradeId id)` (`15 * (1 << lvl)`), `float whistleRadiusBonus(const UpgradeState& u)` (`0.75f * whistleLevel`), `float yieldMultiplier(const UpgradeState& u)` (`1.0f + 0.25f * yieldLevel`), and `bool purchaseUpgrade(UpgradeState& u, UpgradeId id, float& money)` (checks `money >= cost`, deducts cost, increments level, returns `true`).
   - Add `TEST_CASE("upgrade costs scale exponentially and deduct money")` in `tests/test_upgrades.cpp`.
-- [ ] Wire upgrades into World economy and UI contract (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
+- [x] Wire upgrades into World economy and UI contract (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
   - In `src/sim/ui_contract.hpp`, include `"sim/upgrades.hpp"`, append `BuyUpgrade` as the last enumerator (`= 7`) in `UiCommand::Type`, and add `UpgradeState upgrades{};` plus `std::array<int, 3> upgradeCosts{15, 15, 15};` to `UiSnapshot`.
   - In `src/sim/world.hpp`, hold `UpgradeState upgrades_{};` (reset in `resetRun()`), populate `snap.upgrades` and `snap.upgradeCosts` in `snapshot()`, and handle `UiCommand::Type::BuyUpgrade` in `dispatch()` via `purchaseUpgrade(upgrades_, ..., money_)` (emitting `SoundId::BuySheep` on success).
 - [ ] Apply WhistleRadius and PastureYield in world.cpp (files: src/sim/world.cpp, tests/test_upgrades.cpp)

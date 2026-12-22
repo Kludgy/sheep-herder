@@ -40,6 +40,7 @@ class World {
   void resetRun() {
     money_ = tuning_.startingMoney;
     lastPayout_ = 0.0f;
+    upgrades_ = UpgradeState{};
     flockByTier_.fill(0);
     startLevel(1);
   }
@@ -109,6 +110,10 @@ class World {
     snap.canBuySheep = canBuySheep();
     snap.sheepPrice = static_cast<int>(tuning_.sheepPrice);
     snap.tuning = tuning_;
+    snap.upgrades = upgrades_;
+    for (int i = 0; i < static_cast<int>(UpgradeId::Count); ++i) {
+      snap.upgradeCosts[i] = upgradeCost(upgrades_, static_cast<UpgradeId>(i));
+    }
     for (int tier = 1; tier <= kMaxSheepTier; ++tier) {
       snap.tierCounts[tier] = static_cast<int>(sheepCountOfTier(tier));
     }
@@ -144,6 +149,14 @@ class World {
       case UiCommand::Type::SetTuning:
         setTuning(tuning_, static_cast<TuningKey>(c.intValue), c.value);
         break;
+      case UiCommand::Type::BuyUpgrade: {
+        const auto id = static_cast<UpgradeId>(c.intValue);
+        if (c.intValue >= 0 && c.intValue < static_cast<int>(UpgradeId::Count) &&
+            purchaseUpgrade(upgrades_, id, money_)) {
+          pushSound(SoundId::BuySheep);
+        }
+        break;
+      }
     }
   }
 
@@ -196,6 +209,7 @@ class World {
   Position cursor_{};
   LevelConfig config_{};
   TuningConfig tuning_{};
+  UpgradeState upgrades_{};
   float money_{kStartingMoney};
   float lastPayout_{0.0f};
   int level_{1};

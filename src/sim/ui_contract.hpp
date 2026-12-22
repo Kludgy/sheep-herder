@@ -1,10 +1,12 @@
 #pragma once
 
+#include <array>
 #include <vector>
 
 #include "sim/components.hpp"
 #include "sim/game_state.hpp"
 #include "sim/tuning.hpp"
+#include "sim/upgrades.hpp"
 
 namespace sim {
 
@@ -28,6 +30,8 @@ struct UiSnapshot {
   bool canBuySheep{false};
   int sheepPrice{0};
   TuningConfig tuning{};
+  UpgradeState upgrades{};
+  std::array<int, 3> upgradeCosts{15, 15, 15};
   FlockCounts tierCounts{};
   std::vector<SoundEvent> events;
 };
@@ -40,7 +44,8 @@ struct UiCommand {
     DevAddMoney,
     DevClearGrass,
     DevJumpLevel,
-    SetTuning
+    SetTuning,
+    BuyUpgrade = 7
   };
 
   Type type{Type::Confirm};
