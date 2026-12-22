@@ -19,7 +19,7 @@ else
     git checkout -b night-shift
 fi
 
-WORKER_MODEL="${WORKER_MODEL:-openrouter/deepseek/deepseek-v4.1-flash-1214}"
+WORKER_MODEL="${WORKER_MODEL:-openrouter/mistralai/mistral-5-flash}"
 RESCUE_MODEL="${RESCUE_MODEL:-openrouter/google/gemini-3.6-flash}"
 # High reasoning rescue model on the next line
 #RESCUE_MODEL="${RESCUE_MODEL:-openrouter/deepseek/deepseek-v4-pro-0813}"
