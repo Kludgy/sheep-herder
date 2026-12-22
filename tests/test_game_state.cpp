@@ -30,3 +30,22 @@ TEST_CASE("world defaults to Playing and can show the title") {
   world.showTitle();
   REQUIRE(world.state() == sim::GameState::TitleScreen);
 }
+
+TEST_CASE("simulation is paused outside Playing") {
+  sim::World world;
+  world.startLevel(1);
+  world.buySheep(1);
+
+  const auto sheep = *world.registry().view<sim::Sheep>().begin();
+  auto& pos = world.registry().get<sim::Position>(sheep);
+  pos = sim::Position{-9.0f, -9.0f};
+  world.setCursor(-9.5f, -9.5f);
+
+  const float grassBefore = world.pasture().totalRemaining();
+  world.showTitle();
+  world.update(1.0f);
+
+  REQUIRE(pos.x == Catch::Approx(-9.0f));
+  REQUIRE(pos.z == Catch::Approx(-9.0f));
+  REQUIRE(world.pasture().totalRemaining() == Catch::Approx(grassBefore));
+}

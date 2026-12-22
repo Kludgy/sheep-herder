@@ -132,6 +132,12 @@ void World::updatePlayerMarker() {
 
 void World::update(float dt) {
   if (dt <= 0.0f) return;
+  if (state_ == GameState::LevelIntro) {
+    introTimer_ -= dt;
+    if (introTimer_ <= 0.0f) state_ = GameState::Playing;
+    return;
+  }
+  if (state_ != GameState::Playing) return;
   updatePlayerMarker();
   flee(dt);
   applyGrassSeek(registry_, pasture_, cursor_, dt);
