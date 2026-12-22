@@ -1,8 +1,12 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 
 namespace sim {
+
+inline constexpr int kMaxSheepTier = 24;
+using FlockCounts = std::array<int, kMaxSheepTier + 1>;  // Index 0 is unused.
 
 // World-space position on the ground plane (y is up, so xz is the plane).
 struct Position {
