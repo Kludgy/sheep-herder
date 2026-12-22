@@ -240,7 +240,7 @@
   - CMake: glob `src/view_raylib/*.cpp` with `CONFIGURE_DEPENDS` into `add_library(sheep_view_raylib STATIC ...)`, link it `PUBLIC sheep_sim raylib`. Keep the existing `sheep_herder` target unchanged. `test_sim` keeps linking only `sheep_sim` and Catch2.
 - [x] Declare the native UI (files: src/view_raylib/native_ui.hpp)
   - `#pragma once`, `<vector>`, `"sim/ui_contract.hpp"`, no raylib types. In `namespace view_raylib` declare `std::vector<sim::UiCommand> pollCommands(const sim::UiSnapshot& snap);`, `void drawHud(const sim::UiSnapshot& snap);` and `void shutdownNativeUi();`.
-- [ ] Implement native HUD and input (files: src/view_raylib/native_ui.cpp)
+- [x] Implement native HUD and input (files: src/view_raylib/native_ui.cpp)
   - Port HUD text, tier list, buy button, hotkey hints and state overlays from `src/render/renderer.cpp`, reading only `snap` and `GetScreenWidth()`/`GetScreenHeight()`.
   - `pollCommands`: Space, or left click outside the buy button -> `Confirm`; B or click on the button -> `BuySheep`; F1 -> `DevAddMoney` (value 50); F2 -> `DevClearGrass`; F3 -> `DevJumpLevel` (intValue 3).
   - `shutdownNativeUi` is an empty function for now.
