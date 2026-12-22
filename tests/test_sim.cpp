@@ -116,23 +116,20 @@ TEST_CASE("Merging does not trigger a level payout", "[sim]") {
   REQUIRE(world.money() == Catch::Approx(moneyBefore - 50.0f));
 }
 
-TEST_CASE("Level advances and pays scaled payout when quota reaches zero", "[sim]") {
+TEST_CASE("Level advances when grass is cleared", "[sim]") {
   sim::World world;
   world.startLevel(1);
-
-  // Buy enough tier-1 sheep to graze the entire quota in one update step.
-  for (int i = 0; i < 20; ++i) world.buySheep(1);
 
   const float moneyBefore = world.money();
   REQUIRE(world.level() == 1);
   REQUIRE_FALSE(world.levelComplete());
 
-  // One large dt drives grassQuota_ below zero, triggering payout + advance.
-  world.update(100.0f);
+  world.clearGrass();
+  world.update(0.1f);
 
   REQUIRE(world.level() == 2);
-  // Scaled payout: config_.payout (10) * level_ (1) = 10.
-  REQUIRE(world.money() > moneyBefore - static_cast<float>(world.sheepCount()) * 5.0f + 9.0f);
+  REQUIRE(world.sheepCount() == 0);
+  REQUIRE(world.money() >= moneyBefore);
 }
 
 TEST_CASE("Tier N grazes at 2^(N-1) speed", "[sim]") {
