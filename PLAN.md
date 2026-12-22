@@ -214,7 +214,7 @@
   - `TEST_CASE("money and flock carry over until resetRun")`: `startLevel(1)`, `addMoney(100.0f)`, buy 10, `update(0.001f)`, `clearGrass()`, `update(0.1f)`, save `money()`, `confirm()`; expect `level() == 2`, same money and `sheepCountOfTier(2) == 1`. Then `resetRun()`; expect `money() == Approx(sim::kStartingMoney)`, `sheepCount() == 0` and `flockByTier()[2] == 0`.
 
 ## Phase 6B - ViewModel and command boundary
-- [ ] Define UI contract PODs (files: src/sim/ui_contract.hpp, tests/test_ui_contract.cpp)
+- [x] Define UI contract PODs (files: src/sim/ui_contract.hpp, tests/test_ui_contract.cpp)
   - New header: `#pragma once`, `"sim/components.hpp"`, `"sim/game_state.hpp"`. It must NOT include `world.hpp`.
   - `struct UiSnapshot { GameState state{GameState::Playing}; int level{1}; float money{0}; float lastPayout{0}; float grassRemaining{0}; float grassCapacity{0}; int sheepCount{0}; int wolfCount{0}; bool canBuySheep{false}; int sheepPrice{0}; FlockCounts tierCounts{}; };`
   - `struct UiCommand { enum class Type { Confirm, BuySheep, SetPointerWorld, DevAddMoney, DevClearGrass, DevJumpLevel, SetTuning }; Type type{Type::Confirm}; float x{0}; float z{0}; float value{0}; int intValue{0}; };`
