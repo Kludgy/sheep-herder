@@ -147,10 +147,11 @@ void World::update(float dt) {
   graze(dt);
   resolveMerges();
 
-  // Pay out once, then advance to the next level (which resets the quota).
+  // Pay out once, then pause until the player confirms the next level.
   if (levelComplete()) {
     addMoney(config_.payout * static_cast<float>(level_));
-    startLevel(level_ + 1);
+    state_ = GameState::LevelComplete;
+    return;
   }
 }
 

@@ -129,7 +129,7 @@
   - Add `TEST_CASE("confirm walks Title -> LevelIntro -> Playing")` testing timer countdown, `confirm()` skip during `LevelIntro`, and no-op during `Playing`.
 - [x] Update pasture payout tests for LevelComplete pause (files: tests/test_pasture.cpp)
   - In `tests/test_pasture.cpp`, update the two existing tests (`"world exposes a full pasture and clearGrass finishes the level"` and `"clearing grass through the pasture pays out once"`) to call `world.confirm();` after `world.update(0.1f);` before asserting `world.level() == 2` (so both tests pass both before and after `LevelComplete` pauses level advancement).
-- [ ] LevelComplete pause (files: src/sim/world.cpp, tests/test_sim.cpp)
+- [x] LevelComplete pause (files: src/sim/world.cpp, tests/test_sim.cpp)
   - In `World::update`, keep the level completion payout (`money_ += payout`, `lastPayout_`, and `bannerTimer_` handling) when `levelComplete()` triggers, but replace the immediate `startLevel(level_ + 1);` call with `state_ = GameState::LevelComplete; return;`.
   - Update the payout test in `tests/test_sim.cpp` to assert `world.state() == sim::GameState::LevelComplete`, `world.level() == 1`, unchanged money on a second `world.update(1.0f)`, and `level() == 2` + `state() == sim::GameState::LevelIntro` after `world.confirm()`.
 - [ ] GameOver detection (files: src/sim/world.cpp, tests/test_game_state.cpp)

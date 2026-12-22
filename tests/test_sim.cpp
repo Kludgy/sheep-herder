@@ -127,9 +127,18 @@ TEST_CASE("Level advances when grass is cleared", "[sim]") {
   world.clearGrass();
   world.update(0.1f);
 
+  REQUIRE(world.state() == sim::GameState::LevelComplete);
+  REQUIRE(world.level() == 1);
+  REQUIRE(world.money() > moneyBefore);
+
+  // The paused state must not award the payout again.
+  const float moneyAfterPayout = world.money();
+  world.update(1.0f);
+  REQUIRE(world.money() == Catch::Approx(moneyAfterPayout));
+
+  world.confirm();
   REQUIRE(world.level() == 2);
-  REQUIRE(world.sheepCount() == 0);
-  REQUIRE(world.money() >= moneyBefore);
+  REQUIRE(world.state() == sim::GameState::LevelIntro);
 }
 
 TEST_CASE("Tier N grazes at 2^(N-1) speed", "[sim]") {
