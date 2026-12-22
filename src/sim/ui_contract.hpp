@@ -2,6 +2,7 @@
 
 #include "sim/components.hpp"
 #include "sim/game_state.hpp"
+#include "sim/tuning.hpp"
 
 namespace sim {
 
@@ -16,6 +17,7 @@ struct UiSnapshot {
   int wolfCount{0};
   bool canBuySheep{false};
   int sheepPrice{0};
+  TuningConfig tuning{};
   FlockCounts tierCounts{};
 };
 

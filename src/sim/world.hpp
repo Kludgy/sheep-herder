@@ -106,6 +106,7 @@ class World {
     snap.wolfCount = static_cast<int>(wolfCount());
     snap.canBuySheep = canBuySheep();
     snap.sheepPrice = static_cast<int>(tuning_.sheepPrice);
+    snap.tuning = tuning_;
     for (int tier = 1; tier <= kMaxSheepTier; ++tier) {
       snap.tierCounts[tier] = static_cast<int>(sheepCountOfTier(tier));
     }

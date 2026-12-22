@@ -332,7 +332,7 @@
   - Verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
 
 ## Phase 7C - Expose tuning in UiSnapshot and add Web Tune Drawer
-- [ ] Include TuningConfig in UiSnapshot (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
+- [x] Include TuningConfig in UiSnapshot (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
   - In `src/sim/ui_contract.hpp`, include `"sim/tuning.hpp"` and add `TuningConfig tuning{};` to `struct UiSnapshot`.
   - In `src/sim/world.hpp`, populate `snap.tuning = tuning_;` inside `World::snapshot()`.
   - Verify build and `ctest` pass.
