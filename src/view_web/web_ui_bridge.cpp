@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "sim/property_grid.hpp"
 #include "sim/ui_contract.hpp"
 #include "sim/world.hpp"
 
@@ -34,6 +35,12 @@ emscripten::val tuningToJs(const sim::TuningConfig& tuning) {
   out.set("mergeThreshold", tuning.mergeThreshold);
   out.set("grazeSpeedScale", tuning.grazeSpeedScale);
   out.set("levelIntroSeconds", tuning.levelIntroSeconds);
+  out.set("velocityDamping", tuning.velocityDamping);
+  out.set("grassLockSeconds", tuning.grassLockSeconds);
+  out.set("whistleBonusPerLevel", tuning.whistleBonusPerLevel);
+  out.set("yieldBonusPerLevel", tuning.yieldBonusPerLevel);
+  out.set("sheepdogSpeed", tuning.sheepdogSpeed);
+  out.set("sfxMasterVolume", tuning.sfxMasterVolume);
   return out;
 }
 
@@ -73,6 +80,22 @@ emscripten::val snapshotToJs(const sim::UiSnapshot& snap) {
 
 }  // namespace
 
+emscripten::val getPropertyGrid() {
+  auto out = emscripten::val::array();
+  int index = 0;
+  for (const auto& item : sim::kPropertyGrid) {
+    auto entry = emscripten::val::object();
+    entry.set("section", std::string(item.section));
+    entry.set("label", std::string(item.label));
+    entry.set("type", item.type == sim::PropertyType::Float ? "float" : "button");
+    entry.set("key", static_cast<int>(item.key));
+    entry.set("min", item.min);
+    entry.set("max", item.max);
+    out.set(index++, entry);
+  }
+  return out;
+}
+
 emscripten::val getSnapshot() { return snapshotToJs(webWorld().snapshot()); }
 
 void sendCommand(int type, float value, int intValue) {
@@ -86,6 +109,7 @@ void sendCommand(int type, float value, int intValue) {
 }
 
 EMSCRIPTEN_BINDINGS(web_ui_bridge) {
+  emscripten::function("getPropertyGrid", &getPropertyGrid);
   emscripten::function("getSnapshot", &getSnapshot);
   emscripten::function("sendCommand", &sendCommand);
 }
