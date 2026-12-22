@@ -8,6 +8,7 @@
 #include "sim/components.hpp"
 #include "sim/game_state.hpp"
 #include "sim/pasture.hpp"
+#include "sim/tuning.hpp"
 #include "sim/ui_contract.hpp"
 
 namespace sim {
@@ -35,7 +36,7 @@ class World {
   void showTitle() { state_ = GameState::TitleScreen; }
 
   void resetRun() {
-    money_ = kStartingMoney;
+    money_ = tuning_.startingMoney;
     lastPayout_ = 0.0f;
     flockByTier_.fill(0);
     startLevel(1);
@@ -46,7 +47,7 @@ class World {
       case GameState::TitleScreen:
         resetRun();
         state_ = GameState::LevelIntro;
-        introTimer_ = kLevelIntroSeconds;
+        introTimer_ = tuning_.levelIntroSeconds;
         break;
       case GameState::LevelIntro:
         state_ = GameState::Playing;
@@ -56,7 +57,7 @@ class World {
       case GameState::LevelComplete:
         startLevel(level_ + 1);
         state_ = GameState::LevelIntro;
-        introTimer_ = kLevelIntroSeconds;
+        introTimer_ = tuning_.levelIntroSeconds;
         break;
       case GameState::GameOver:
         state_ = GameState::TitleScreen;
@@ -72,6 +73,7 @@ class World {
   float grassQuota() const { return pasture_.totalUnits(); }
   float money() const { return money_; }
   float lastPayout() const { return lastPayout_; }
+  const TuningConfig& tuning() const { return tuning_; }
   bool levelComplete() const { return pasture_.depleted(); }
 
   // Pasture accessors and temporary helper to clear all grass.
@@ -103,7 +105,7 @@ class World {
     snap.sheepCount = static_cast<int>(sheepCount());
     snap.wolfCount = static_cast<int>(wolfCount());
     snap.canBuySheep = canBuySheep();
-    snap.sheepPrice = config_.sheepPrice;
+    snap.sheepPrice = static_cast<int>(tuning_.sheepPrice);
     for (int tier = 1; tier <= kMaxSheepTier; ++tier) {
       snap.tierCounts[tier] = static_cast<int>(sheepCountOfTier(tier));
     }
@@ -131,6 +133,7 @@ class World {
         devJumpToLevel(std::max(1, c.intValue));
         break;
       case UiCommand::Type::SetTuning:
+        setTuning(tuning_, static_cast<TuningKey>(c.intValue), c.value);
         break;
     }
   }
@@ -149,7 +152,7 @@ class World {
   void devJumpToLevel(int level) {
     startLevel(level);
     state_ = GameState::Playing;
-    addMoney(static_cast<float>(config_.sheepPrice));
+    addMoney(static_cast<float>(static_cast<int>(tuning_.sheepPrice)));
     buySheep(1);
   }
 
@@ -175,6 +178,7 @@ class World {
   Pasture pasture_{};
   Position cursor_{};
   LevelConfig config_{};
+  TuningConfig tuning_{};
   float money_{kStartingMoney};
   float lastPayout_{0.0f};
   int level_{1};

@@ -279,7 +279,7 @@
   - `inline void setTuning(TuningConfig& t, TuningKey key, float v)`: clamp `v` to `>= 0` (`mergeThreshold >= 2`, `sheepPrice >= 1`), ignore unknown keys.
   - `inline TuningConfig tuningFrom(const entt::registry& r)`: return `*r.ctx().find<TuningConfig>()` if present, else `TuningConfig{}`.
   - `TEST_CASE("setTuning updates and clamps fields")`: set fleeWeight 7 -> 7; mergeThreshold 0 -> 2.
-- [ ] Hold tuning in World (files: src/sim/world.hpp, tests/test_tuning.cpp)
+- [x] Hold tuning in World (files: src/sim/world.hpp, tests/test_tuning.cpp)
   - Include `"sim/tuning.hpp"`, add `TuningConfig tuning_{};` and `const TuningConfig& tuning() const`.
   - `dispatch` `SetTuning` -> `setTuning(tuning_, static_cast<TuningKey>(c.intValue), c.value)`.
   - `resetRun` uses `tuning_.startingMoney`; `confirm` uses `tuning_.levelIntroSeconds`; `devJumpToLevel` and `snapshot` use `static_cast<int>(tuning_.sheepPrice)`.

@@ -2,6 +2,7 @@
 #include <catch2/catch_approx.hpp>
 
 #include "sim/tuning.hpp"
+#include "sim/world.hpp"
 
 TEST_CASE("setTuning updates and clamps fields") {
   sim::TuningConfig tuning;
@@ -11,4 +12,17 @@ TEST_CASE("setTuning updates and clamps fields") {
 
   sim::setTuning(tuning, sim::TuningKey::MergeThreshold, 0.0f);
   REQUIRE(tuning.mergeThreshold == Catch::Approx(2.0f));
+}
+
+TEST_CASE("SetTuning command changes starting money") {
+  sim::World world;
+  sim::UiCommand command;
+  command.type = sim::UiCommand::Type::SetTuning;
+  command.intValue = static_cast<int>(sim::TuningKey::StartingMoney);
+  command.value = 99.0f;
+
+  world.dispatch(command);
+  world.resetRun();
+
+  REQUIRE(world.money() == Catch::Approx(99.0f));
 }
