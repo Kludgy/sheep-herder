@@ -2,6 +2,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "sim/upgrades.hpp"
+#include "sim/wolf_ai.hpp"
 #include "sim/world.hpp"
 
 TEST_CASE("upgrade costs scale exponentially and deduct money") {
@@ -63,4 +64,21 @@ TEST_CASE("PastureYield upgrade increases grass eaten per second") {
   REQUIRE(baselineEaten == Catch::Approx(0.25f));
   REQUIRE(upgradedEaten > baselineEaten);
   REQUIRE(upgradedEaten == Catch::Approx(baselineEaten * 1.25f));
+}
+
+TEST_CASE("Sheepdog upgrade spawns dogs on level start") {
+  sim::World world;
+  world.addMoney(5.0f);
+
+  sim::UiCommand buySheepdog;
+  buySheepdog.type = sim::UiCommand::Type::BuyUpgrade;
+  buySheepdog.intValue = static_cast<int>(sim::UpgradeId::Sheepdog);
+  world.dispatch(buySheepdog);
+
+  REQUIRE(world.snapshot().upgrades.sheepdogLevel == 1);
+  REQUIRE(world.registry().view<sim::Sheepdog>().size() == 0);
+
+  world.startLevel(1);
+
+  REQUIRE(world.registry().view<sim::Sheepdog>().size() == 1);
 }

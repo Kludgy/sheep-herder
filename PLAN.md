@@ -36,7 +36,7 @@
 - [x] Implement Sheepdog component and AI helpers (files: src/sim/wolf_ai.hpp, src/sim/wolf_ai.cpp)
   - In `src/sim/wolf_ai.hpp` ONLY (do not touch `components.hpp` or `world.cpp`), define `struct Sheepdog { float speed{4.5f}; };` and declare `void spawnSheepdogEntities(entt::registry& registry, int count);` and `void updateSheepdogs(entt::registry& registry, const Pasture& pasture, float dt);` in `namespace sim`.
   - In `src/sim/wolf_ai.cpp`, implement `spawnSheepdogEntities` (spawning `count` entities with `Sheepdog`, `Position`, and `Velocity` inside the arena) and `updateSheepdogs` (moving each `Sheepdog` toward the sheep farthest from its nearest grassy tile via `findNearestGrass` and nudging sheep within `3.0f` units toward that grass target).
-- [ ] Wire Sheepdogs into World update and level start (files: src/sim/world.cpp, tests/test_upgrades.cpp)
+- [x] Wire Sheepdogs into World update and level start (files: src/sim/world.cpp, tests/test_upgrades.cpp)
   - In `src/sim/world.cpp` ONLY, call `spawnSheepdogEntities(registry_, upgrades_.sheepdogLevel);` in `World::startLevel` and call `updateSheepdogs(registry_, pasture_, dt);` in `World::update`.
   - Add `TEST_CASE("Sheepdog upgrade spawns dogs on level start")` in `tests/test_upgrades.cpp` verifying that purchasing `UpgradeId::Sheepdog` and calling `confirm()` / `startLevel` spawns a `sim::Sheepdog` entity.
 - [ ] Render Sheepdogs in world_renderer (files: src/view_raylib/world_renderer.cpp)

@@ -39,6 +39,7 @@ void World::startLevel(int level) {
   pasture_.reset(static_cast<float>(level_));
   spawnWolves();
   spawnFlock(registry_, flockByTier_);
+  spawnSheepdogEntities(registry_, upgrades_.sheepdogLevel);
 }
 
 void World::addMoney(float amount) { money_ += amount; }
@@ -151,6 +152,7 @@ void World::update(float dt) {
   updatePlayerMarker();
   flee(dt);
   applyGrassSeek(registry_, pasture_, cursor_, dt);
+  updateSheepdogs(registry_, pasture_, dt);
   flock(dt);
   registry_.ctx().insert_or_assign(FlockLedger{&flockByTier_});
   const std::size_t sheepBeforeWolves = sheepCount();
