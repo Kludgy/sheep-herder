@@ -49,7 +49,7 @@ struct UiCommand {
     DevJumpLevel,
     SetTuning,
     BuyUpgrade = 7,
-    PreviewSound
+    PreviewSound = 8
   };
 
   Type type{Type::Confirm};

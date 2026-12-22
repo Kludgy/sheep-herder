@@ -44,7 +44,7 @@
 - [x] Implement 1/d scored grass selection and target-lock duration (files: src/sim/pasture.cpp, tests/test_pasture.cpp)
   - Add `bool findBestGrassPatch(const Pasture& pasture, const Position& from, float minAmount, Position& outCenter)` in `src/sim/pasture.cpp` scoring each non-depleted tile by `score = tileAmount(ix, iz) / (distance(from, tileCenter) + 1.0f)` and picking the highest score.
   - Add `TEST_CASE("findBestGrassPatch balances richness and proximity via 1/d law")` in `tests/test_pasture.cpp`.
-- [ ] Add PreviewSound command to UiCommand and World::dispatch (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
+- [x] Add PreviewSound command to UiCommand and World::dispatch (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
   - Append `PreviewSound` (`= 8`) to `UiCommand::Type` in `src/sim/ui_contract.hpp` (using `intValue` as `SoundId`).
   - In `src/sim/world.hpp`, handle `UiCommand::Type::PreviewSound` in `dispatch()` by calling `pushSound(static_cast<SoundId>(c.intValue))`, and emit `SoundId::BuyUpgrade` when `BuyUpgrade` succeeds.
 - [ ] Lock sheep grazing targets and restrict grazing to target patch (files: src/sim/components.hpp, src/sim/world.cpp)
