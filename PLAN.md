@@ -314,7 +314,7 @@
 ## Milestone 4 - Tuned Defaults, Dev Tool Migration, and Web Tuning Drawer
 
 ## Phase 7A - Bake playtested tuning defaults
-- [ ] Update legacy default assertions in sim tests (files: tests/test_boids.cpp, tests/test_sim.cpp)
+- [x] Update legacy default assertions in sim tests (files: tests/test_boids.cpp, tests/test_sim.cpp)
   - In `tests/test_boids.cpp` and `tests/test_sim.cpp`, update any test that hardcodes the old default `fleeWeight` (`3.0f`) or `wolfCooldown` (`30.0f`) on a default-constructed `World`/`TuningConfig` so it either compares against `sim::TuningConfig{}.fleeWeight` / `sim::TuningConfig{}.wolfCooldown` or inserts an explicit `TuningConfig` into `registry.ctx()`.
   - Run the full build and `ctest` suite to confirm all unit tests pass before changing defaults.
 - [ ] Bake playtested defaults into TuningConfig (files: src/sim/tuning.hpp, tests/test_tuning.cpp)

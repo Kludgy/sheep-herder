@@ -340,7 +340,7 @@ TEST_CASE("wolf moves toward nearest sheep at its speed", "[sim]") {
   }
 }
 
-TEST_CASE("wolf eats one sheep on contact then enters 30s cooldown", "[sim]") {
+TEST_CASE("wolf eats one sheep on contact then enters hunting cooldown", "[sim]") {
   entt::registry reg;
 
   const auto wolf = reg.create();
@@ -361,7 +361,8 @@ TEST_CASE("wolf eats one sheep on contact then enters 30s cooldown", "[sim]") {
 
   REQUIRE(reg.view<sim::Sheep>().size() == 1);
   REQUIRE_FALSE(reg.valid(nearSheep));
-  REQUIRE(reg.get<sim::Wolf>(wolf).cooldown == Catch::Approx(sim::kWolfHuntCooldown));
+  REQUIRE(reg.get<sim::Wolf>(wolf).cooldown ==
+          Catch::Approx(sim::TuningConfig{}.wolfCooldown));
 
   // While the cooldown runs, another nearby sheep must survive.
   const auto extraSheep = reg.create();

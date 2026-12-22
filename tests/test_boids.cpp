@@ -18,7 +18,8 @@ TEST_CASE("applyFlee pushes sheep away from the player") {
 
   sim::applyFlee(reg);
 
-  REQUIRE(reg.get<sim::Velocity>(sheep).x == Catch::Approx(-3.0f));
+  REQUIRE(reg.get<sim::Velocity>(sheep).x ==
+          Catch::Approx(-sim::TuningConfig{}.fleeWeight));
 }
 
 TEST_CASE("applyFlock integrates a lone sheep") {
