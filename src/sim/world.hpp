@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <utility>
 #include <vector>
 
 #include <entt/entt.hpp>
@@ -111,8 +112,13 @@ class World {
     for (int tier = 1; tier <= kMaxSheepTier; ++tier) {
       snap.tierCounts[tier] = static_cast<int>(sheepCountOfTier(tier));
     }
-    snap.events.swap(pendingSounds_);
     return snap;
+  }
+
+  std::vector<SoundEvent> drainSoundEvents() {
+    std::vector<SoundEvent> events = std::move(pendingSounds_);
+    pendingSounds_.clear();
+    return events;
   }
 
   void dispatch(const UiCommand& c) {
@@ -176,7 +182,7 @@ class World {
     pendingSounds_.push_back(SoundEvent{id, tier, pan});
   }
 
-  mutable std::vector<SoundEvent> pendingSounds_;
+  std::vector<SoundEvent> pendingSounds_;
   float baaTimer_{0.0f};
   float grazeSoundTimer_{0.0f};
 

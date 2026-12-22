@@ -11,7 +11,7 @@
 ## Milestone 6 - WebAudio Gesture Unlock & Incremental Upgrades
 
 ## Phase 9A - WebAudio gesture unlock and dedicated sound-event drain
-- [ ] Separate drainSoundEvents from snapshot on sim::World (files: src/sim/world.hpp, tests/test_ui_contract.cpp)
+- [x] Separate drainSoundEvents from snapshot on sim::World (files: src/sim/world.hpp, tests/test_ui_contract.cpp)
   - In `src/sim/world.hpp`, add `std::vector<SoundEvent> drainSoundEvents()` (which moves `pendingSounds_` into a local vector, clears `pendingSounds_`, and returns it) and remove the `pendingSounds_` drain from `World::snapshot() const` so polling `snapshot()` never steals queued audio events.
   - Update `TEST_CASE("snapshot drains gameplay sound events")` in `tests/test_ui_contract.cpp` to call `world.drainSoundEvents()` and assert `BuySheep` is returned once and drained on the next call.
 - [ ] Update native main loop to use drainSoundEvents (files: src/main_native.cpp)
