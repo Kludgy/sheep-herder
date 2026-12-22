@@ -35,6 +35,37 @@ set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(raylib)
 
+# --- Dear ImGui and rlImGui -------------------------------------------
+FetchContent_Declare(
+  imgui
+  GIT_REPOSITORY https://github.com/ocornut/imgui.git
+  GIT_TAG v1.92.7
+  GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(imgui)
+
+FetchContent_Declare(
+  rlImGui
+  GIT_REPOSITORY https://github.com/raylib-extras/rlImGui.git
+  GIT_TAG Raylib_5_5
+  GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(rlImGui)
+
+add_library(imgui_rl STATIC
+  ${imgui_SOURCE_DIR}/imgui.cpp
+  ${imgui_SOURCE_DIR}/imgui_draw.cpp
+  ${imgui_SOURCE_DIR}/imgui_tables.cpp
+  ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+  ${rlimgui_SOURCE_DIR}/rlImGui.cpp
+)
+target_include_directories(imgui_rl PUBLIC
+  ${imgui_SOURCE_DIR}
+  ${rlimgui_SOURCE_DIR}
+)
+target_compile_definitions(imgui_rl PUBLIC NO_FONT_AWESOME)
+target_link_libraries(imgui_rl PUBLIC raylib)
+
 # --- Catch2 -----------------------------------------------------------
 FetchContent_Declare(
   Catch2
@@ -65,6 +96,7 @@ file(GLOB VIEW_RAYLIB_SOURCES CONFIGURE_DEPENDS
 )
 add_library(sheep_view_raylib STATIC ${VIEW_RAYLIB_SOURCES})
 target_link_libraries(sheep_view_raylib PUBLIC sheep_sim raylib)
+target_link_libraries(sheep_view_raylib PRIVATE imgui_rl)
 
 # --- sheep_herder: main executable ------------------------------------
 add_executable(sheep_herder
