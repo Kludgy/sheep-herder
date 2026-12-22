@@ -28,9 +28,9 @@ class World {
 
   // Level / economy queries.
   int level() const { return level_; }
-  float grassQuota() const { return grassQuota_; }
+  float grassQuota() const { return pasture_.totalUnits(); }
   float money() const { return money_; }
-  bool levelComplete() const { return grassQuota_ <= 0.0f; }
+  bool levelComplete() const { return pasture_.depleted(); }
 
   // Pasture accessors and temporary helper to clear all grass.
   const Pasture& pasture() const { return pasture_; }

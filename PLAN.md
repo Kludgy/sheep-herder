@@ -69,7 +69,7 @@
   - In `World::startLevel`, add `pasture_.reset(static_cast<float>(level_));` and set `grassQuota_ = pasture_.totalUnits();` (replacing the old `100 * level` formula).
   - Rewrite `World::graze(float dt)` to iterate `for (entt::entity e : registry_.view<Sheep, Position>())`, read `Sheep` and `Position`, call `pasture_.graze(p.x, p.z, s.grazeSpeed * dt);`, then set `grassQuota_ = pasture_.depleted() ? 0.0f : pasture_.totalUnits();`.
   - Add `TEST_CASE("sheep graze the tile they stand on")`: `sim::World world; world.startLevel(1); world.buySheep(1);`, place sheep at `{-9,-9}`, call `world.setCursor(100.0f, 100.0f);` and `world.update(1.0f);`, then assert `world.pasture().totalRemaining() < 100.0f` and `world.grassQuota() < 100.0f`.
-- [ ] Derive quota and completion from pasture (files: src/sim/world.hpp, tests/test_pasture.cpp)
+- [x] Derive quota and completion from pasture (files: src/sim/world.hpp, tests/test_pasture.cpp)
   - Update inline `float grassQuota() const { return pasture_.totalUnits(); }` and `bool levelComplete() const { return pasture_.depleted(); }`.
   - Leave `grassQuota_` and `clearGrass()` unchanged for now.
   - Add `TEST_CASE("level completion uses the 0.01 pasture threshold")`: `sim::World world; world.pasture().clear(); world.pasture().setTileAmount(3, 3, 0.005f);` -> `REQUIRE(world.levelComplete());`; then `world.pasture().setTileAmount(3, 3, 0.5f);` -> `REQUIRE_FALSE(world.levelComplete());` and `REQUIRE(world.grassQuota() == Catch::Approx(0.5f));`.

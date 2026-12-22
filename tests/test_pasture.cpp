@@ -80,3 +80,14 @@ TEST_CASE("sheep graze the tile they stand on") {
   REQUIRE(world.pasture().totalRemaining() < 100.0f);
   REQUIRE(world.grassQuota() < 100.0f);
 }
+
+TEST_CASE("level completion uses the 0.01 pasture threshold") {
+  sim::World world;
+  world.pasture().clear();
+  world.pasture().setTileAmount(3, 3, 0.005f);
+  REQUIRE(world.levelComplete());
+
+  world.pasture().setTileAmount(3, 3, 0.5f);
+  REQUIRE_FALSE(world.levelComplete());
+  REQUIRE(world.grassQuota() == Catch::Approx(0.5f));
+}
