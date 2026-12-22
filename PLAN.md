@@ -80,7 +80,7 @@
 - [x] Remove the grassQuota_ member (files: src/sim/world.hpp, tests/test_pasture.cpp)
   - Delete the `grassQuota_` member variable from `sim::World` and simplify `clearGrass()` to `void clearGrass() { pasture_.clear(); }`.
   - Add `TEST_CASE("grassQuota never goes negative")`: add money with `world.addMoney(1000.0f)`, buy 20 Tier 1 sheep, call `world.update(5.0f)` 10 times asserting `world.grassQuota() >= 0.0f` each step, then call `world.clearGrass()` and assert `world.grassQuota() == Catch::Approx(0.0f)`.
-- [ ] Fence renderer (files: src/render/arena_draw.hpp, src/render/arena_draw.cpp)
+- [x] Fence renderer (files: src/render/arena_draw.hpp, src/render/arena_draw.cpp)
   - Create `src/render/arena_draw.hpp` (`#pragma once`, `#include "sim/pasture.hpp"`) declaring `void drawFence();` and `void drawPastureTiles(const sim::Pasture& pasture);` in `namespace render`.
   - Create `src/render/arena_draw.cpp` (`#include "raylib.h"`, `"render/arena_draw.hpp"`, `"sim/arena.hpp"`) defining ONLY `drawFence()` using `h = sim::kArenaHalfExtent`: draw posts every 2.0 units along all 4 sides with `DrawCube(Vector3{x, 0.5f, z}, 0.2f, 1.0f, 0.2f, Color{110, 75, 40, 255})` and two rails per side at `y = 0.35f` and `y = 0.75f` with `Color{150, 105, 60, 255}` (`2.0f*h` width on +/-z sides, `2.0f*h` depth on +/-x sides).
   - Leave `drawPastureTiles` declared only (defined in the next task) and verify the build passes.
