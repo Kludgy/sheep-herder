@@ -41,7 +41,7 @@
   - Add `TEST_CASE("Sheepdog upgrade spawns dogs on level start")` in `tests/test_upgrades.cpp` verifying that purchasing `UpgradeId::Sheepdog` and calling `confirm()` / `startLevel` spawns a `sim::Sheepdog` entity.
 - [x] Render Sheepdogs in world_renderer (files: src/view_raylib/world_renderer.cpp)
   - In `src/view_raylib/world_renderer.cpp`, draw each `sim::Sheepdog` entity as a brown cube (`Color{139, 90, 43, 255}`) with a subtle herding ring (`DrawCircle3D` rotated flat on XZ). Keep under 250 lines.
-- [ ] Add upgrade buttons to native HUD (files: src/view_raylib/native_ui.cpp)
+- [x] Add upgrade buttons to native HUD (files: src/view_raylib/native_ui.cpp)
   - In `src/view_raylib/native_ui.cpp`, render 3 compact upgrade buttons (`Whistle`, `Yield`, `Dog`) below the `Buy Sheep [B]` button during `Playing`, emitting `UiCommand::Type::BuyUpgrade` (`intValue` `0`, `1`, `2`) when clicked and affordable. Keep under 250 lines.
 - [ ] Add upgrade buttons to web HUD (files: src/view_web/web_ui_bridge.cpp, src/view_web/index.html)
   - In `src/view_web/web_ui_bridge.cpp`, export `upgradeLevels` and `upgradeCosts` arrays on `getSnapshot()`.

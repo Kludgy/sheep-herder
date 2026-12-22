@@ -12,6 +12,15 @@ Rectangle buyButtonRect(int screenWidth) {
                    178.0f, 40.0f};
 }
 
+constexpr int kUpgradeButtonCount = 3;
+const char* const kUpgradeLabels[kUpgradeButtonCount] = {"Whistle", "Yield",
+                                                          "Dog"};
+
+Rectangle upgradeButtonRect(int screenWidth, int index) {
+  return Rectangle{static_cast<float>(screenWidth) - 190.0f,
+                   60.0f + 34.0f * static_cast<float>(index), 178.0f, 28.0f};
+}
+
 void drawStateOverlay(const sim::UiSnapshot& snap, int width, int height) {
   if (snap.state == sim::GameState::Playing) return;
 
@@ -67,7 +76,6 @@ void appendCommand(std::vector<sim::UiCommand>& commands,
 }  // namespace
 
 std::vector<sim::UiCommand> pollCommands(const sim::UiSnapshot& snap) {
-  (void)snap;
   std::vector<sim::UiCommand> commands;
 
   const bool mouseCaptured = tuningCapturesMouse();
@@ -77,11 +85,28 @@ std::vector<sim::UiCommand> pollCommands(const sim::UiSnapshot& snap) {
       !mouseCaptured &&
       CheckCollisionPointRec(GetMousePosition(), buyButtonRect(GetScreenWidth()));
 
-  if (IsKeyPressed(KEY_SPACE) || (clicked && !overBuyButton)) {
+  int clickedUpgrade = -1;
+  if (clicked && snap.state == sim::GameState::Playing) {
+    for (int i = 0; i < kUpgradeButtonCount; ++i) {
+      if (CheckCollisionPointRec(
+              GetMousePosition(), upgradeButtonRect(GetScreenWidth(), i))) {
+        clickedUpgrade = i;
+        break;
+      }
+    }
+  }
+
+  const bool overHudButton = overBuyButton || clickedUpgrade >= 0;
+  if (IsKeyPressed(KEY_SPACE) || (clicked && !overHudButton)) {
     appendCommand(commands, sim::UiCommand::Type::Confirm);
   }
   if (IsKeyPressed(KEY_B) || (clicked && overBuyButton)) {
     appendCommand(commands, sim::UiCommand::Type::BuySheep);
+  }
+  if (clickedUpgrade >= 0 &&
+      snap.money >= static_cast<float>(snap.upgradeCosts[clickedUpgrade])) {
+    appendCommand(commands, sim::UiCommand::Type::BuyUpgrade, 0.0f,
+                  clickedUpgrade);
   }
 
   drainTuningCommands(commands);
@@ -113,6 +138,23 @@ void drawHud(const sim::UiSnapshot& snap) {
     DrawRectangleLinesEx(button, 2.0f, DARKGRAY);
     DrawText("Buy Sheep [B]", static_cast<int>(button.x) + 12,
              static_cast<int>(button.y) + 11, 18, WHITE);
+
+    const int levels[kUpgradeButtonCount] = {
+        snap.upgrades.whistleLevel, snap.upgrades.yieldLevel,
+        snap.upgrades.sheepdogLevel};
+    for (int i = 0; i < kUpgradeButtonCount; ++i) {
+      const Rectangle upgradeButton = upgradeButtonRect(width, i);
+      const bool affordable =
+          snap.money >= static_cast<float>(snap.upgradeCosts[i]);
+      const Color upgradeFill =
+          affordable ? Color{70, 110, 160, 255} : Color{150, 150, 150, 255};
+      DrawRectangleRec(upgradeButton, upgradeFill);
+      DrawRectangleLinesEx(upgradeButton, 2.0f, DARKGRAY);
+      DrawText(TextFormat("%s L%d $%d", kUpgradeLabels[i], levels[i],
+                          snap.upgradeCosts[i]),
+               static_cast<int>(upgradeButton.x) + 8,
+               static_cast<int>(upgradeButton.y) + 6, 16, WHITE);
+    }
   }
 
   drawStateOverlay(snap, width, height);
