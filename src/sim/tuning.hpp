@@ -32,6 +32,12 @@ struct TuningConfig {
   float mergeThreshold{10.000f};
   float grazeSpeedScale{1.000f};
   float levelIntroSeconds{2.000f};
+  float velocityDamping{0.92f};
+  float grassLockSeconds{2.5f};
+  float whistleBonusPerLevel{0.75f};
+  float yieldBonusPerLevel{0.25f};
+  float sheepdogSpeed{4.5f};
+  float sfxMasterVolume{0.65f};
 };
 
 enum class TuningKey : int {
@@ -56,6 +62,12 @@ enum class TuningKey : int {
   MergeThreshold,
   GrazeSpeedScale,
   LevelIntroSeconds,
+  VelocityDamping,
+  GrassLockSeconds,
+  WhistleBonusPerLevel,
+  YieldBonusPerLevel,
+  SheepdogSpeed,
+  SfxMasterVolume,
   Count
 };
 
@@ -123,6 +135,24 @@ inline void setTuning(TuningConfig& t, TuningKey key, float v) {
       break;
     case TuningKey::LevelIntroSeconds:
       t.levelIntroSeconds = std::max(0.0f, v);
+      break;
+    case TuningKey::VelocityDamping:
+      t.velocityDamping = std::clamp(v, 0.0f, 1.0f);
+      break;
+    case TuningKey::GrassLockSeconds:
+      t.grassLockSeconds = std::max(0.0f, v);
+      break;
+    case TuningKey::WhistleBonusPerLevel:
+      t.whistleBonusPerLevel = std::max(0.0f, v);
+      break;
+    case TuningKey::YieldBonusPerLevel:
+      t.yieldBonusPerLevel = std::max(0.0f, v);
+      break;
+    case TuningKey::SheepdogSpeed:
+      t.sheepdogSpeed = std::max(0.0f, v);
+      break;
+    case TuningKey::SfxMasterVolume:
+      t.sfxMasterVolume = std::clamp(v, 0.0f, 1.0f);
       break;
     case TuningKey::Count:
       break;
