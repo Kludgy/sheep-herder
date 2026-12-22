@@ -73,7 +73,7 @@
   - Update inline `float grassQuota() const { return pasture_.totalUnits(); }` and `bool levelComplete() const { return pasture_.depleted(); }`.
   - Leave `grassQuota_` and `clearGrass()` unchanged for now.
   - Add `TEST_CASE("level completion uses the 0.01 pasture threshold")`: `sim::World world; world.pasture().clear(); world.pasture().setTileAmount(3, 3, 0.005f);` -> `REQUIRE(world.levelComplete());`; then `world.pasture().setTileAmount(3, 3, 0.5f);` -> `REQUIRE_FALSE(world.levelComplete());` and `REQUIRE(world.grassQuota() == Catch::Approx(0.5f));`.
-- [ ] Stop using grassQuota_ in world.cpp (files: src/sim/world.cpp, tests/test_pasture.cpp)
+- [x] Stop using grassQuota_ in world.cpp (files: src/sim/world.cpp, tests/test_pasture.cpp)
   - Remove every read and write of `grassQuota_` in `World::startLevel`, `World::graze`, and `World::update`.
   - In `World::update`, replace the `grassQuota_ <= 0.0f` check with `levelComplete()`.
   - Add `TEST_CASE("clearing grass through the pasture pays out once")`: `sim::World world; world.pasture().clear(); const float before = world.money(); world.update(0.1f);` -> assert `world.money() > before` and `world.level() == 2`.

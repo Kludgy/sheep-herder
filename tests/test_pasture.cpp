@@ -62,6 +62,17 @@ TEST_CASE("world exposes a full pasture and clearGrass finishes the level") {
   REQUIRE(world.level() == 2);
 }
 
+TEST_CASE("clearing grass through the pasture pays out once") {
+  sim::World world;
+  world.pasture().clear();
+  const float before = world.money();
+
+  world.update(0.1f);
+
+  REQUIRE(world.money() > before);
+  REQUIRE(world.level() == 2);
+}
+
 TEST_CASE("sheep graze the tile they stand on") {
   sim::World world;
   world.startLevel(1);
