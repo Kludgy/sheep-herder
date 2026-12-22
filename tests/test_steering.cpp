@@ -5,6 +5,14 @@
 
 #include "sim/steering.hpp"
 
+TEST_CASE("fleeDamping fades grass seeking near the cursor") {
+  const sim::Position sheep{0.0f, 0.0f};
+
+  REQUIRE(sim::fleeDamping(sheep, sim::Position{0.0f, 0.0f}) == 0.0f);
+  REQUIRE(sim::fleeDamping(sheep, sim::Position{2.5f, 0.0f}) == Catch::Approx(0.5f));
+  REQUIRE(sim::fleeDamping(sheep, sim::Position{20.0f, 0.0f}) == Catch::Approx(1.0f));
+}
+
 TEST_CASE("grassSeekDirection points to the nearest grassy tile") {
   sim::Pasture pasture;
   pasture.clear();

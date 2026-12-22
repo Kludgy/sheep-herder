@@ -101,7 +101,7 @@
   - Create `src/sim/steering.hpp` (`#pragma once`, same entt include as `wolf_ai.hpp`, `"sim/components.hpp"`, `"sim/pasture.hpp"`, `<cmath>`) with constants `kGrassSeekWeight = 1.5f`, `kGrassArriveRadius = 0.3f`, `kSteeringFleeRadius = 5.0f` in `namespace sim`.
   - Define inline `Velocity grassSeekDirection(const Pasture& pasture, const Position& from)`: call `findNearestGrass(pasture, from, kGrassSeekMinAmount, target)`, return `Velocity{}` if none or distance `<= kGrassArriveRadius`, else return the normalized vector toward `target`; declare ONLY `void applyGrassSeek(entt::registry& registry, const Pasture& pasture, const Position& cursor, float dt);`.
   - Add `TEST_CASE("grassSeekDirection points to the nearest grassy tile")`: pasture with only `(8,8)=1.0f` from `{0,0}` yields `x > 0`, `z > 0`, length `Approx(1.0f)`; cleared pasture yields `{0,0}`; within `0.3` of a full tile center yields `{0,0}`.
-- [ ] Flee damping (files: src/sim/steering.hpp, tests/test_steering.cpp)
+- [x] Flee damping (files: src/sim/steering.hpp, tests/test_steering.cpp)
   - Add inline `float fleeDamping(const Position& sheep, const Position& cursor)` returning `std::clamp(dist / kSteeringFleeRadius, 0.0f, 1.0f)` where `dist` is Euclidean distance between `sheep` and `cursor` (add `#include <algorithm>`).
   - Add `TEST_CASE("fleeDamping fades grass seeking near the cursor")`: assert `0.0f` when sheep is at cursor, `Approx(0.5f)` at `2.5` units away, and `Approx(1.0f)` at `20` units away.
 - [ ] Apply grass seeking to Velocity (files: src/sim/steering.cpp, tests/test_steering.cpp)
