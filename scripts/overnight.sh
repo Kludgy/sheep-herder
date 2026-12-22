@@ -62,7 +62,11 @@ while grep -q "^- \[ \]" PLAN.md; do
     done
 
     for f in "${TASK_FILES[@]}"; do
-        if [[ "$f" == src/view_web/* ]] && command -v emcmake >/dev/null 2>&1; then
+        if [[ "$f" == src/view_web/* || "$f" == "src/main_web.cpp" || "$f" == "CMakeLists.txt" ]]; then
+            if ! command -v emcmake >/dev/null 2>&1; then
+                echo "ERROR: '$f' requires Emscripten verification, but emcmake is not on PATH. Source emsdk_env.sh first."
+                exit 1
+            fi
             VERIFY_CMD="$VERIFY_CMD && (test -f build-web/build.ninja || emcmake cmake -B build-web -G Ninja) && cmake --build build-web -j12"
             break
         fi
@@ -73,7 +77,7 @@ while grep -q "^- \[ \]" PLAN.md; do
     for f in "${TASK_FILES[@]}"; do
         if [[ "$f" == src/view_raylib/* ]]; then
             READ_CANDIDATES+=(src/view_raylib/*.hpp src/view_raylib/*.cpp src/sim/ui_contract.hpp src/sim/tuning.hpp)
-        elif [[ "$f" == src/view_web/* ]]; then
+        elif [[ "$f" == src/view_web/* || "$f" == "src/main_web.cpp" ]]; then
             READ_CANDIDATES+=(src/view_web/*.cpp src/view_web/*.html src/sim/ui_contract.hpp src/sim/tuning.hpp)
         else
             READ_CANDIDATES+=(src/sim/*.hpp src/sim/*.cpp)
@@ -115,6 +119,7 @@ Keep every file under 250 lines. Write real code/tests (never header-only stubs)
     # Retry once if the model returned prose with zero file edits
     if [ -z "$(git status --porcelain)" ]; then
         echo "No edits applied on first pass for '$SHORT_TITLE'. Nudging worker to emit diff block..."
+        RC=0
         timeout --foreground 60s aider --edit-format diff \
             --model "$WORKER_MODEL" \
             --reasoning-effort low \
@@ -130,6 +135,11 @@ $TASK_BLOCK
 
 Do not edit PLAN.md." \
             "${TASK_FILES[@]}" || RC=$?
+
+        if [ "$RC" -eq 130 ] || [ "$RC" -eq 143 ]; then
+            echo "Interrupted during nudge pass. Exiting immediately."
+            exit "$RC"
+        fi
     fi
 
     # Guard 1: Reject empty/no-op runs

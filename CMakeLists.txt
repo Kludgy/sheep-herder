@@ -98,22 +98,27 @@ add_library(sheep_view_raylib STATIC ${VIEW_RAYLIB_SOURCES})
 target_link_libraries(sheep_view_raylib PUBLIC sheep_sim raylib)
 target_link_libraries(sheep_view_raylib PRIVATE imgui_rl)
 
-# --- sheep_herder: main executable ------------------------------------
-add_executable(sheep_herder
-  src/main_native.cpp
-)
-target_link_libraries(sheep_herder PRIVATE sheep_sim sheep_view_raylib)
-
+# --- Main executable (native vs Emscripten web) -----------------------
 if(EMSCRIPTEN)
   set(CMAKE_EXECUTABLE_SUFFIX ".html")
-  target_link_options(sheep_herder PRIVATE -sUSE_GLFW=3)
-  target_link_options(sheep_herder PRIVATE -sASYNCIFY)
-
-  # Use raylib's bundled shell; fall back to Emscripten's default if absent.
-  set(RAYLIB_SHELL "${raylib_SOURCE_DIR}/src/minshell.html")
-  if(EXISTS "${RAYLIB_SHELL}")
-    target_link_options(sheep_herder PRIVATE "--shell-file=${RAYLIB_SHELL}")
-  endif()
+  add_executable(sheep_web
+    src/main_web.cpp
+    src/view_web/web_ui_bridge.cpp
+  )
+  target_link_libraries(sheep_web PRIVATE sheep_sim sheep_view_raylib)
+  set_target_properties(sheep_web PROPERTIES
+    LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/view_web/index.html"
+  )
+  target_link_options(sheep_web PRIVATE
+    -sUSE_GLFW=3
+    -lembind
+    "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/src/view_web/index.html"
+  )
+else()
+  add_executable(sheep_herder
+    src/main_native.cpp
+  )
+  target_link_libraries(sheep_herder PRIVATE sheep_sim sheep_view_raylib)
 endif()
 
 # --- test_sim ---------------------------------------------------------
