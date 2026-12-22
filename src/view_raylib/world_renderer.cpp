@@ -6,6 +6,7 @@
 #include "raylib.h"
 #include "sim/arena.hpp"
 #include "sim/pasture.hpp"
+#include "sim/wolf_ai.hpp"
 
 namespace view_raylib {
 namespace {
@@ -90,6 +91,18 @@ void drawWolves(const entt::registry& reg) {
       });
 }
 
+void drawSheepdogs(const entt::registry& reg) {
+  reg.view<sim::Sheepdog, sim::Position>().each(
+      [](const sim::Sheepdog&, const sim::Position& pos) {
+        constexpr Color kDogColor{139, 90, 43, 255};
+        DrawCube(isoProject(pos.x, pos.z, 0.3f), 0.6f, 0.6f, 0.6f,
+                 kDogColor);
+        DrawCircle3D(Vector3{pos.x, 0.04f, pos.z}, 0.8f,
+                     Vector3{1.0f, 0.0f, 0.0f}, 90.0f,
+                     Fade(kDogColor, 0.25f));
+      });
+}
+
 }  // namespace
 
 void drawWorld(const sim::World& world) {
@@ -116,6 +129,7 @@ void drawWorld(const sim::World& world) {
     }
   }
   drawWolves(reg);
+  drawSheepdogs(reg);
 
   EndMode3D();
 }
