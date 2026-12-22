@@ -84,7 +84,7 @@
   - Create `src/render/arena_draw.hpp` (`#pragma once`, `#include "sim/pasture.hpp"`) declaring `void drawFence();` and `void drawPastureTiles(const sim::Pasture& pasture);` in `namespace render`.
   - Create `src/render/arena_draw.cpp` (`#include "raylib.h"`, `"render/arena_draw.hpp"`, `"sim/arena.hpp"`) defining ONLY `drawFence()` using `h = sim::kArenaHalfExtent`: draw posts every 2.0 units along all 4 sides with `DrawCube(Vector3{x, 0.5f, z}, 0.2f, 1.0f, 0.2f, Color{110, 75, 40, 255})` and two rails per side at `y = 0.35f` and `y = 0.75f` with `Color{150, 105, 60, 255}` (`2.0f*h` width on +/-z sides, `2.0f*h` depth on +/-x sides).
   - Leave `drawPastureTiles` declared only (defined in the next task) and verify the build passes.
-- [ ] Pasture tile renderer (files: src/render/arena_draw.cpp, src/render/arena_draw.hpp)
+- [x] Pasture tile renderer (files: src/render/arena_draw.cpp, src/render/arena_draw.hpp)
   - In an anonymous namespace in `arena_draw.cpp`, add `Color grassColor(float amount)` linearly blending per RGB channel (`amount` clamped to `0..1`) from tan `{196, 164, 110}` at `0.0` to green `{64, 160, 64}` at `1.0` with alpha `255`.
   - Define `void drawPastureTiles(const sim::Pasture& pasture)` iterating `iz` and `ix` in `[0, sim::kPastureTiles)`: compute `const sim::Position c = sim::tileCenter(ix, iz);` and call `DrawCube(Vector3{c.x, -0.05f, c.z}, sim::kPastureTileSize - 0.06f, 0.1f, sim::kPastureTileSize - 0.06f, grassColor(pasture.tileAmount(ix, iz)));`.
 - [ ] Wire arena drawing into the frame (files: src/render/renderer.cpp)
