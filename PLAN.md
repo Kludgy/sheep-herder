@@ -117,7 +117,7 @@
 - [x] GameState enum and pure transition (files: src/sim/game_state.hpp, tests/test_game_state.cpp)
   - Create `src/sim/game_state.hpp` (`#pragma once`) in `namespace sim` with `enum class GameState { TitleScreen, LevelIntro, Playing, LevelComplete, GameOver };`, `inline constexpr float kLevelIntroSeconds = 2.0f;`, inline `GameState nextStateOnConfirm(GameState s)` (`TitleScreen->LevelIntro`, `LevelIntro->Playing`, `Playing->Playing`, `LevelComplete->LevelIntro`, `GameOver->TitleScreen`), and inline `const char* gameStateName(GameState s)`.
   - Add `TEST_CASE("confirm advances the game state machine")` in `tests/test_game_state.cpp` verifying all 5 transitions and `std::string(sim::gameStateName(sim::GameState::Playing)) == "Playing"`.
-- [ ] World state members (files: src/sim/world.hpp, tests/test_game_state.cpp)
+- [x] World state members (files: src/sim/world.hpp, tests/test_game_state.cpp)
   - Add `#include "sim/game_state.hpp"` to `src/sim/world.hpp`, private members `GameState state_{GameState::Playing}; float introTimer_{0.0f}; bool hadSheep_{false};`, and public inline getters `state()`, `introTimer()`, `hadSheepThisLevel()`, plus `void showTitle() { state_ = GameState::TitleScreen; }`.
   - Add `TEST_CASE("world defaults to Playing and can show the title")` checking default `Playing`, `hadSheepThisLevel() == false`, and `TitleScreen` after `showTitle()`.
 - [ ] Gate the simulation by state (files: src/sim/world.cpp, tests/test_game_state.cpp)

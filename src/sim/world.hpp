@@ -5,6 +5,7 @@
 #include <entt/entt.hpp>
 
 #include "sim/components.hpp"
+#include "sim/game_state.hpp"
 #include "sim/pasture.hpp"
 
 namespace sim {
@@ -22,6 +23,12 @@ struct LevelConfig {
 class World {
  public:
   World() = default;
+
+  // Game-state queries and transitions.
+  GameState state() const { return state_; }
+  float introTimer() const { return introTimer_; }
+  bool hadSheepThisLevel() const { return hadSheep_; }
+  void showTitle() { state_ = GameState::TitleScreen; }
 
   // Advance the simulation by dt seconds.
   void update(float dt);
@@ -66,6 +73,10 @@ class World {
   void graze(float dt);
   void resolveMerges();
   void updatePlayerMarker();
+
+  GameState state_{GameState::Playing};
+  float introTimer_{0.0f};
+  bool hadSheep_{false};
 
   entt::registry registry_;
   Pasture pasture_{};
