@@ -288,7 +288,7 @@
   - At the start of the Playing part of `update`: `registry_.ctx().insert_or_assign(TuningConfig{tuning_});`.
   - `canBuySheep`/`buySheep` use `static_cast<int>(tuning_.sheepPrice)`; payout is `tuning_.payoutPerLevel * level_ * level_` (same value as today's default); `resolveMerges` uses `static_cast<int>(tuning_.mergeThreshold)` in place of `kMergeThreshold` (delete that constant); `graze` multiplies by `tuning_.grazeSpeedScale`.
   - `TEST_CASE("merge threshold is tunable")`: dispatch mergeThreshold 2, `resetRun()`, `addMoney(10.0f)`, buy 2 in `Playing`, `update(0.001f)`, `sheepCountOfTier(2) == 1`.
-- [ ] Apply boids tuning (files: src/sim/boids.hpp, tests/test_tuning.cpp)
+- [x] Apply boids tuning (files: src/sim/boids.hpp, tests/test_tuning.cpp)
   - Include `"sim/tuning.hpp"`; at the top of `applyFlee` and `applyFlock` do `const TuningConfig t = tuningFrom(registry);` and replace every radius and weight literal with its field.
   - `TEST_CASE("flee weight is tunable")`: raw registry with ctx `TuningConfig` fleeWeight 6, sheep `{0,0}`, player `{1,0}`, `vel.x == Approx(-6.0f)`.
 - [ ] Apply steering tuning (files: src/sim/steering.cpp, tests/test_tuning.cpp)

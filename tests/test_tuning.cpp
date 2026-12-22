@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_approx.hpp>
 
+#include "sim/boids.hpp"
 #include "sim/tuning.hpp"
 #include "sim/world.hpp"
 
@@ -25,6 +26,26 @@ TEST_CASE("SetTuning command changes starting money") {
   world.resetRun();
 
   REQUIRE(world.money() == Catch::Approx(99.0f));
+}
+
+TEST_CASE("flee weight is tunable") {
+  entt::registry registry;
+  sim::TuningConfig tuning;
+  tuning.fleeWeight = 6.0f;
+  registry.ctx().emplace<sim::TuningConfig>(tuning);
+
+  const entt::entity sheep = registry.create();
+  registry.emplace<sim::Sheep>(sheep);
+  registry.emplace<sim::Position>(sheep, sim::Position{0.0f, 0.0f});
+  registry.emplace<sim::Velocity>(sheep);
+
+  const entt::entity player = registry.create();
+  registry.emplace<sim::Player>(player);
+  registry.emplace<sim::Position>(player, sim::Position{1.0f, 0.0f});
+
+  sim::applyFlee(registry);
+
+  REQUIRE(registry.get<sim::Velocity>(sheep).x == Catch::Approx(-6.0f));
 }
 
 TEST_CASE("merge threshold is tunable") {

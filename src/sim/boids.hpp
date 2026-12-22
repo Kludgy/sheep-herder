@@ -6,12 +6,12 @@
 #include <entt/entt.hpp>
 
 #include "sim/components.hpp"
+#include "sim/tuning.hpp"
 
 namespace sim {
 
 inline void applyFlee(entt::registry& registry) {
-  constexpr float kFleeRadius = 5.0f;
-  constexpr float kFleeWeight = 3.0f;
+  const TuningConfig t = tuningFrom(registry);
 
   entt::entity cursor{entt::null};
   for (auto e : registry.view<const Player>()) {
@@ -28,22 +28,17 @@ inline void applyFlee(entt::registry& registry) {
     const float dz = pos.z - cursorPos.z;
     const float distSq = dx * dx + dz * dz;
 
-    if (distSq > 0.0f && distSq < kFleeRadius * kFleeRadius) {
+    if (distSq > 0.0f && distSq < t.fleeRadius * t.fleeRadius) {
       auto& vel = registry.get<Velocity>(e);
       const float invDist = 1.0f / std::sqrt(distSq);
-      vel.x += kFleeWeight * dx * invDist * invDist;
-      vel.z += kFleeWeight * dz * invDist * invDist;
+      vel.x += t.fleeWeight * dx * invDist * invDist;
+      vel.z += t.fleeWeight * dz * invDist * invDist;
     }
   }
 }
 
 inline void applyFlock(entt::registry& registry, float dt) {
-  constexpr float kSeparationRadius = 1.5f;
-  constexpr float kAlignmentRadius = 3.0f;
-  constexpr float kCohesionRadius = 4.0f;
-  constexpr float kSeparationWeight = 2.0f;
-  constexpr float kAlignmentWeight = 1.0f;
-  constexpr float kCohesionWeight = 1.0f;
+  const TuningConfig t = tuningFrom(registry);
 
   std::vector<entt::entity> sheepEntities;
   for (entt::entity e : registry.view<Sheep, Position, Velocity>()) {
@@ -73,19 +68,19 @@ inline void applyFlock(entt::registry& registry, float dt) {
       const float dz = pos.z - otherPos.z;
       const float distSq = dx * dx + dz * dz;
 
-      if (distSq > 0.0f && distSq < kSeparationRadius * kSeparationRadius) {
+      if (distSq > 0.0f && distSq < t.separationRadius * t.separationRadius) {
         separationX += dx / distSq;
         separationZ += dz / distSq;
         ++separationCount;
       }
 
-      if (distSq < kAlignmentRadius * kAlignmentRadius) {
+      if (distSq < t.alignmentRadius * t.alignmentRadius) {
         alignmentVx += otherVel.x;
         alignmentVz += otherVel.z;
         ++alignmentCount;
       }
 
-      if (distSq < kCohesionRadius * kCohesionRadius) {
+      if (distSq < t.cohesionRadius * t.cohesionRadius) {
         cohesionCenterX += otherPos.x;
         cohesionCenterZ += otherPos.z;
         ++cohesionCount;
@@ -93,22 +88,22 @@ inline void applyFlock(entt::registry& registry, float dt) {
     }
 
     if (separationCount > 0) {
-      vel.x += kSeparationWeight * separationX / static_cast<float>(separationCount);
-      vel.z += kSeparationWeight * separationZ / static_cast<float>(separationCount);
+      vel.x += t.separationWeight * separationX / static_cast<float>(separationCount);
+      vel.z += t.separationWeight * separationZ / static_cast<float>(separationCount);
     }
 
     if (alignmentCount > 0) {
       const float avgVx = alignmentVx / static_cast<float>(alignmentCount);
       const float avgVz = alignmentVz / static_cast<float>(alignmentCount);
-      vel.x += kAlignmentWeight * (avgVx - vel.x);
-      vel.z += kAlignmentWeight * (avgVz - vel.z);
+      vel.x += t.alignmentWeight * (avgVx - vel.x);
+      vel.z += t.alignmentWeight * (avgVz - vel.z);
     }
 
     if (cohesionCount > 0) {
       const float centerX = cohesionCenterX / static_cast<float>(cohesionCount);
       const float centerZ = cohesionCenterZ / static_cast<float>(cohesionCount);
-      vel.x += kCohesionWeight * (centerX - pos.x);
-      vel.z += kCohesionWeight * (centerZ - pos.z);
+      vel.x += t.cohesionWeight * (centerX - pos.x);
+      vel.z += t.cohesionWeight * (centerZ - pos.z);
     }
 
     auto& updatedPos = registry.get<Position>(e);
