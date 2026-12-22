@@ -86,7 +86,11 @@ endif()
 
 # --- test_sim ---------------------------------------------------------
 if(NOT EMSCRIPTEN)
+  add_executable(sheep_headless src/main_headless.cpp)
+  target_link_libraries(sheep_headless PRIVATE sheep_sim)
+
   enable_testing()
+  add_test(NAME headless_smoke COMMAND sheep_headless --headless-frames=3)
 
   file(GLOB TEST_SOURCES CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp

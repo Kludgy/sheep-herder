@@ -250,7 +250,7 @@
   - CMake: `sheep_herder` = `src/main_native.cpp` linked to `sheep_sim sheep_view_raylib`; remove the `RENDER_SOURCES` glob. Keep the Emscripten options.
   - In the same commit run `git rm -r src/render src/main.cpp`.
   - Verify with build + ctest and `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
-- [ ] Add sim-only headless executable (files: src/main_headless.cpp, CMakeLists.txt)
+- [x] Add sim-only headless executable (files: src/main_headless.cpp, CMakeLists.txt)
   - Includes only `"sim/world.hpp"` and the standard library. Parse `--headless-frames=N` (default 600), `confirm()` twice from `showTitle()`, `tryBuySheep()`, call `update(1.0f / 60.0f)` N times, return 0.
   - CMake, inside `if(NOT EMSCRIPTEN)`: `add_executable(sheep_headless src/main_headless.cpp)`, link ONLY `sheep_sim`, and `add_test(NAME headless_smoke COMMAND sheep_headless --headless-frames=3)` after `enable_testing()`.
 - [ ] Create the responsive web HUD shell (files: src/view_web/index.html)
