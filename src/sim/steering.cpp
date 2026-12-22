@@ -28,7 +28,9 @@ void applyGrassSeek(entt::registry& registry, const Pasture& pasture,
     const float cursorDist = std::sqrt(cursorDx * cursorDx + cursorDz * cursorDz);
     const float damping = std::clamp(
         cursorDist / std::max(t.steeringFleeRadius, 0.001f), 0.0f, 1.0f);
-    const float weight = t.grassSeekWeight * damping * dt;
+    const float approachRadius = std::max(t.grassArriveRadius * 2.0f, 0.001f);
+    const float arrivalScale = std::clamp(dist / approachRadius, 0.0f, 1.0f);
+    const float weight = t.grassSeekWeight * damping * dt * arrivalScale;
 
     vel.x += dx / dist * weight;
     vel.z += dz / dist * weight;

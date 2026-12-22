@@ -4,6 +4,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "sim/steering.hpp"
+#include "sim/tuning.hpp"
 
 TEST_CASE("fleeDamping fades grass seeking near the cursor") {
   const sim::Position sheep{0.0f, 0.0f};
