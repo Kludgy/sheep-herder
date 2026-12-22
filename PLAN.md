@@ -30,7 +30,7 @@
 - [x] Wire upgrades into World economy and UI contract (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
   - In `src/sim/ui_contract.hpp`, include `"sim/upgrades.hpp"`, append `BuyUpgrade` as the last enumerator (`= 7`) in `UiCommand::Type`, and add `UpgradeState upgrades{};` plus `std::array<int, 3> upgradeCosts{15, 15, 15};` to `UiSnapshot`.
   - In `src/sim/world.hpp`, hold `UpgradeState upgrades_{};` (reset in `resetRun()`), populate `snap.upgrades` and `snap.upgradeCosts` in `snapshot()`, and handle `UiCommand::Type::BuyUpgrade` in `dispatch()` via `purchaseUpgrade(upgrades_, ..., money_)` (emitting `SoundId::BuySheep` on success).
-- [ ] Apply WhistleRadius and PastureYield in world.cpp (files: src/sim/world.cpp, tests/test_upgrades.cpp)
+- [x] Apply WhistleRadius and PastureYield in world.cpp (files: src/sim/world.cpp, tests/test_upgrades.cpp)
   - In `src/sim/world.cpp`, compute effective flee radius `tuning_.fleeRadius + whistleRadiusBonus(upgrades_)` when syncing `TuningConfig` into `registry_.ctx()`, and multiply grazing speed in `World::graze` by `yieldMultiplier(upgrades_)`.
   - Add `TEST_CASE("PastureYield upgrade increases grass eaten per second")` in `tests/test_upgrades.cpp` verifying faster pasture depletion after `BuyUpgrade` for `UpgradeId::PastureYield`.
 - [ ] Implement Sheepdog component and AI helpers (files: src/sim/wolf_ai.hpp, src/sim/wolf_ai.cpp)

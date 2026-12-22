@@ -8,6 +8,7 @@
 #include "sim/components.hpp"
 #include "sim/flock_inventory.hpp"
 #include "sim/steering.hpp"
+#include "sim/upgrades.hpp"
 #include "sim/wolf_ai.hpp"
 
 namespace sim {
@@ -75,10 +76,11 @@ std::size_t World::wolfCount() const {
 }
 
 void World::graze(float dt) {
+  const float grazeScale = tuning_.grazeSpeedScale * yieldMultiplier(upgrades_);
   for (entt::entity e : registry_.view<Sheep, Position>()) {
     const auto& s = registry_.get<Sheep>(e);
     const auto& p = registry_.get<Position>(e);
-    pasture_.graze(p.x, p.z, s.grazeSpeed * tuning_.grazeSpeedScale * dt);
+    pasture_.graze(p.x, p.z, s.grazeSpeed * grazeScale * dt);
   }
 }
 
@@ -143,7 +145,9 @@ void World::update(float dt) {
     return;
   }
   if (state_ != GameState::Playing) return;
-  registry_.ctx().insert_or_assign(TuningConfig{tuning_});
+  TuningConfig effectiveTuning = tuning_;
+  effectiveTuning.fleeRadius += whistleRadiusBonus(upgrades_);
+  registry_.ctx().insert_or_assign(effectiveTuning);
   updatePlayerMarker();
   flee(dt);
   applyGrassSeek(registry_, pasture_, cursor_, dt);
