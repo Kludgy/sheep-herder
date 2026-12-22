@@ -5,6 +5,7 @@
 
 #include "sim/arena.hpp"
 #include "sim/components.hpp"
+#include "sim/steering.hpp"
 #include "sim/wolf_ai.hpp"
 
 namespace sim {
@@ -133,6 +134,7 @@ void World::update(float dt) {
   if (dt <= 0.0f) return;
   updatePlayerMarker();
   flee(dt);
+  applyGrassSeek(registry_, pasture_, cursor_, dt);
   flock(dt);
   updateWolves(registry_, dt);
   clampActorsToArena(registry_);

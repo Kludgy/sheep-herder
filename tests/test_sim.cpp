@@ -234,6 +234,40 @@ TEST_CASE("Sheep flock together using boids algorithm", "[sim]") {
   REQUIRE(hasNonZeroVelocity);
 }
 
+TEST_CASE("sheep drift toward the only remaining grass", "[sim]") {
+  sim::World world;
+  world.startLevel(1);
+  world.buySheep(1);
+
+  entt::entity sheep{entt::null};
+  for (entt::entity e : world.registry().view<sim::Sheep>()) {
+    sheep = e;
+  }
+  REQUIRE(bool(sheep != entt::null));
+  world.registry().get<sim::Position>(sheep) = sim::Position{-8.0f, -8.0f};
+
+  world.pasture().clear();
+  world.pasture().setTileAmount(8, 8, 1.0f);
+  world.setCursor(-100.0f, -100.0f);
+
+  const sim::Position target = sim::tileCenter(8, 8);
+  const auto distanceSquared = [target](const sim::Position& p) {
+    const float dx = target.x - p.x;
+    const float dz = target.z - p.z;
+    return dx * dx + dz * dz;
+  };
+
+  const float initialDistance =
+      distanceSquared(world.registry().get<sim::Position>(sheep));
+  for (int i = 0; i < 60; ++i) {
+    world.update(0.1f);
+  }
+
+  const float finalDistance =
+      distanceSquared(world.registry().get<sim::Position>(sheep));
+  REQUIRE(finalDistance < initialDistance);
+}
+
 TEST_CASE("wolf cooldown ticks down and clamps at zero", "[sim]") {
   entt::registry reg;
   const auto e = reg.create();

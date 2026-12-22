@@ -108,7 +108,7 @@
   - Create `src/sim/steering.cpp` including `"sim/steering.hpp"` and define `void applyGrassSeek(entt::registry& registry, const Pasture& pasture, const Position& cursor, float dt)`.
   - For each entity in `registry.view<Sheep, Position, Velocity>()`, compute `dir = grassSeekDirection(pasture, pos)` and `w = kGrassSeekWeight * fleeDamping(pos, cursor)`, then add `dir.x * w * dt` to `vel.x` and `dir.z * w * dt` to `vel.z`.
   - Add `TEST_CASE("applyGrassSeek accelerates sheep toward grass and not when cursor is on top")`: test positive `vel.x` and `vel.z` when cursor is at `{100,100}`, and `Approx(0.0f)` velocity in a second `SECTION` when cursor is at the sheep's position.
-- [ ] Wire seeking into World::update (files: src/sim/world.cpp, tests/test_sim.cpp)
+- [x] Wire seeking into World::update (files: src/sim/world.cpp, tests/test_sim.cpp)
   - Add `#include "sim/steering.hpp"` in `src/sim/world.cpp` and call `applyGrassSeek(registry_, pasture_, cursor_, dt);` immediately before the velocity-integrating movement call (`flock(dt)` or `flee(dt)`), without altering existing max-speed clamps.
   - Add `TEST_CASE("sheep drift toward the only remaining grass")` in `tests/test_sim.cpp`: buy 1 sheep at `{-8,-8}`, clear pasture and set `(8,8)=1.0f`, set cursor to `{-100,-100}`, run `world.update(0.1f)` 60 times, and assert distance to `sim::tileCenter(8,8)` decreased.
   - If any pre-existing flock/flee test regresses due to grass drift, call `world.pasture().clear();` at the start of that test only.
