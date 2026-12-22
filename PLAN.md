@@ -291,7 +291,7 @@
 - [x] Apply boids tuning (files: src/sim/boids.hpp, tests/test_tuning.cpp)
   - Include `"sim/tuning.hpp"`; at the top of `applyFlee` and `applyFlock` do `const TuningConfig t = tuningFrom(registry);` and replace every radius and weight literal with its field.
   - `TEST_CASE("flee weight is tunable")`: raw registry with ctx `TuningConfig` fleeWeight 6, sheep `{0,0}`, player `{1,0}`, `vel.x == Approx(-6.0f)`.
-- [ ] Apply steering tuning (files: src/sim/steering.cpp, tests/test_tuning.cpp)
+- [x] Apply steering tuning (files: src/sim/steering.cpp, tests/test_tuning.cpp)
   - Include `"sim/tuning.hpp"`. In `applyGrassSeek` use `t = tuningFrom(registry)`: call `findNearestGrass` with `t.grassSeekMinAmount`, skip when distance `<= t.grassArriveRadius`, normalize, and weight by `t.grassSeekWeight * std::clamp(cursorDist / std::max(t.steeringFleeRadius, 0.001f), 0.0f, 1.0f) * dt`.
   - `TEST_CASE("zero grass seek weight stops seeking")`: ctx weight 0, sheep `{0,0}`, cursor `{100,100}`, velocity stays `{0,0}`.
 - [ ] Apply wolf tuning (files: src/sim/wolf_ai.cpp, tests/test_tuning.cpp)

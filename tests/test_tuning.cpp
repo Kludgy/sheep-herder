@@ -64,3 +64,22 @@ TEST_CASE("merge threshold is tunable") {
 
   REQUIRE(world.sheepCountOfTier(2) == 1);
 }
+
+TEST_CASE("zero grass seek weight stops seeking") {
+  entt::registry registry;
+  sim::TuningConfig tuning;
+  tuning.grassSeekWeight = 0.0f;
+  registry.ctx().emplace<sim::TuningConfig>(tuning);
+
+  const entt::entity sheep = registry.create();
+  registry.emplace<sim::Sheep>(sheep);
+  registry.emplace<sim::Position>(sheep, sim::Position{0.0f, 0.0f});
+  registry.emplace<sim::Velocity>(sheep);
+
+  const sim::Pasture pasture;
+  sim::applyGrassSeek(registry, pasture, sim::Position{100.0f, 100.0f}, 1.0f);
+
+  const auto& velocity = registry.get<sim::Velocity>(sheep);
+  REQUIRE(velocity.x == Catch::Approx(0.0f));
+  REQUIRE(velocity.z == Catch::Approx(0.0f));
+}
