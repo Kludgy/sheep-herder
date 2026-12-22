@@ -7,6 +7,7 @@
 #include "sim/components.hpp"
 #include "sim/game_state.hpp"
 #include "sim/pasture.hpp"
+#include "sim/ui_contract.hpp"
 
 namespace sim {
 
@@ -34,6 +35,7 @@ class World {
 
   void resetRun() {
     money_ = kStartingMoney;
+    lastPayout_ = 0.0f;
     flockByTier_.fill(0);
     startLevel(1);
   }
@@ -68,6 +70,7 @@ class World {
   int level() const { return level_; }
   float grassQuota() const { return pasture_.totalUnits(); }
   float money() const { return money_; }
+  float lastPayout() const { return lastPayout_; }
   bool levelComplete() const { return pasture_.depleted(); }
 
   // Pasture accessors and temporary helper to clear all grass.
@@ -87,6 +90,24 @@ class World {
 
   // True when money >= config_.sheepPrice (tier-1 price).
   bool canBuySheep() const;
+
+  UiSnapshot snapshot() const {
+    UiSnapshot snap;
+    snap.state = state_;
+    snap.level = level_;
+    snap.money = money_;
+    snap.lastPayout = lastPayout_;
+    snap.grassRemaining = pasture_.totalUnits();
+    snap.grassCapacity = pasture_.capacity * kPastureTiles * kPastureTiles;
+    snap.sheepCount = static_cast<int>(sheepCount());
+    snap.wolfCount = static_cast<int>(wolfCount());
+    snap.canBuySheep = canBuySheep();
+    snap.sheepPrice = config_.sheepPrice;
+    for (int tier = 1; tier <= kMaxSheepTier; ++tier) {
+      snap.tierCounts[tier] = static_cast<int>(sheepCountOfTier(tier));
+    }
+    return snap;
+  }
 
   // Mutators used by the game layer.
   void startLevel(int level);
@@ -129,6 +150,7 @@ class World {
   Position cursor_{};
   LevelConfig config_{};
   float money_{kStartingMoney};
+  float lastPayout_{0.0f};
   int level_{1};
 };
 

@@ -220,7 +220,7 @@
   - `struct UiCommand { enum class Type { Confirm, BuySheep, SetPointerWorld, DevAddMoney, DevClearGrass, DevJumpLevel, SetTuning }; Type type{Type::Confirm}; float x{0}; float z{0}; float value{0}; int intValue{0}; };`
   - `intValue` is the level for `DevJumpLevel` and the tuning key for `SetTuning`; `value` is the money or tuning value.
   - `TEST_CASE("ui contract defaults are inert")`: check default `Type::Confirm`, `level == 1` and all `tierCounts` zero.
-- [ ] Add World::snapshot (files: src/sim/world.hpp, tests/test_ui_contract.cpp)
+- [x] Add World::snapshot (files: src/sim/world.hpp, tests/test_ui_contract.cpp)
   - Include `"sim/ui_contract.hpp"`. Add private `float lastPayout_{0.0f};`, public `float lastPayout() const`, and set `lastPayout_ = 0.0f;` in `resetRun()`.
   - Define inline `UiSnapshot snapshot() const` filling every field: `grassRemaining = pasture_.totalUnits()`, `grassCapacity = pasture_.capacity * kPastureTiles * kPastureTiles`, `sheepPrice = config_.sheepPrice`, `tierCounts[t] = static_cast<int>(sheepCountOfTier(t))` for t in 1..kMaxSheepTier.
   - `TEST_CASE("snapshot mirrors world state")`: `resetRun()`, `buySheep(1)`, check money, level 1, `sheepCount == 1`, `tierCounts[1] == 1`, `grassCapacity == Approx(100.0f)`.
