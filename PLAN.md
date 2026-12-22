@@ -18,7 +18,7 @@
 - [x] Add BuyUpgrade and SheepdogBark sound events and cooldown throttling (files: src/sim/ui_contract.hpp, src/view_raylib/sound_fx.cpp)
   - Append `BuyUpgrade` and `SheepdogBark` to `enum class SoundId` in `src/sim/ui_contract.hpp`.
   - In `src/view_raylib/sound_fx.cpp`, add distinct chiptune tones for `BuyUpgrade` and `SheepdogBark`, plus a per-`SoundId` cooldown gate (`0.08s` for `GrazeTick`, `1.1s` for `SheepBaa`, `1.4s` for `SheepdogBark`/`WolfGrowl`) and `±5%` pitch jitter on repeated ambient sounds so automation never fatigues.
-- [ ] Fix web keyboard shortcuts for Space, B, T, and dev keys (files: src/view_web/index.html)
+- [x] Fix web keyboard shortcuts for Space, B, T, and dev keys (files: src/view_web/index.html)
   - In `src/view_web/index.html`, update the `window.addEventListener('keydown', ..., true)` capture handler (ignoring when `document.activeElement` is an `<input>`) to dispatch `Confirm` on `Space` (`e.preventDefault()`), `BuySheep` on `KeyB`, toggle `#tune-drawer` on `KeyT`, and trigger `+$50` (`Digit1`), `Clear Grass` (`Digit2`), and `Level 3` (`Digit3`) when `#tune-drawer` is open.
   - Verify `build-web` compiles cleanly.
 
