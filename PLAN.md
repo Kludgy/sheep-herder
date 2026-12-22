@@ -253,7 +253,7 @@
 - [x] Add sim-only headless executable (files: src/main_headless.cpp, CMakeLists.txt)
   - Includes only `"sim/world.hpp"` and the standard library. Parse `--headless-frames=N` (default 600), `confirm()` twice from `showTitle()`, `tryBuySheep()`, call `update(1.0f / 60.0f)` N times, return 0.
   - CMake, inside `if(NOT EMSCRIPTEN)`: `add_executable(sheep_headless src/main_headless.cpp)`, link ONLY `sheep_sim`, and `add_test(NAME headless_smoke COMMAND sheep_headless --headless-frames=3)` after `enable_testing()`.
-- [ ] Create the responsive web HUD shell (files: src/view_web/index.html)
+- [x] Create the responsive web HUD shell (files: src/view_web/index.html)
   - Emscripten shell with `<meta name="viewport" content="width=device-width, initial-scale=1">`, `<canvas id="canvas">` filling the viewport, the `Module = { canvas: ... }` setup and the `{{{ SCRIPT }}}` placeholder.
   - Overlay elements with ids `hud-level`, `hud-money`, `hud-grass`, `hud-tiers`, `overlay`, `btn-confirm`, `btn-buy`. Buttons are at least 48px tall; use flexbox and a `max-width: 600px` media query.
   - CSS: `touch-action: none` on the canvas; the HUD container has `pointer-events: none` and its buttons `pointer-events: auto`.
