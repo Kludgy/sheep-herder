@@ -146,7 +146,7 @@
 - [x] Renderer dev hotkey queries (files: src/render/renderer.hpp, src/render/renderer.cpp)
   - In `src/render/renderer.hpp`, add `struct DevInput { bool addMoney{false}; bool clearGrass{false}; bool jumpToLevel3{false}; };` in `namespace render` and public `DevInput devInput() const;` on `Renderer`.
   - Define `Renderer::devInput()` in `src/render/renderer.cpp` reading `IsKeyPressed(KEY_F1)`, `IsKeyPressed(KEY_F2)`, and `IsKeyPressed(KEY_F3)`.
-- [ ] Buy button and hotkey hints in HUD (files: src/render/renderer.cpp)
+- [x] Buy button and hotkey hints in HUD (files: src/render/renderer.cpp)
   - In `Renderer::drawHud`, when `world.state() == sim::GameState::Playing`, draw the buy button using `buyButtonRect(width_)` with fill `world.canBuySheep() ? Color{70, 160, 70, 255} : Color{150, 150, 150, 255}`, border `DrawRectangleLinesEx(..., 2.0f, DARKGRAY)`, and label `DrawText("Buy Sheep [B]", x + 12, y + 11, 18, WHITE)`.
   - At `y = height_ - 28` while `Playing`, draw `DrawText("F1 +$50   F2 clear grass   F3 level 3", 12, y, 16, GRAY)`.
 - [ ] State overlays (files: src/render/renderer.hpp, src/render/renderer.cpp)

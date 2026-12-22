@@ -116,6 +116,19 @@ void Renderer::drawHud(const sim::World& world) const {
   DrawText(TextFormat("Level %d  Grass %.1f  Money %.0f", world.level(),
                       world.grassQuota(), world.money()),
            12, 12, 20, DARKGRAY);
+
+  if (world.state() == sim::GameState::Playing) {
+    const Rectangle button = buyButtonRect(width_);
+    const Color fill = world.canBuySheep() ? Color{70, 160, 70, 255}
+                                           : Color{150, 150, 150, 255};
+    DrawRectangleRec(button, fill);
+    DrawRectangleLinesEx(button, 2.0f, DARKGRAY);
+    DrawText("Buy Sheep [B]", static_cast<int>(button.x) + 12,
+             static_cast<int>(button.y) + 11, 18, WHITE);
+
+    const int y = height_ - 28;
+    DrawText("F1 +$50   F2 clear grass   F3 level 3", 12, y, 16, GRAY);
+  }
 }
 
 void Renderer::drawFrame(const sim::World& world) {
