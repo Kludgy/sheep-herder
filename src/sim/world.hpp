@@ -34,6 +34,7 @@ class World {
 
   void resetRun() {
     money_ = kStartingMoney;
+    flockByTier_.fill(0);
     startLevel(1);
   }
 
@@ -78,6 +79,7 @@ class World {
   std::size_t sheepCount() const;
   std::size_t sheepCountOfTier(int tier) const;
   std::size_t wolfCount() const;
+  const FlockCounts& flockByTier() const { return flockByTier_; }
 
   // Cursor position on the ground plane, updated each frame by the game layer.
   void setCursor(float x, float z);
@@ -121,6 +123,7 @@ class World {
   float introTimer_{0.0f};
   bool hadSheep_{false};
 
+  FlockCounts flockByTier_{};
   entt::registry registry_;
   Pasture pasture_{};
   Position cursor_{};

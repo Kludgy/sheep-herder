@@ -5,6 +5,7 @@
 
 #include "sim/components.hpp"
 #include "sim/flock_inventory.hpp"
+#include "sim/world.hpp"
 
 TEST_CASE("flock counts are indexed by tier") {
   sim::FlockCounts c{};
@@ -36,4 +37,13 @@ TEST_CASE("spawnFlock recreates every tier in formation") {
     positions.push_back(pos);
   }
   REQUIRE(foundTier3);
+}
+
+TEST_CASE("resetRun clears the flock inventory") {
+  sim::World world;
+  world.resetRun();
+
+  for (const int count : world.flockByTier()) {
+    REQUIRE(count == 0);
+  }
 }

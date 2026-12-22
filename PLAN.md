@@ -191,7 +191,7 @@
 - [x] Fund other tests explicitly (files: tests/test_game_state.cpp, tests/test_pasture.cpp)
   - Wherever a test buys sheep or asserts affordability based on $50, call `world.addMoney(50.0f);` first, or adjust the assertion to use a locally read `world.money()`.
   - Every assertion must hold both with and without `startLevel` overwriting money.
-- [ ] Add persistent inventory to World (files: src/sim/world.hpp, tests/test_inventory.cpp)
+- [x] Add persistent inventory to World (files: src/sim/world.hpp, tests/test_inventory.cpp)
   - Add private `FlockCounts flockByTier_{};` and public `const FlockCounts& flockByTier() const { return flockByTier_; }`.
   - Change `resetRun()` to `money_ = kStartingMoney; flockByTier_.fill(0); startLevel(1);`.
   - `TEST_CASE("resetRun clears the flock inventory")`: fresh world, `resetRun()`, every element of `flockByTier()` is 0 and `money() == Approx(sim::kStartingMoney)` is NOT asserted yet.
