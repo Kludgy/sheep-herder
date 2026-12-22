@@ -36,8 +36,39 @@ bool findNearestGrass(const Pasture& pasture, const Position& from, float minAmo
     }
   }
 
-  if (!found) return false;
-  outCenter = bestCenter;
+  if (found) {
+    outCenter = bestCenter;
+    return true;
+  }
+
+  // No tile exceeds the steering threshold. Attract sheep to the richest
+  // remaining tile instead, using distance to break equal-amount ties.
+  float bestAmount{0.0f};
+  float fallbackDistSq = std::numeric_limits<float>::max();
+  Position fallbackCenter{};
+  bool fallbackFound = false;
+
+  for (int iz = 0; iz < kPastureTiles; ++iz) {
+    for (int ix = 0; ix < kPastureTiles; ++ix) {
+      const float amount = pasture.tileAmount(ix, iz);
+      if (amount <= 0.0f) continue;
+
+      const Position center = tileCenter(ix, iz);
+      const float dx = center.x - from.x;
+      const float dz = center.z - from.z;
+      const float distSq = dx * dx + dz * dz;
+      if (!fallbackFound || amount > bestAmount ||
+          (amount == bestAmount && distSq < fallbackDistSq)) {
+        bestAmount = amount;
+        fallbackDistSq = distSq;
+        fallbackCenter = center;
+        fallbackFound = true;
+      }
+    }
+  }
+
+  if (!fallbackFound) return false;
+  outCenter = fallbackCenter;
   return true;
 }
 

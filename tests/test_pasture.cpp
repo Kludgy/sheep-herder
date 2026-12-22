@@ -64,6 +64,21 @@ TEST_CASE("findNearestGrass skips depleted and sparse tiles") {
                                       sim::kGrassSeekMinAmount, outCenter));
   REQUIRE(outCenter.x == Catch::Approx(expected.x));
   REQUIRE(outCenter.z == Catch::Approx(expected.z));
+
+  SECTION("a lone sparse tile is the fallback target") {
+    p.clear();
+    p.setTileAmount(8, 8, 0.02f);
+
+    REQUIRE(sim::findNearestGrass(p, sim::Position{0.0f, 0.0f},
+                                  sim::kGrassSeekMinAmount, outCenter));
+    const sim::Position sparseExpected = sim::tileCenter(8, 8);
+    REQUIRE(outCenter.x == Catch::Approx(sparseExpected.x));
+    REQUIRE(outCenter.z == Catch::Approx(sparseExpected.z));
+
+    p.clear();
+    REQUIRE_FALSE(sim::findNearestGrass(p, sim::Position{0.0f, 0.0f},
+                                        sim::kGrassSeekMinAmount, outCenter));
+  }
 }
 
 TEST_CASE("world exposes a full pasture and clearGrass finishes the level") {
