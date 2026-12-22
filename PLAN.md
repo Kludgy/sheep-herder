@@ -284,7 +284,7 @@
   - `dispatch` `SetTuning` -> `setTuning(tuning_, static_cast<TuningKey>(c.intValue), c.value)`.
   - `resetRun` uses `tuning_.startingMoney`; `confirm` uses `tuning_.levelIntroSeconds`; `devJumpToLevel` and `snapshot` use `static_cast<int>(tuning_.sheepPrice)`.
   - `TEST_CASE("SetTuning command changes starting money")`: dispatch startingMoney 99, `resetRun()`, `money() == Approx(99.0f)`.
-- [ ] Apply economy tuning (files: src/sim/world.cpp, tests/test_tuning.cpp)
+- [x] Apply economy tuning (files: src/sim/world.cpp, tests/test_tuning.cpp)
   - At the start of the Playing part of `update`: `registry_.ctx().insert_or_assign(TuningConfig{tuning_});`.
   - `canBuySheep`/`buySheep` use `static_cast<int>(tuning_.sheepPrice)`; payout is `tuning_.payoutPerLevel * level_ * level_` (same value as today's default); `resolveMerges` uses `static_cast<int>(tuning_.mergeThreshold)` in place of `kMergeThreshold` (delete that constant); `graze` multiplies by `tuning_.grazeSpeedScale`.
   - `TEST_CASE("merge threshold is tunable")`: dispatch mergeThreshold 2, `resetRun()`, `addMoney(10.0f)`, buy 2 in `Playing`, `update(0.001f)`, `sheepCountOfTier(2) == 1`.

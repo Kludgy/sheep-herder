@@ -11,11 +11,6 @@
 #include "sim/wolf_ai.hpp"
 
 namespace sim {
-namespace {
-
-constexpr int kMergeThreshold = 10;
-
-}  // namespace
 
 void World::startLevel(int level) {
   hadSheep_ = false;
@@ -39,12 +34,12 @@ void World::spawnWolves() {
 }
 
 bool World::canBuySheep() const {
-  return money_ >= static_cast<float>(config_.sheepPrice);
+  return money_ >= static_cast<int>(tuning_.sheepPrice);
 }
 
 void World::buySheep(int tier) {
   if (tier < 1 || tier > kMaxSheepTier || !canBuySheep()) return;
-  money_ -= static_cast<float>(config_.sheepPrice);
+  money_ -= static_cast<int>(tuning_.sheepPrice);
   spawnSheepEntity(registry_, tier, Position{});
   ++flockByTier_[tier];
 }
@@ -69,29 +64,31 @@ void World::graze(float dt) {
   for (entt::entity e : registry_.view<Sheep, Position>()) {
     const auto& s = registry_.get<Sheep>(e);
     const auto& p = registry_.get<Position>(e);
-    pasture_.graze(p.x, p.z, s.grazeSpeed * dt);
+    pasture_.graze(p.x, p.z, s.grazeSpeed * tuning_.grazeSpeedScale * dt);
   }
 }
 
 void World::resolveMerges() {
-  // Collapse 10 sheep of tier N into 1 sheep of tier N+1, repeatedly.
+  const int mergeThreshold = static_cast<int>(tuning_.mergeThreshold);
+
+  // Collapse the configured number of tier-N sheep into one tier-(N+1) sheep.
   for (int tier = 1; tier < kMaxSheepTier; ++tier) {
-    while (sheepCountOfTier(tier) >= kMergeThreshold) {
+    while (sheepCountOfTier(tier) >= static_cast<std::size_t>(mergeThreshold)) {
       // Collect victims first: destroying entities straight out of a view
       // invalidates the iteration and skips sheep.
       std::vector<entt::entity> victims;
-      victims.reserve(kMergeThreshold);
+      victims.reserve(static_cast<std::size_t>(mergeThreshold));
       for (entt::entity e : registry_.view<Sheep>()) {
         if (registry_.get<Sheep>(e).tier == tier) {
           victims.push_back(e);
-          if (victims.size() == static_cast<std::size_t>(kMergeThreshold)) break;
+          if (victims.size() == static_cast<std::size_t>(mergeThreshold)) break;
         }
       }
-      if (victims.size() != static_cast<std::size_t>(kMergeThreshold)) break;
+      if (victims.size() != static_cast<std::size_t>(mergeThreshold)) break;
 
       for (entt::entity e : victims) registry_.destroy(e);
       flockByTier_[tier] =
-          std::max(0, flockByTier_[tier] - kMergeThreshold);
+          std::max(0, flockByTier_[tier] - mergeThreshold);
 
       spawnSheepEntity(registry_, tier + 1, Position{});
       ++flockByTier_[tier + 1];
@@ -131,6 +128,7 @@ void World::update(float dt) {
     return;
   }
   if (state_ != GameState::Playing) return;
+  registry_.ctx().insert_or_assign(TuningConfig{tuning_});
   updatePlayerMarker();
   flee(dt);
   applyGrassSeek(registry_, pasture_, cursor_, dt);
@@ -143,7 +141,7 @@ void World::update(float dt) {
 
   // Pay out once, then pause until the player confirms the next level.
   if (levelComplete()) {
-    lastPayout_ = config_.payout * static_cast<float>(level_);
+    lastPayout_ = tuning_.payoutPerLevel * level_ * level_;
     addMoney(lastPayout_);
     state_ = GameState::LevelComplete;
     return;

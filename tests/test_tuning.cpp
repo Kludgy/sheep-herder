@@ -26,3 +26,20 @@ TEST_CASE("SetTuning command changes starting money") {
 
   REQUIRE(world.money() == Catch::Approx(99.0f));
 }
+
+TEST_CASE("merge threshold is tunable") {
+  sim::World world;
+  sim::UiCommand command;
+  command.type = sim::UiCommand::Type::SetTuning;
+  command.intValue = static_cast<int>(sim::TuningKey::MergeThreshold);
+  command.value = 2.0f;
+
+  world.dispatch(command);
+  world.resetRun();
+  world.addMoney(10.0f);
+  world.buySheep(1);
+  world.buySheep(1);
+  world.update(0.001f);
+
+  REQUIRE(world.sheepCountOfTier(2) == 1);
+}
