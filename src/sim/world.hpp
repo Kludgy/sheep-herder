@@ -10,6 +10,8 @@
 
 namespace sim {
 
+inline constexpr float kStartingMoney = 10.0f;
+
 // Tunables for the incremental herding loop.
 struct LevelConfig {
   int level{1};
@@ -29,6 +31,34 @@ class World {
   float introTimer() const { return introTimer_; }
   bool hadSheepThisLevel() const { return hadSheep_; }
   void showTitle() { state_ = GameState::TitleScreen; }
+
+  void resetRun() {
+    money_ = kStartingMoney;
+    startLevel(1);
+  }
+
+  void confirm() {
+    switch (state_) {
+      case GameState::TitleScreen:
+        resetRun();
+        state_ = GameState::LevelIntro;
+        introTimer_ = kLevelIntroSeconds;
+        break;
+      case GameState::LevelIntro:
+        state_ = GameState::Playing;
+        break;
+      case GameState::Playing:
+        break;
+      case GameState::LevelComplete:
+        startLevel(level_ + 1);
+        state_ = GameState::LevelIntro;
+        introTimer_ = kLevelIntroSeconds;
+        break;
+      case GameState::GameOver:
+        state_ = GameState::TitleScreen;
+        break;
+    }
+  }
 
   // Advance the simulation by dt seconds.
   void update(float dt);
@@ -82,7 +112,7 @@ class World {
   Pasture pasture_{};
   Position cursor_{};
   LevelConfig config_{};
-  float money_{0.0f};
+  float money_{kStartingMoney};
   int level_{1};
 };
 

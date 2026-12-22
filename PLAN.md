@@ -123,7 +123,7 @@
 - [x] Gate the simulation by state (files: src/sim/world.cpp, tests/test_game_state.cpp)
   - In `World::update(float dt)`, immediately after `if (dt <= 0.0f) return;`, add `if (state_ == GameState::LevelIntro) { introTimer_ -= dt; if (introTimer_ <= 0.0f) state_ = GameState::Playing; return; }` and `if (state_ != GameState::Playing) return;`.
   - Add `TEST_CASE("simulation is paused outside Playing")`: place a sheep at `{-9,-9}` with cursor at `{-9.5f,-9.5f}`, call `showTitle()`, run `world.update(1.0f)`, and assert sheep position and `pasture().totalRemaining()` are unchanged.
-- [ ] World::confirm and restart (files: src/sim/world.hpp, tests/test_game_state.cpp)
+- [x] World::confirm and restart (files: src/sim/world.hpp, tests/test_game_state.cpp)
   - Define `inline constexpr float kStartingMoney = 10.0f;` (matching `money_`'s current default literal) in `namespace sim` and initialize `money_{kStartingMoney}`.
   - Add public inline `void resetRun() { money_ = kStartingMoney; startLevel(1); }` and `void confirm()` handling `TitleScreen` (`resetRun(); state_ = GameState::LevelIntro; introTimer_ = kLevelIntroSeconds;`), `LevelIntro` (`state_ = GameState::Playing;`), `Playing` (no-op), `LevelComplete` (`startLevel(level_ + 1); state_ = GameState::LevelIntro; introTimer_ = kLevelIntroSeconds;`), and `GameOver` (`state_ = GameState::TitleScreen;`).
   - Add `TEST_CASE("confirm walks Title -> LevelIntro -> Playing")` testing timer countdown, `confirm()` skip during `LevelIntro`, and no-op during `Playing`.

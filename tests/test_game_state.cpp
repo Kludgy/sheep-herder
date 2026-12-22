@@ -49,3 +49,29 @@ TEST_CASE("simulation is paused outside Playing") {
   REQUIRE(pos.z == Catch::Approx(-9.0f));
   REQUIRE(world.pasture().totalRemaining() == Catch::Approx(grassBefore));
 }
+
+TEST_CASE("confirm walks Title -> LevelIntro -> Playing") {
+  sim::World world;
+  world.showTitle();
+
+  world.confirm();
+  REQUIRE(world.state() == sim::GameState::LevelIntro);
+  REQUIRE(world.introTimer() == Catch::Approx(sim::kLevelIntroSeconds));
+
+  world.update(0.5f);
+  REQUIRE(world.state() == sim::GameState::LevelIntro);
+  REQUIRE(world.introTimer() ==
+          Catch::Approx(sim::kLevelIntroSeconds - 0.5f));
+
+  world.confirm();
+  REQUIRE(world.state() == sim::GameState::Playing);
+
+  const float introTimer = world.introTimer();
+  const int level = world.level();
+  const float money = world.money();
+  world.confirm();
+  REQUIRE(world.state() == sim::GameState::Playing);
+  REQUIRE(world.introTimer() == Catch::Approx(introTimer));
+  REQUIRE(world.level() == level);
+  REQUIRE(world.money() == Catch::Approx(money));
+}
