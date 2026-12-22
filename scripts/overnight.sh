@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+trap 'echo -e "\nInterrupted by user (Ctrl+C). Stopping overnight.sh."; exit 130' INT
 
 if [ -f .env ]; then
     set -a
@@ -20,7 +21,6 @@ fi
 
 WORKER_MODEL="${WORKER_MODEL:-openrouter/deepseek/deepseek-v4.1-flash-1214}"
 RESCUE_MODEL="${RESCUE_MODEL:-openrouter/google/gemini-3.6-flash}"
-
 # High reasoning rescue model on the next line
 #RESCUE_MODEL="${RESCUE_MODEL:-openrouter/deepseek/deepseek-v4-pro-0813}"
 
@@ -64,38 +64,55 @@ while grep -q "^- \[ \]" PLAN.md; do
         fi
     done
 
-    # Attempt 1: Fast, low-cost OpenRouter worker with whole-file edits
-    aider --edit-format whole \
+    # Always give read-only visibility into core sim headers so workers never guess signatures
+    READ_ARGS=(--read AGENTS.md)
+    for hdr in src/sim/world.hpp src/sim/components.hpp; do
+        if [ -f "$hdr" ] && [[ " ${TASK_FILES[*]} " != *" $hdr "* ]]; then
+            READ_ARGS+=(--read "$hdr")
+        fi
+    done
+
+    # Attempt 1: Fast, ultra-cheap primary worker with low reasoning effort + 90s timeout
+    RC=0
+    timeout 90s aider --edit-format diff \
         --model "$WORKER_MODEL" \
+        --reasoning-effort low \
         --yes \
         --no-auto-commits \
         --no-restore-chat-history \
         --map-tokens 1024 \
         --auto-test \
         --test-cmd "bash -c 'set -o pipefail; ($VERIFY_CMD) 2>&1 | tail -n 50'" \
-        --read AGENTS.md \
-        --message "Read AGENTS.md. Implement ONLY this single task and all of its sub-bullets:
+        "${READ_ARGS[@]}" \
+        --message "Read AGENTS.md and the read-only headers. Implement ONLY this single task and all of its sub-bullets:
 
 $TASK_BLOCK
 
 Keep every file under 250 lines. Write real code/tests (never header-only stubs) and keep src/sim/ free of raylib headers. Do not edit PLAN.md." \
-        "${TASK_FILES[@]}" || true
+        "${TASK_FILES[@]}" || RC=$?
 
-    # Attempt 2 (Rescue pass): Escalate to Sonnet only if Attempt 1 failed verification
+    if [ "$RC" -eq 130 ] || [ "$RC" -eq 143 ]; then
+        echo "Interrupted during Attempt 1. Exiting immediately."
+        exit "$RC"
+    fi
+
+    # Attempt 2: Cross-family mid-tier rescue (only runs if Attempt 1 failed verification)
     if ! ERR_LOG=$(eval "$VERIFY_CMD" 2>&1); then
         echo "Attempt 1 failed for '$SHORT_TITLE'. Escalating to $RESCUE_MODEL..."
         TAIL_ERR=$(echo "$ERR_LOG" | tail -n 45)
 
-        aider --edit-format whole \
+        RC=0
+        timeout 90s aider --edit-format diff \
             --model "$RESCUE_MODEL" \
+            --reasoning-effort low \
             --yes \
             --no-auto-commits \
             --no-restore-chat-history \
             --map-tokens 2048 \
             --auto-test \
             --test-cmd "bash -c 'set -o pipefail; ($VERIFY_CMD) 2>&1 | tail -n 50'" \
-            --read AGENTS.md \
-            --message "Read AGENTS.md. We are finishing this task:
+            "${READ_ARGS[@]}" \
+            --message "Read AGENTS.md and the read-only headers. Complete or fix this task:
 
 $TASK_BLOCK
 
@@ -104,7 +121,12 @@ Verification failed with:
 $TAIL_ERR
 \`\`\`
 Fix the remaining compilation, linker, or Catch2 test issue. Do not edit PLAN.md." \
-            "${TASK_FILES[@]}" || true
+            "${TASK_FILES[@]}" || RC=$?
+
+        if [ "$RC" -eq 130 ] || [ "$RC" -eq 143 ]; then
+            echo "Interrupted during Attempt 2. Exiting immediately."
+            exit "$RC"
+        fi
     fi
 
     # Guard 1: Reject empty/no-op runs
