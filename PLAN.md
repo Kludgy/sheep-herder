@@ -143,7 +143,7 @@
   - Declare public `bool confirmPressed() const;` and `bool buyPressed() const;` on `Renderer` (no raylib types in `renderer.hpp`).
   - In the anonymous namespace of `renderer.cpp`, define `Rectangle buyButtonRect(int screenWidth)` returning `Rectangle{static_cast<float>(screenWidth) - 190.0f, 12.0f, 178.0f, 40.0f}`.
   - Define `confirmPressed()` (`IsKeyPressed(KEY_SPACE) || (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !CheckCollisionPointRec(GetMousePosition(), buyButtonRect(width_)))`) and `buyPressed()` (`IsKeyPressed(KEY_B) || (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetMousePosition(), buyButtonRect(width_)))`).
-- [ ] Renderer dev hotkey queries (files: src/render/renderer.hpp, src/render/renderer.cpp)
+- [x] Renderer dev hotkey queries (files: src/render/renderer.hpp, src/render/renderer.cpp)
   - In `src/render/renderer.hpp`, add `struct DevInput { bool addMoney{false}; bool clearGrass{false}; bool jumpToLevel3{false}; };` in `namespace render` and public `DevInput devInput() const;` on `Renderer`.
   - Define `Renderer::devInput()` in `src/render/renderer.cpp` reading `IsKeyPressed(KEY_F1)`, `IsKeyPressed(KEY_F2)`, and `IsKeyPressed(KEY_F3)`.
 - [ ] Buy button and hotkey hints in HUD (files: src/render/renderer.cpp)

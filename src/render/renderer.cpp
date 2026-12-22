@@ -104,6 +104,14 @@ bool Renderer::buyPressed() const {
           CheckCollisionPointRec(GetMousePosition(), buyButtonRect(width_)));
 }
 
+DevInput Renderer::devInput() const {
+  DevInput input;
+  input.addMoney = IsKeyPressed(KEY_F1);
+  input.clearGrass = IsKeyPressed(KEY_F2);
+  input.jumpToLevel3 = IsKeyPressed(KEY_F3);
+  return input;
+}
+
 void Renderer::drawHud(const sim::World& world) const {
   DrawText(TextFormat("Level %d  Grass %.1f  Money %.0f", world.level(),
                       world.grassQuota(), world.money()),

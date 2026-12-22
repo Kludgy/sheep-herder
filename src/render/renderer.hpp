@@ -5,6 +5,12 @@
 
 namespace render {
 
+struct DevInput {
+  bool addMoney{false};
+  bool clearGrass{false};
+  bool jumpToLevel3{false};
+};
+
 // Draws the whitebox isometric view. Rendering-only; never included by sim.
 class Renderer {
  public:
@@ -25,6 +31,7 @@ class Renderer {
 
   bool confirmPressed() const;
   bool buyPressed() const;
+  DevInput devInput() const;
 
  private:
   // Draws the 2D overlay (level / grass / money) on top of the 3D view.
