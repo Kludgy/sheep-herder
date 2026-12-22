@@ -5,6 +5,14 @@
 #include "sim/tuning.hpp"
 #include "sim/world.hpp"
 
+TEST_CASE("TuningConfig defaults match playtested values") {
+  const sim::TuningConfig tuning;
+
+  REQUIRE(tuning.fleeWeight == Catch::Approx(0.276f));
+  REQUIRE(tuning.wolfCooldown == Catch::Approx(2.0f));
+  REQUIRE(tuning.grassSeekWeight == Catch::Approx(1.165f));
+}
+
 TEST_CASE("setTuning updates and clamps fields") {
   sim::TuningConfig tuning;
 

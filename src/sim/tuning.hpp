@@ -11,27 +11,27 @@
 namespace sim {
 
 struct TuningConfig {
-  float separationRadius{1.5f};
-  float alignmentRadius{3.0f};
-  float cohesionRadius{4.0f};
-  float separationWeight{2.0f};
-  float alignmentWeight{1.0f};
-  float cohesionWeight{1.0f};
-  float fleeRadius{5.0f};
-  float fleeWeight{3.0f};
-  float grassSeekWeight{kGrassSeekWeight};
-  float grassArriveRadius{kGrassArriveRadius};
-  float steeringFleeRadius{kSteeringFleeRadius};
-  float grassSeekMinAmount{kGrassSeekMinAmount};
-  float wolfSpeedScale{1.0f};
-  float wolfCooldown{kWolfHuntCooldown};
-  float wolfCatchRadius{kWolfCatchRadius};
-  float startingMoney{10.0f};
-  float sheepPrice{5.0f};
-  float payoutPerLevel{10.0f};
-  float mergeThreshold{10.0f};
-  float grazeSpeedScale{1.0f};
-  float levelIntroSeconds{kLevelIntroSeconds};
+  float separationRadius{1.354f};
+  float alignmentRadius{0.163f};
+  float cohesionRadius{0.341f};
+  float separationWeight{0.045f};
+  float alignmentWeight{0.268f};
+  float cohesionWeight{0.106f};
+  float fleeRadius{5.000f};
+  float fleeWeight{0.276f};
+  float grassSeekWeight{1.165f};
+  float grassArriveRadius{0.300f};
+  float steeringFleeRadius{5.000f};
+  float grassSeekMinAmount{0.100f};
+  float wolfSpeedScale{1.000f};
+  float wolfCooldown{2.000f};
+  float wolfCatchRadius{0.600f};
+  float startingMoney{10.000f};
+  float sheepPrice{5.000f};
+  float payoutPerLevel{10.000f};
+  float mergeThreshold{10.000f};
+  float grazeSpeedScale{1.000f};
+  float levelIntroSeconds{2.000f};
 };
 
 enum class TuningKey : int {

@@ -317,7 +317,7 @@
 - [x] Update legacy default assertions in sim tests (files: tests/test_boids.cpp, tests/test_sim.cpp)
   - In `tests/test_boids.cpp` and `tests/test_sim.cpp`, update any test that hardcodes the old default `fleeWeight` (`3.0f`) or `wolfCooldown` (`30.0f`) on a default-constructed `World`/`TuningConfig` so it either compares against `sim::TuningConfig{}.fleeWeight` / `sim::TuningConfig{}.wolfCooldown` or inserts an explicit `TuningConfig` into `registry.ctx()`.
   - Run the full build and `ctest` suite to confirm all unit tests pass before changing defaults.
-- [ ] Bake playtested defaults into TuningConfig (files: src/sim/tuning.hpp, tests/test_tuning.cpp)
+- [x] Bake playtested defaults into TuningConfig (files: src/sim/tuning.hpp, tests/test_tuning.cpp)
   - Update default member initializers in `sim::TuningConfig` (`src/sim/tuning.hpp`) to: `separationRadius{1.354f}`, `alignmentRadius{0.163f}`, `cohesionRadius{0.341f}`, `separationWeight{0.045f}`, `alignmentWeight{0.268f}`, `cohesionWeight{0.106f}`, `fleeRadius{5.000f}`, `fleeWeight{0.276f}`, `grassSeekWeight{1.165f}`, `grassArriveRadius{0.300f}`, `steeringFleeRadius{5.000f}`, `grassSeekMinAmount{0.100f}`, `wolfSpeedScale{1.000f}`, `wolfCooldown{2.000f}`, `wolfCatchRadius{0.600f}`, `startingMoney{10.000f}`, `sheepPrice{5.000f}`, `payoutPerLevel{10.000f}`, `mergeThreshold{10.000f}`, `grazeSpeedScale{1.000f}`, `levelIntroSeconds{2.000f}`.
   - Add `TEST_CASE("TuningConfig defaults match playtested values")` in `tests/test_tuning.cpp` checking `fleeWeight == Catch::Approx(0.276f)`, `wolfCooldown == Catch::Approx(2.0f)`, and `grassSeekWeight == Catch::Approx(1.165f)`.
 
