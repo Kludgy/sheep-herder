@@ -83,15 +83,6 @@ std::vector<sim::UiCommand> pollCommands(const sim::UiSnapshot& snap) {
   if (IsKeyPressed(KEY_B) || (clicked && overBuyButton)) {
     appendCommand(commands, sim::UiCommand::Type::BuySheep);
   }
-  if (IsKeyPressed(KEY_F1)) {
-    appendCommand(commands, sim::UiCommand::Type::DevAddMoney, 50.0f);
-  }
-  if (IsKeyPressed(KEY_F2)) {
-    appendCommand(commands, sim::UiCommand::Type::DevClearGrass);
-  }
-  if (IsKeyPressed(KEY_F3)) {
-    appendCommand(commands, sim::UiCommand::Type::DevJumpLevel, 0.0f, 3);
-  }
 
   drainTuningCommands(commands);
   return commands;
@@ -122,9 +113,6 @@ void drawHud(const sim::UiSnapshot& snap) {
     DrawRectangleLinesEx(button, 2.0f, DARKGRAY);
     DrawText("Buy Sheep [B]", static_cast<int>(button.x) + 12,
              static_cast<int>(button.y) + 11, 18, WHITE);
-
-    DrawText("F1 +$50   F2 clear grass   F3 level 3", 12, height - 28,
-             16, GRAY);
   }
 
   drawStateOverlay(snap, width, height);

@@ -326,7 +326,7 @@
   - At the top of the `"Tuning"` ImGui window in `drawTuningPanel()`, add a `"Dev Actions"` row with three buttons: `"Add $50"` (pushes `UiCommand{UiCommand::Type::DevAddMoney, 0.0f, 0.0f, 50.0f, 0}`), `"Clear Grass"` (pushes `UiCommand{UiCommand::Type::DevClearGrass, 0.0f, 0.0f, 0.0f, 0}`), and `"Level 3"` (pushes `UiCommand{UiCommand::Type::DevJumpLevel, 0.0f, 0.0f, 0.0f, 3}`).
   - At the bottom of the `"Tuning"` window, add a `"Copy C++ Defaults"` button that formats all current `sim::TuningConfig` fields as `fieldName = value;` lines into a `std::string` and calls Raylib's `SetClipboardText(str.c_str())`.
   - Keep `src/view_raylib/tuning_panel.cpp` under 250 lines and verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
-- [ ] Remove dev hotkeys and cheat hints from native HUD (files: src/view_raylib/native_ui.cpp)
+- [x] Remove dev hotkeys and cheat hints from native HUD (files: src/view_raylib/native_ui.cpp)
   - In `pollCommands()`, delete the `IsKeyPressed(KEY_F1)`, `IsKeyPressed(KEY_F2)`, and `IsKeyPressed(KEY_F3)` branches so dev cheats are triggered exclusively from the `F4` ImGui tuning panel.
   - In `drawHud()`, delete the bottom-left `"F1 +$50   F2 clear grass   F3 level 3"` `DrawText` call so the native player HUD stays clean.
   - Verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
