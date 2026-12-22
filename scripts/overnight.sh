@@ -64,11 +64,12 @@ while grep -q "^- \[ \]" PLAN.md; do
         fi
     done
 
-    # Always give read-only visibility into core sim headers so workers never guess signatures
+    # Always give read-only visibility into core sim headers so workers never blind-guess
+    # (Revisit as code grows.)
     READ_ARGS=(--read AGENTS.md)
-    for hdr in src/sim/world.hpp src/sim/components.hpp; do
-        if [ -f "$hdr" ] && [[ " ${TASK_FILES[*]} " != *" $hdr "* ]]; then
-            READ_ARGS+=(--read "$hdr")
+    for src_file in src/sim/*.hpp src/sim/*.cpp src/render/*.hpp src/render/*.cpp; do
+        if [ -f "$src_file" ] && [[ " ${TASK_FILES[*]} " != *" $src_file "* ]]; then
+            READ_ARGS+=(--read "$src_file")
         fi
     done
 
