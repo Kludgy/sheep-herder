@@ -160,3 +160,149 @@
   - Verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
 - [x] Milestone 2 verification (files: CMakeLists.txt)
   - Run `cmake --build build -j12 && ctest --test-dir build --output-on-failure`, `xvfb-run -a ./build/sheep_herder --headless-frames=3`, `xvfb-run -a ./build/sheep_herder --headless-frames=300`, and `emcmake cmake -B build-web -G Ninja && cmake --build build-web` to confirm all native, headless, and WebAssembly targets pass cleanly without modifying `PLAN.md`.
+
+## Milestone 3 - Persistent Flock, UI Contract, View Split, and Tuning
+
+## Phase 6A - Persistent flock inventory and segfault fix
+- [ ] Add max tier constant (files: src/sim/components.hpp, tests/test_inventory.cpp)
+  - In `components.hpp` add `#include <array>`, `inline constexpr int kMaxSheepTier = 24;` and `using FlockCounts = std::array<int, kMaxSheepTier + 1>;` (index = tier, index 0 unused) in `namespace sim`.
+  - New test file including `<catch2/catch_test_macros.hpp>`, `<catch2/catch_approx.hpp>` and `"sim/components.hpp"`.
+  - `TEST_CASE("flock counts are indexed by tier")`: `sim::FlockCounts c{};` then `REQUIRE(c.size() == 25u); REQUIRE(c[sim::kMaxSheepTier] == 0);`.
+- [ ] Add flock inventory helpers (files: src/sim/flock_inventory.hpp, tests/test_inventory.cpp)
+  - New header: `#pragma once`, `<algorithm>`, `<entt/entt.hpp>`, `"sim/components.hpp"`, all in `namespace sim`.
+  - `struct FlockLedger { FlockCounts* counts{nullptr}; };`
+  - `inline float grazeSpeedForTier(int tier)`: `return static_cast<float>(1u << (std::clamp(tier, 1, kMaxSheepTier) - 1));`
+  - `inline entt::entity spawnSheepEntity(entt::registry& registry, int tier, const Position& pos)`: create, emplace `Sheep{tier, grazeSpeedForTier(tier)}`, `Position{pos}` and `Velocity{}`, return the entity.
+  - `inline void spawnFlock(entt::registry& registry, const FlockCounts& counts)`: `int n = 0;` loop tiers 1..kMaxSheepTier and each of `counts[tier]` sheep, spawning at `Position{-4.5f + static_cast<float>(n % 10), -4.5f + static_cast<float>((n / 10) % 10)}`, then `++n`.
+  - `TEST_CASE("spawnFlock recreates every tier in formation")`: raw registry, `counts[1] = 2; counts[3] = 1;`, expect 3 sheep, the tier-3 sheep has `grazeSpeed == Approx(4.0f)`, and no two sheep share a position.
+- [ ] Add header-only boids systems (files: src/sim/boids.hpp, tests/test_boids.cpp)
+  - New header: `#pragma once`, `<cmath>`, `<vector>`, `<entt/entt.hpp>`, `"sim/components.hpp"`. Define `inline void applyFlee(entt::registry& registry)` and `inline void applyFlock(entt::registry& registry, float dt)` in `namespace sim`. These reproduce `World::flee` and `World::flock` exactly.
+  - `applyFlee`: take the first `Player` entity's position (return if none). For each `Sheep, Position, Velocity` with `d = sheep - player` and `0 < distSq < 5*5`: `inv = 1/sqrt(distSq)`, `vel.x += 3.0f * d.x * inv * inv`, same for z.
+  - `applyFlock`: collect `Sheep, Position, Velocity` entities into a vector. For each `e`, over all `other != e`, with `d = pos - otherPos`: if `0 < distSq < 1.5*1.5` add `d / distSq` to separation; if `distSq < 3*3` add other velocity to alignment; if `distSq < 4*4` add other position to cohesion. Count each separately.
+  - Then on `e`'s `Velocity& vel`, in this order and only when that count > 0: `vel += 2.0f * separation / count`; `vel += 1.0f * (avgVelocity - vel)`; `vel += 1.0f * (center - pos)`. Finally `pos += vel * dt`.
+  - `TEST_CASE("applyFlee pushes sheep away from the player")`: sheep at `{0,0}`, Player with Position `{1,0}`, expect `vel.x == Approx(-3.0f)`.
+  - `TEST_CASE("applyFlock integrates a lone sheep")`: velocity `{1,0}`, `applyFlock(reg, 0.5f)`, expect `pos.x == Approx(0.5f)`.
+- [ ] Delegate flee and flock to boids (files: src/sim/world.cpp, tests/test_boids.cpp)
+  - Include `"sim/boids.hpp"`. Replace the body of `World::flee` with `applyFlee(registry_); (void)dt;` and the body of `World::flock` with `applyFlock(registry_, dt);`. Keep both declarations in `world.hpp`. This brings `world.cpp` under 250 lines.
+  - `TEST_CASE("world update still flees sheep from the cursor")` (include `"sim/world.hpp"`): fresh world, `buySheep(1)`, `setCursor(1.0f, 0.0f)`, `update(0.1f)`, expect the sheep's `pos.x < 0.0f`.
+- [ ] Fund sim tests explicitly (files: tests/test_sim.cpp)
+  - Do not rely on `startLevel` granting $50. In every test that buys more than 2 sheep without already calling `addMoney`, add `world.addMoney(50.0f);` right after `startLevel(1)`.
+  - In `"Merging does not trigger a level payout"` the `addMoney` must come before `moneyBefore` is read.
+- [ ] Fund other tests explicitly (files: tests/test_game_state.cpp, tests/test_pasture.cpp)
+  - Wherever a test buys sheep or asserts affordability based on $50, call `world.addMoney(50.0f);` first, or adjust the assertion to use a locally read `world.money()`.
+  - Every assertion must hold both with and without `startLevel` overwriting money.
+- [ ] Add persistent inventory to World (files: src/sim/world.hpp, tests/test_inventory.cpp)
+  - Add private `FlockCounts flockByTier_{};` and public `const FlockCounts& flockByTier() const { return flockByTier_; }`.
+  - Change `resetRun()` to `money_ = kStartingMoney; flockByTier_.fill(0); startLevel(1);`.
+  - `TEST_CASE("resetRun clears the flock inventory")`: fresh world, `resetRun()`, every element of `flockByTier()` is 0 and `money() == Approx(sim::kStartingMoney)` is NOT asserted yet.
+- [ ] Sync inventory on buy and merge (files: src/sim/world.cpp, tests/test_inventory.cpp)
+  - Include `"sim/flock_inventory.hpp"`. Delete the anonymous-namespace `grazeSpeedForTier` and `kBaseGrazeSpeed` (they would clash with the header).
+  - `buySheep`: also return when `tier > kMaxSheepTier`; create with `spawnSheepEntity(registry_, tier, Position{});` and `++flockByTier_[tier];`.
+  - `resolveMerges`: loop `tier < kMaxSheepTier`; after destroying victims set `flockByTier_[tier] = std::max(0, flockByTier_[tier] - kMergeThreshold);`, spawn the survivor with `spawnSheepEntity`, then `++flockByTier_[tier + 1];`.
+  - `TEST_CASE("inventory follows buys and merges")`: world, `startLevel(1)`, `addMoney(50.0f)`, buy 10 Tier 1, `update(0.001f)`, expect `flockByTier()[1] == 0` and `flockByTier()[2] == 1`.
+- [ ] Remove eaten sheep from the ledger (files: src/sim/wolf_ai.cpp, tests/test_inventory.cpp)
+  - Include `"sim/flock_inventory.hpp"`. In `resolveWolfCatches`, before `registry.destroy(target)`: `if (auto* ledger = registry.ctx().find<FlockLedger>(); ledger && ledger->counts)` decrement `(*ledger->counts)[tier]` when it is > 0, where `tier` comes from the target's `Sheep`.
+  - `TEST_CASE("wolf catch updates the flock ledger")`: raw registry, `FlockCounts c{}; c[2] = 1;`, `reg.ctx().emplace<sim::FlockLedger>(sim::FlockLedger{&c});`, wolf and tier-2 sheep both at `{0,0}`, call `resolveWolfCatches`, expect `c[2] == 0`.
+- [ ] Attach the ledger in World::update (files: src/sim/world.cpp, tests/test_inventory.cpp)
+  - Immediately before `updateWolves(registry_, dt);` add `registry_.ctx().insert_or_assign(FlockLedger{&flockByTier_});` (refreshed every frame so the pointer never goes stale).
+  - `TEST_CASE("world wolf catch removes sheep from inventory")`: world, `startLevel(1)`, `buySheep(1)`, `setCursor(100.0f, 100.0f)`, create a `Wolf` entity with `Position{0,0}`, `update(0.001f)`, expect `flockByTier()[1] == 0`.
+- [ ] Fix startLevel and carry over the flock (files: src/sim/world.cpp, tests/test_sim.cpp)
+  - In `World::startLevel` replace the `registry_.destroy(storage begin, end)` call with `registry_.clear();` (destroying while iterating the entity storage double-destroys and segfaults).
+  - Delete `money_ = 50.0f;`. Money is set only by the member initializer and `resetRun()`.
+  - After `spawnWolves();` call `spawnFlock(registry_, flockByTier_);`.
+  - `TEST_CASE("merged flock survives devJumpToLevel and merges again")`: `startLevel(1)`, `addMoney(500.0f)`, buy 10 Tier 1, `update(0.001f)`, `devJumpToLevel(3)`, buy 10 more Tier 1, `update(0.001f)`, expect `sheepCountOfTier(2) == 2` and `sheepCountOfTier(1) == 1` (the dev jump buys one extra).
+  - `TEST_CASE("money and flock carry over until resetRun")`: `startLevel(1)`, `addMoney(100.0f)`, buy 10, `update(0.001f)`, `clearGrass()`, `update(0.1f)`, save `money()`, `confirm()`; expect `level() == 2`, same money and `sheepCountOfTier(2) == 1`. Then `resetRun()`; expect `money() == Approx(sim::kStartingMoney)`, `sheepCount() == 0` and `flockByTier()[2] == 0`.
+
+## Phase 6B - ViewModel and command boundary
+- [ ] Define UI contract PODs (files: src/sim/ui_contract.hpp, tests/test_ui_contract.cpp)
+  - New header: `#pragma once`, `"sim/components.hpp"`, `"sim/game_state.hpp"`. It must NOT include `world.hpp`.
+  - `struct UiSnapshot { GameState state{GameState::Playing}; int level{1}; float money{0}; float lastPayout{0}; float grassRemaining{0}; float grassCapacity{0}; int sheepCount{0}; int wolfCount{0}; bool canBuySheep{false}; int sheepPrice{0}; FlockCounts tierCounts{}; };`
+  - `struct UiCommand { enum class Type { Confirm, BuySheep, SetPointerWorld, DevAddMoney, DevClearGrass, DevJumpLevel, SetTuning }; Type type{Type::Confirm}; float x{0}; float z{0}; float value{0}; int intValue{0}; };`
+  - `intValue` is the level for `DevJumpLevel` and the tuning key for `SetTuning`; `value` is the money or tuning value.
+  - `TEST_CASE("ui contract defaults are inert")`: check default `Type::Confirm`, `level == 1` and all `tierCounts` zero.
+- [ ] Add World::snapshot (files: src/sim/world.hpp, tests/test_ui_contract.cpp)
+  - Include `"sim/ui_contract.hpp"`. Add private `float lastPayout_{0.0f};`, public `float lastPayout() const`, and set `lastPayout_ = 0.0f;` in `resetRun()`.
+  - Define inline `UiSnapshot snapshot() const` filling every field: `grassRemaining = pasture_.totalUnits()`, `grassCapacity = pasture_.capacity * kPastureTiles * kPastureTiles`, `sheepPrice = config_.sheepPrice`, `tierCounts[t] = static_cast<int>(sheepCountOfTier(t))` for t in 1..kMaxSheepTier.
+  - `TEST_CASE("snapshot mirrors world state")`: `resetRun()`, `buySheep(1)`, check money, level 1, `sheepCount == 1`, `tierCounts[1] == 1`, `grassCapacity == Approx(100.0f)`.
+- [ ] Add World::dispatch (files: src/sim/world.hpp, tests/test_ui_contract.cpp)
+  - Define inline `void dispatch(const UiCommand& c)` as a `switch`: `Confirm` -> `confirm()`; `BuySheep` -> `tryBuySheep()`; `SetPointerWorld` -> `setCursor(c.x, c.z)`; `DevAddMoney` -> `addMoney(c.value)`; `DevClearGrass` -> `clearGrass()`; `DevJumpLevel` -> `devJumpToLevel(std::max(1, c.intValue))`; `SetTuning` -> `break` (wired in Phase 6D). Include `<algorithm>`.
+  - `TEST_CASE("dispatch drives the world headlessly")`: `showTitle()`, Confirm twice -> `Playing`; BuySheep -> 1 sheep; SetPointerWorld `{2,3}` -> `cursorPosition()` matches; DevJumpLevel 3 -> `level() == 3`.
+- [ ] Record the last payout (files: src/sim/world.cpp, tests/test_ui_contract.cpp)
+  - In the level-complete branch of `World::update`: `lastPayout_ = config_.payout * static_cast<float>(level_); addMoney(lastPayout_);`.
+  - `TEST_CASE("snapshot reports the last payout")`: `resetRun()`, `clearGrass()`, `update(0.1f)`, expect `snapshot().lastPayout == Approx(10.0f)`.
+
+## Phase 6C - Modular views and split entry points
+- [ ] Declare the raylib world renderer (files: src/view_raylib/world_renderer.hpp)
+  - `#pragma once`, `"sim/world.hpp"`, no raylib types. In `namespace view_raylib` declare `void drawWorld(const sim::World& world);` and `sim::Position cursorGroundPosition();`.
+- [ ] Add view library with world renderer (files: src/view_raylib/world_renderer.cpp, CMakeLists.txt)
+  - Port from `src/render/renderer.cpp` and `src/render/arena_draw.cpp`: camera (position {12,12,12}, target {0,0,0}, up {0,1,0}, fovy 30, orthographic), pasture tiles, fence, sheep, wolves, player marker and ground raycast with `GetScreenToWorldRay`. Keep under 250 lines.
+  - `drawWorld` runs `BeginMode3D`, tiles, fence, `DrawGrid(20, 1.0f)`, actors, `EndMode3D`. It never calls `BeginDrawing`.
+  - CMake: glob `src/view_raylib/*.cpp` with `CONFIGURE_DEPENDS` into `add_library(sheep_view_raylib STATIC ...)`, link it `PUBLIC sheep_sim raylib`. Keep the existing `sheep_herder` target unchanged. `test_sim` keeps linking only `sheep_sim` and Catch2.
+- [ ] Declare the native UI (files: src/view_raylib/native_ui.hpp)
+  - `#pragma once`, `<vector>`, `"sim/ui_contract.hpp"`, no raylib types. In `namespace view_raylib` declare `std::vector<sim::UiCommand> pollCommands(const sim::UiSnapshot& snap);`, `void drawHud(const sim::UiSnapshot& snap);` and `void shutdownNativeUi();`.
+- [ ] Implement native HUD and input (files: src/view_raylib/native_ui.cpp)
+  - Port HUD text, tier list, buy button, hotkey hints and state overlays from `src/render/renderer.cpp`, reading only `snap` and `GetScreenWidth()`/`GetScreenHeight()`.
+  - `pollCommands`: Space, or left click outside the buy button -> `Confirm`; B or click on the button -> `BuySheep`; F1 -> `DevAddMoney` (value 50); F2 -> `DevClearGrass`; F3 -> `DevJumpLevel` (intValue 3).
+  - `shutdownNativeUi` is an empty function for now.
+- [ ] Switch to main_native and retire src/render (files: src/main_native.cpp, CMakeLists.txt)
+  - `main_native.cpp`: keep `--headless-frames=N` parsing and the smoke startup from `main.cpp`. `InitWindow(1280, 720, "Isometric Sheep Herder")`, return 1 if `!IsWindowReady()`, `SetTargetFPS(60)`.
+  - Each frame: dispatch `SetPointerWorld` from `cursorGroundPosition()`; dispatch each of `pollCommands(world.snapshot())`; `world.update(1.0f / 60.0f)`; `BeginDrawing`, `ClearBackground(RAYWHITE)`, `drawWorld`, `drawHud(world.snapshot())`, `EndDrawing`. After the loop call `shutdownNativeUi()` then `CloseWindow()`.
+  - CMake: `sheep_herder` = `src/main_native.cpp` linked to `sheep_sim sheep_view_raylib`; remove the `RENDER_SOURCES` glob. Keep the Emscripten options.
+  - In the same commit run `git rm -r src/render src/main.cpp`.
+  - Verify with build + ctest and `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
+- [ ] Add sim-only headless executable (files: src/main_headless.cpp, CMakeLists.txt)
+  - Includes only `"sim/world.hpp"` and the standard library. Parse `--headless-frames=N` (default 600), `confirm()` twice from `showTitle()`, `tryBuySheep()`, call `update(1.0f / 60.0f)` N times, return 0.
+  - CMake, inside `if(NOT EMSCRIPTEN)`: `add_executable(sheep_headless src/main_headless.cpp)`, link ONLY `sheep_sim`, and `add_test(NAME headless_smoke COMMAND sheep_headless --headless-frames=3)` after `enable_testing()`.
+- [ ] Create the responsive web HUD shell (files: src/view_web/index.html)
+  - Emscripten shell with `<meta name="viewport" content="width=device-width, initial-scale=1">`, `<canvas id="canvas">` filling the viewport, the `Module = { canvas: ... }` setup and the `{{{ SCRIPT }}}` placeholder.
+  - Overlay elements with ids `hud-level`, `hud-money`, `hud-grass`, `hud-tiers`, `overlay`, `btn-confirm`, `btn-buy`. Buttons are at least 48px tall; use flexbox and a `max-width: 600px` media query.
+  - CSS: `touch-action: none` on the canvas; the HUD container has `pointer-events: none` and its buttons `pointer-events: auto`.
+- [ ] Add web entry point (files: src/main_web.cpp, CMakeLists.txt)
+  - `main_web.cpp` defines a global-scope `sim::World& webWorld()` returning a function-local static. `main` calls `showTitle()`, `InitWindow`, then `emscripten_set_main_loop(frame, 0, 1)`.
+  - `frame`: resize with `SetWindowSize` when the canvas CSS size changes (`emscripten_get_element_css_size("#canvas", ...)`), dispatch `SetPointerWorld`, `update(GetFrameTime())`, then `drawWorld` between `BeginDrawing`/`EndDrawing`. Do not draw the native HUD.
+  - CMake: `if(EMSCRIPTEN)` builds `sheep_web` (`src/main_web.cpp`, linked to `sheep_view_raylib`, suffix `.html`, `-sUSE_GLFW=3`, `--shell-file` pointing to `src/view_web/index.html`); `else()` builds `sheep_herder`. Remove `-sASYNCIFY` and the minshell fallback.
+  - Verify native loop and `emcmake cmake -B build-web -G Ninja && cmake --build build-web`.
+- [ ] Expose snapshot and commands via embind (files: src/view_web/web_ui_bridge.cpp, CMakeLists.txt)
+  - Declare `sim::World& webWorld();`. With `<emscripten/bind.h>`, export `getSnapshot()` returning `emscripten::val` (all `UiSnapshot` fields, `state` as `gameStateName`, `tierCounts` as an array).
+  - Export `sendCommand(int type, float value, int intValue)` building a `UiCommand` and calling `webWorld().dispatch`.
+  - CMake: add the source to `sheep_web` only and add `target_link_options(sheep_web PRIVATE -lembind)`.
+- [ ] Wire the HTML HUD to the bridge (files: src/view_web/index.html)
+  - In `Module.onRuntimeInitialized`, start a `requestAnimationFrame` loop that reads `Module.getSnapshot()` and updates the ids; show `overlay` with state text when `state !== "Playing"`; set `btn-buy.disabled = !canBuySheep`.
+  - `btn-confirm` calls `Module.sendCommand(0, 0, 0)`; `btn-buy` calls `Module.sendCommand(1, 0, 0)`.
+  - Verify with the web build.
+
+## Phase 6D - Runtime TuningConfig and Dear ImGui panel
+- [ ] Define TuningConfig (files: src/sim/tuning.hpp, tests/test_tuning.cpp)
+  - Include `<algorithm>`, `<entt/entt.hpp>`, `"sim/wolf_ai.hpp"`, `"sim/steering.hpp"`, `"sim/game_state.hpp"`.
+  - `struct TuningConfig` float fields and defaults: separationRadius 1.5, alignmentRadius 3, cohesionRadius 4, separationWeight 2, alignmentWeight 1, cohesionWeight 1, fleeRadius 5, fleeWeight 3, grassSeekWeight/grassArriveRadius/steeringFleeRadius from the `steering.hpp` constants, grassSeekMinAmount from `kGrassSeekMinAmount`, wolfSpeedScale 1, wolfCooldown `kWolfHuntCooldown`, wolfCatchRadius `kWolfCatchRadius`, startingMoney 10, sheepPrice 5, payoutPerLevel 10, mergeThreshold 10, grazeSpeedScale 1, levelIntroSeconds `kLevelIntroSeconds`.
+  - `enum class TuningKey : int` with one value per field in that order, ending in `Count`.
+  - `inline void setTuning(TuningConfig& t, TuningKey key, float v)`: clamp `v` to `>= 0` (`mergeThreshold >= 2`, `sheepPrice >= 1`), ignore unknown keys.
+  - `inline TuningConfig tuningFrom(const entt::registry& r)`: return `*r.ctx().find<TuningConfig>()` if present, else `TuningConfig{}`.
+  - `TEST_CASE("setTuning updates and clamps fields")`: set fleeWeight 7 -> 7; mergeThreshold 0 -> 2.
+- [ ] Hold tuning in World (files: src/sim/world.hpp, tests/test_tuning.cpp)
+  - Include `"sim/tuning.hpp"`, add `TuningConfig tuning_{};` and `const TuningConfig& tuning() const`.
+  - `dispatch` `SetTuning` -> `setTuning(tuning_, static_cast<TuningKey>(c.intValue), c.value)`.
+  - `resetRun` uses `tuning_.startingMoney`; `confirm` uses `tuning_.levelIntroSeconds`; `devJumpToLevel` and `snapshot` use `static_cast<int>(tuning_.sheepPrice)`.
+  - `TEST_CASE("SetTuning command changes starting money")`: dispatch startingMoney 99, `resetRun()`, `money() == Approx(99.0f)`.
+- [ ] Apply economy tuning (files: src/sim/world.cpp, tests/test_tuning.cpp)
+  - At the start of the Playing part of `update`: `registry_.ctx().insert_or_assign(TuningConfig{tuning_});`.
+  - `canBuySheep`/`buySheep` use `static_cast<int>(tuning_.sheepPrice)`; payout is `tuning_.payoutPerLevel * level_ * level_` (same value as today's default); `resolveMerges` uses `static_cast<int>(tuning_.mergeThreshold)` in place of `kMergeThreshold` (delete that constant); `graze` multiplies by `tuning_.grazeSpeedScale`.
+  - `TEST_CASE("merge threshold is tunable")`: dispatch mergeThreshold 2, `resetRun()`, `addMoney(10.0f)`, buy 2 in `Playing`, `update(0.001f)`, `sheepCountOfTier(2) == 1`.
+- [ ] Apply boids tuning (files: src/sim/boids.hpp, tests/test_tuning.cpp)
+  - Include `"sim/tuning.hpp"`; at the top of `applyFlee` and `applyFlock` do `const TuningConfig t = tuningFrom(registry);` and replace every radius and weight literal with its field.
+  - `TEST_CASE("flee weight is tunable")`: raw registry with ctx `TuningConfig` fleeWeight 6, sheep `{0,0}`, player `{1,0}`, `vel.x == Approx(-6.0f)`.
+- [ ] Apply steering tuning (files: src/sim/steering.cpp, tests/test_tuning.cpp)
+  - Include `"sim/tuning.hpp"`. In `applyGrassSeek` use `t = tuningFrom(registry)`: call `findNearestGrass` with `t.grassSeekMinAmount`, skip when distance `<= t.grassArriveRadius`, normalize, and weight by `t.grassSeekWeight * std::clamp(cursorDist / std::max(t.steeringFleeRadius, 0.001f), 0.0f, 1.0f) * dt`.
+  - `TEST_CASE("zero grass seek weight stops seeking")`: ctx weight 0, sheep `{0,0}`, cursor `{100,100}`, velocity stays `{0,0}`.
+- [ ] Apply wolf tuning (files: src/sim/wolf_ai.cpp, tests/test_tuning.cpp)
+  - Include `"sim/tuning.hpp"`. Chase step uses `wolf.speed * t.wolfSpeedScale * dt`; catch uses `t.wolfCatchRadius` and `t.wolfCooldown`.
+  - `TEST_CASE("wolf speed scale is tunable")`: ctx scale 2, wolf `{0,0}`, sheep `{10,0}`, `chaseNearestSheep(reg, 1.0f)`, wolf `x == Approx(6.0f)`.
+- [ ] Fetch Dear ImGui and rlImGui (files: CMakeLists.txt)
+  - `FetchContent_Declare` imgui (`https://github.com/ocornut/imgui.git`, `v1.91.5`) and rlImGui (`https://github.com/raylib-extras/rlImGui.git`, tag `Raylib_5_5`), then `FetchContent_MakeAvailable`.
+  - `add_library(imgui_rl STATIC ...)` with `imgui.cpp`, `imgui_draw.cpp`, `imgui_tables.cpp`, `imgui_widgets.cpp` and `rlImGui.cpp`; public includes both source dirs; `target_compile_definitions(imgui_rl PUBLIC NO_FONT_AWESOME)`; link `raylib`.
+  - Link `sheep_view_raylib PRIVATE imgui_rl`. Verify native and web builds.
+- [ ] Add F4 ImGui tuning window (files: src/view_raylib/native_ui.cpp)
+  - Include `"imgui.h"`, `"rlImGui.h"`, `"sim/tuning.hpp"`. Call `rlImGuiSetup(true)` lazily on the first `drawHud`; `shutdownNativeUi` calls `rlImGuiShutdown()` only if set up. F4 toggles visibility.
+  - Draw between `rlImGuiBegin()`/`rlImGuiEnd()` at the end of `drawHud`, one `ImGui::SliderFloat` per `TuningKey`, editing a file-local `sim::TuningConfig`.
+  - On change, push a `SetTuning` command to a file-local queue that the next `pollCommands` drains.
+  - Skip mouse-click commands when ImGui is set up and `ImGui::GetIO().WantCaptureMouse` is true. Keep the file under 250 lines.
