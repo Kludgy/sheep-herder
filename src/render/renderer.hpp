@@ -23,6 +23,9 @@ class Renderer {
   // Raycasts the current mouse position onto the y=0 ground plane.
   sim::Position cursorGroundPosition() const;
 
+  bool confirmPressed() const;
+  bool buyPressed() const;
+
  private:
   // Draws the 2D overlay (level / grass / money) on top of the 3D view.
   void drawHud(const sim::World& world) const;

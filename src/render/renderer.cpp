@@ -48,6 +48,10 @@ Camera3D makeCamera() {
   return camera;
 }
 
+Rectangle buyButtonRect(int screenWidth) {
+  return Rectangle{static_cast<float>(screenWidth) - 190.0f, 12.0f, 178.0f, 40.0f};
+}
+
 }  // namespace
 
 bool Renderer::init(int width, int height, const char* title) {
@@ -86,6 +90,18 @@ sim::Position Renderer::cursorGroundPosition() const {
 
 bool Renderer::shouldClose() const {
   return WindowShouldClose();
+}
+
+bool Renderer::confirmPressed() const {
+  return IsKeyPressed(KEY_SPACE) ||
+         (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+          !CheckCollisionPointRec(GetMousePosition(), buyButtonRect(width_)));
+}
+
+bool Renderer::buyPressed() const {
+  return IsKeyPressed(KEY_B) ||
+         (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+          CheckCollisionPointRec(GetMousePosition(), buyButtonRect(width_)));
 }
 
 void Renderer::drawHud(const sim::World& world) const {

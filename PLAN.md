@@ -139,7 +139,7 @@
 - [x] Gated buy and dev helpers (files: src/sim/world.hpp, tests/test_game_state.cpp)
   - Add public inline `bool tryBuySheep() { if (state_ != GameState::Playing || !canBuySheep()) return false; buySheep(1); return true; }` and `void devJumpToLevel(int level) { startLevel(level); state_ = GameState::Playing; addMoney(static_cast<float>(config_.sheepPrice)); buySheep(1); }` (do not call `spawnWolves()` again).
   - Add `TEST_CASE("tryBuySheep only works while Playing and affordable")` and `TEST_CASE("devJumpToLevel(3) starts level 3 with a wolf and one sheep")`.
-- [ ] Renderer input queries (files: src/render/renderer.hpp, src/render/renderer.cpp)
+- [x] Renderer input queries (files: src/render/renderer.hpp, src/render/renderer.cpp)
   - Declare public `bool confirmPressed() const;` and `bool buyPressed() const;` on `Renderer` (no raylib types in `renderer.hpp`).
   - In the anonymous namespace of `renderer.cpp`, define `Rectangle buyButtonRect(int screenWidth)` returning `Rectangle{static_cast<float>(screenWidth) - 190.0f, 12.0f, 178.0f, 40.0f}`.
   - Define `confirmPressed()` (`IsKeyPressed(KEY_SPACE) || (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !CheckCollisionPointRec(GetMousePosition(), buyButtonRect(width_)))`) and `buyPressed()` (`IsKeyPressed(KEY_B) || (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetMousePosition(), buyButtonRect(width_)))`).
