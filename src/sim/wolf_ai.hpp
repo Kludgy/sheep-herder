@@ -6,6 +6,12 @@
 
 namespace sim {
 
+struct Pasture;
+
+struct Sheepdog {
+  float speed{4.5f};
+};
+
 inline constexpr float kWolfHuntCooldown = 30.0f;
 inline constexpr float kWolfCatchRadius = 0.6f;
 
@@ -24,7 +30,13 @@ void chaseNearestSheep(entt::registry& registry, float dt);
 // Destroys a sheep within kWolfCatchRadius and starts the wolf's cooldown.
 void resolveWolfCatches(entt::registry& registry);
 
-// Runs cooldown tick, chase and catch resolution in order.
+ // Runs cooldown tick, chase and catch resolution in order.
 void updateWolves(entt::registry& registry, float dt);
+
+// Creates `count` sheepdogs on a repeating grid inside the arena.
+void spawnSheepdogEntities(entt::registry& registry, int count);
+
+// Herds sheep toward grass, prioritising the sheep farthest from its target.
+void updateSheepdogs(entt::registry& registry, const Pasture& pasture, float dt);
 
 }  // namespace sim

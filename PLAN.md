@@ -33,7 +33,7 @@
 - [x] Apply WhistleRadius and PastureYield in world.cpp (files: src/sim/world.cpp, tests/test_upgrades.cpp)
   - In `src/sim/world.cpp`, compute effective flee radius `tuning_.fleeRadius + whistleRadiusBonus(upgrades_)` when syncing `TuningConfig` into `registry_.ctx()`, and multiply grazing speed in `World::graze` by `yieldMultiplier(upgrades_)`.
   - Add `TEST_CASE("PastureYield upgrade increases grass eaten per second")` in `tests/test_upgrades.cpp` verifying faster pasture depletion after `BuyUpgrade` for `UpgradeId::PastureYield`.
-- [ ] Implement Sheepdog component and AI helpers (files: src/sim/wolf_ai.hpp, src/sim/wolf_ai.cpp)
+- [x] Implement Sheepdog component and AI helpers (files: src/sim/wolf_ai.hpp, src/sim/wolf_ai.cpp)
   - In `src/sim/wolf_ai.hpp` ONLY (do not touch `components.hpp` or `world.cpp`), define `struct Sheepdog { float speed{4.5f}; };` and declare `void spawnSheepdogEntities(entt::registry& registry, int count);` and `void updateSheepdogs(entt::registry& registry, const Pasture& pasture, float dt);` in `namespace sim`.
   - In `src/sim/wolf_ai.cpp`, implement `spawnSheepdogEntities` (spawning `count` entities with `Sheepdog`, `Position`, and `Velocity` inside the arena) and `updateSheepdogs` (moving each `Sheepdog` toward the sheep farthest from its nearest grassy tile via `findNearestGrass` and nudging sheep within `3.0f` units toward that grass target).
 - [ ] Wire Sheepdogs into World update and level start (files: src/sim/world.cpp, tests/test_upgrades.cpp)
