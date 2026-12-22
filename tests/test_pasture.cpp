@@ -99,6 +99,7 @@ TEST_CASE("clearing grass through the pasture pays out once") {
 TEST_CASE("sheep graze the tile they stand on") {
   sim::World world;
   world.startLevel(1);
+  world.addMoney(50.0f);
   world.buySheep(1);
 
   for (auto [e, sheep, pos] : world.registry().view<sim::Sheep, sim::Position>().each()) {

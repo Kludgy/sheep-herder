@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_approx.hpp>
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -35,6 +36,7 @@ TEST_CASE("world defaults to Playing and can show the title") {
 TEST_CASE("simulation is paused outside Playing") {
   sim::World world;
   world.startLevel(1);
+  world.addMoney(50.0f);
   world.buySheep(1);
 
   const auto sheep = *world.registry().view<sim::Sheep>().begin();
@@ -81,6 +83,7 @@ TEST_CASE("losing every sheep ends the game") {
   SECTION("losing the flock after it existed triggers GameOver") {
     sim::World world;
     world.startLevel(1);
+    world.addMoney(50.0f);
     world.buySheep(1);
     world.update(0.1f);
     REQUIRE(world.hadSheepThisLevel());
@@ -123,17 +126,21 @@ TEST_CASE("tryBuySheep only works while Playing and affordable") {
 
     world.confirm();
     REQUIRE(world.state() == sim::GameState::Playing);
+    world.addMoney(50.0f);
     REQUIRE(world.tryBuySheep());
     REQUIRE(world.sheepCount() == 1);
   }
 
   SECTION("purchases are rejected when unaffordable") {
     sim::World world;
-    REQUIRE(world.tryBuySheep());
-    REQUIRE(world.tryBuySheep());
+    world.addMoney(50.0f);
+    const int affordableSheep = static_cast<int>(world.money() / 5.0f);
+    for (int i = 0; i < affordableSheep; ++i) {
+      REQUIRE(world.tryBuySheep());
+    }
     REQUIRE_FALSE(world.canBuySheep());
     REQUIRE_FALSE(world.tryBuySheep());
-    REQUIRE(world.sheepCount() == 2);
+    REQUIRE(world.sheepCount() == static_cast<std::size_t>(affordableSheep));
   }
 }
 

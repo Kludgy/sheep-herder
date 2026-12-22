@@ -188,7 +188,7 @@
 - [x] Fund sim tests explicitly (files: tests/test_sim.cpp)
   - Do not rely on `startLevel` granting $50. In every test that buys more than 2 sheep without already calling `addMoney`, add `world.addMoney(50.0f);` right after `startLevel(1)`.
   - In `"Merging does not trigger a level payout"` the `addMoney` must come before `moneyBefore` is read.
-- [ ] Fund other tests explicitly (files: tests/test_game_state.cpp, tests/test_pasture.cpp)
+- [x] Fund other tests explicitly (files: tests/test_game_state.cpp, tests/test_pasture.cpp)
   - Wherever a test buys sheep or asserts affordability based on $50, call `world.addMoney(50.0f);` first, or adjust the assertion to use a locally read `world.money()`.
   - Every assertion must hold both with and without `startLevel` overwriting money.
 - [ ] Add persistent inventory to World (files: src/sim/world.hpp, tests/test_inventory.cpp)
