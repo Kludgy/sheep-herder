@@ -36,7 +36,7 @@
   - In `src/view_web/index.html`, dynamically build the `#tune-drawer` sliders and SFX Soundboard preview buttons from `Module.getPropertyGrid()`, wiring buttons to `Module.sendCommand(8, 0, item.key)` (`PreviewSound`) and sliders to `SetTuning`.
 
 ## Phase 10C - Damped approach steering & locked target grazing
-- [ ] Add velocity damping and approach steering in boids and steering (files: src/sim/boids.hpp, tests/test_boids.cpp)
+- [x] Add velocity damping and approach steering in boids and steering (files: src/sim/boids.hpp, tests/test_boids.cpp)
   - In `src/sim/boids.hpp` (`applyFlock`), multiply `vel.x` and `vel.z` by `std::pow(t.velocityDamping, dt * 60.0f)` before integrating `pos += vel * dt` so sheep decelerate smoothly instead of orbiting targets.
   - Update `TEST_CASE("applyFlock integrates a lone sheep")` in `tests/test_boids.cpp` to expect `Catch::Approx(std::pow(sim::TuningConfig{}.velocityDamping, 30.0f) * 0.5f)` (and add a `SECTION` confirming `velocityDamping = 1.0f` in `reg.ctx()` integrates to `0.5f`).
 - [ ] Add arrival deceleration in steering (files: src/sim/steering.cpp, tests/test_steering.cpp)

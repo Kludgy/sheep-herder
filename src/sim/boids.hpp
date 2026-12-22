@@ -106,6 +106,10 @@ inline void applyFlock(entt::registry& registry, float dt) {
       vel.z += t.cohesionWeight * (centerZ - pos.z);
     }
 
+    const float damping = std::pow(t.velocityDamping, dt * 60.0f);
+    vel.x *= damping;
+    vel.z *= damping;
+
     auto& updatedPos = registry.get<Position>(e);
     updatedPos.x += vel.x * dt;
     updatedPos.z += vel.z * dt;

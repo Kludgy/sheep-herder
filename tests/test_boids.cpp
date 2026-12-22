@@ -1,3 +1,5 @@
+#include <cmath>
+
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
@@ -30,9 +32,22 @@ TEST_CASE("applyFlock integrates a lone sheep") {
   reg.emplace<sim::Position>(sheep);
   reg.emplace<sim::Velocity>(sheep, sim::Velocity{1.0f, 0.0f});
 
-  sim::applyFlock(reg, 0.5f);
+  SECTION("applies the configured velocity damping") {
+    sim::applyFlock(reg, 0.5f);
 
-  REQUIRE(reg.get<sim::Position>(sheep).x == Catch::Approx(0.5f));
+    REQUIRE(reg.get<sim::Position>(sheep).x ==
+            Catch::Approx(std::pow(sim::TuningConfig{}.velocityDamping, 30.0f) * 0.5f));
+  }
+
+  SECTION("integrates without deceleration when velocity damping is one") {
+    sim::TuningConfig tuning{};
+    tuning.velocityDamping = 1.0f;
+    reg.ctx().insert_or_assign(tuning);
+
+    sim::applyFlock(reg, 0.5f);
+
+    REQUIRE(reg.get<sim::Position>(sheep).x == Catch::Approx(0.5f));
+  }
 }
 
 TEST_CASE("world update still flees sheep from the cursor") {
