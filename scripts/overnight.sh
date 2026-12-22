@@ -82,7 +82,6 @@ while grep -q "^- \[ \]" PLAN.md; do
         --no-auto-commits \
         --no-restore-chat-history \
         --map-tokens 1024 \
-        --auto-test \
         --test-cmd "bash -c 'set -o pipefail; ($VERIFY_CMD) 2>&1 | tail -n 50'" \
         "${READ_ARGS[@]}" \
         --message "Read AGENTS.md and the read-only headers. Implement ONLY this single task and all of its sub-bullets:
@@ -110,7 +109,6 @@ Keep every file under 250 lines. Write real code/tests (never header-only stubs)
             --no-auto-commits \
             --no-restore-chat-history \
             --map-tokens 2048 \
-            --auto-test \
             --test-cmd "bash -c 'set -o pipefail; ($VERIFY_CMD) 2>&1 | tail -n 50'" \
             "${READ_ARGS[@]}" \
             --message "Read AGENTS.md and the read-only headers. Complete or fix this task:

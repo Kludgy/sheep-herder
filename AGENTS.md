@@ -39,7 +39,7 @@ Before considering ANY task complete, run and pass both commands with exit code 
   - Wolves chase the nearest sheep. On contact, the wolf permanently deletes that sheep from the flock and enters a `30.0s` hunting cooldown before it can chase/eat again.
 
 ## Cloud Worker Profile & Task-Slicing Rules
-- **Worker Runtime**: Cloud coding worker (`openrouter/deepseek/deepseek-v4.1-flash-1214` via Aider `--edit-format diff` and `--auto-test`). Include 3–4 surrounding context lines in `SEARCH/REPLACE` blocks so diffs apply cleanly on the first try.
+- **Worker Runtime**: Cloud coding worker via Aider (`--edit-format diff`, single pass per attempt; build and test verification is run externally by `overnight.sh`). Include 3–4 surrounding context lines in `SEARCH/REPLACE` blocks so diffs apply cleanly on the first try.
 - **Keep C++ Simple**: Prefer explicit structs, plain loops, and concrete helper methods over complex EnTT template metaprogramming.
 - **PLAN.md Two-Level Task Format**: Every task in `PLAN.md` MUST use a short top-level checkbox header (under 100 chars) followed by 2-space indented sub-bullets containing full, explicit implementation specs:
   ```markdown
