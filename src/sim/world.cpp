@@ -30,7 +30,8 @@ void World::startLevel(int level) {
   config_.level = level_;
   config_.wolves = std::max(0, level_ - 2);
   config_.payout = 10.0f * static_cast<float>(level_);
-  grassQuota_ = 100.0f * static_cast<float>(level_);
+  pasture_.reset(static_cast<float>(level_));
+  grassQuota_ = pasture_.totalUnits();
   money_ = 50.0f;  // Starting capital so the player can buy sheep.
   spawnWolves();
 }
@@ -71,11 +72,12 @@ std::size_t World::wolfCount() const {
 }
 
 void World::graze(float dt) {
-  float rate = 0.0f;
-  for (entt::entity e : registry_.view<Sheep>()) {
-    rate += registry_.get<Sheep>(e).grazeSpeed;
+  for (entt::entity e : registry_.view<Sheep, Position>()) {
+    const auto& s = registry_.get<Sheep>(e);
+    const auto& p = registry_.get<Position>(e);
+    pasture_.graze(p.x, p.z, s.grazeSpeed * dt);
   }
-  grassQuota_ = std::max(0.0f, grassQuota_ - rate * dt);
+  grassQuota_ = pasture_.depleted() ? 0.0f : pasture_.totalUnits();
 }
 
 void World::resolveMerges() {

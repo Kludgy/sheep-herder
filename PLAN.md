@@ -65,7 +65,7 @@
   - Find any existing test in `tests/test_sim.cpp` that reaches quota 0 by looping `world.update(...)` or buying many sheep (level payout / level advance tests).
   - Replace that quota-depletion setup with `world.clearGrass();` followed by `world.update(0.1f);`.
   - Update the money assertion if needed so it passes with `sheepCount() == 0` (e.g., `REQUIRE(world.money() >= moneyBefore);` or `REQUIRE(world.money() > 0.0f);`) since `startLevel` currently resets `money_` to starting money, and verify build and tests pass.
-- [ ] Reset and graze via the pasture (files: src/sim/world.cpp, tests/test_pasture.cpp)
+- [x] Reset and graze via the pasture (files: src/sim/world.cpp, tests/test_pasture.cpp)
   - In `World::startLevel`, add `pasture_.reset(static_cast<float>(level_));` and set `grassQuota_ = pasture_.totalUnits();` (replacing the old `100 * level` formula).
   - Rewrite `World::graze(float dt)` to iterate `for (entt::entity e : registry_.view<Sheep, Position>())`, read `Sheep` and `Position`, call `pasture_.graze(p.x, p.z, s.grazeSpeed * dt);`, then set `grassQuota_ = pasture_.depleted() ? 0.0f : pasture_.totalUnits();`.
   - Add `TEST_CASE("sheep graze the tile they stand on")`: `sim::World world; world.startLevel(1); world.buySheep(1);`, place sheep at `{-9,-9}`, call `world.setCursor(100.0f, 100.0f);` and `world.update(1.0f);`, then assert `world.pasture().totalRemaining() < 100.0f` and `world.grassQuota() < 100.0f`.

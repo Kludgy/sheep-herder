@@ -61,3 +61,22 @@ TEST_CASE("world exposes a full pasture and clearGrass finishes the level") {
   REQUIRE(world.money() > moneyBefore);
   REQUIRE(world.level() == 2);
 }
+
+TEST_CASE("sheep graze the tile they stand on") {
+  sim::World world;
+  world.startLevel(1);
+  world.buySheep(1);
+
+  for (auto [e, sheep, pos] : world.registry().view<sim::Sheep, sim::Position>().each()) {
+    (void)e;
+    (void)sheep;
+    pos.x = -9.0f;
+    pos.z = -9.0f;
+  }
+
+  world.setCursor(100.0f, 100.0f);
+  world.update(1.0f);
+
+  REQUIRE(world.pasture().totalRemaining() < 100.0f);
+  REQUIRE(world.grassQuota() < 100.0f);
+}
