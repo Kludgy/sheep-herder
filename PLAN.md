@@ -175,7 +175,7 @@
   - `inline entt::entity spawnSheepEntity(entt::registry& registry, int tier, const Position& pos)`: create, emplace `Sheep{tier, grazeSpeedForTier(tier)}`, `Position{pos}` and `Velocity{}`, return the entity.
   - `inline void spawnFlock(entt::registry& registry, const FlockCounts& counts)`: `int n = 0;` loop tiers 1..kMaxSheepTier and each of `counts[tier]` sheep, spawning at `Position{-4.5f + static_cast<float>(n % 10), -4.5f + static_cast<float>((n / 10) % 10)}`, then `++n`.
   - `TEST_CASE("spawnFlock recreates every tier in formation")`: raw registry, `counts[1] = 2; counts[3] = 1;`, expect 3 sheep, the tier-3 sheep has `grazeSpeed == Approx(4.0f)`, and no two sheep share a position.
-- [ ] Add header-only boids systems (files: src/sim/boids.hpp, tests/test_boids.cpp)
+- [x] Add header-only boids systems (files: src/sim/boids.hpp, tests/test_boids.cpp)
   - New header: `#pragma once`, `<cmath>`, `<vector>`, `<entt/entt.hpp>`, `"sim/components.hpp"`. Define `inline void applyFlee(entt::registry& registry)` and `inline void applyFlock(entt::registry& registry, float dt)` in `namespace sim`. These reproduce `World::flee` and `World::flock` exactly.
   - `applyFlee`: take the first `Player` entity's position (return if none). For each `Sheep, Position, Velocity` with `d = sheep - player` and `0 < distSq < 5*5`: `inv = 1/sqrt(distSq)`, `vel.x += 3.0f * d.x * inv * inv`, same for z.
   - `applyFlock`: collect `Sheep, Position, Velocity` entities into a vector. For each `e`, over all `other != e`, with `d = pos - otherPos`: if `0 < distSq < 1.5*1.5` add `d / distSq` to separation; if `distSq < 3*3` add other velocity to alignment; if `distSq < 4*4` add other position to cohesion. Count each separately.
