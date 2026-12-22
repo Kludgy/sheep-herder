@@ -56,7 +56,10 @@ TEST_CASE("clampActorsToArena clamps sheep and wolves and stops outward velocity
 
 TEST_CASE("world update keeps sheep inside the arena") {
   sim::World world;
+  // A fresh World has no money, so fund the purchase explicitly.
+  world.addMoney(5.0f);
   world.buySheep(1);
+  REQUIRE(world.sheepCount() == 1);
 
   // Teleport the only sheep far outside the playable field.
   for (auto [e, sheep, pos] : world.registry().view<sim::Sheep, sim::Position>().each()) {
