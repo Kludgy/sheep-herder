@@ -298,7 +298,7 @@
   - Include `"sim/tuning.hpp"`. Chase step uses `wolf.speed * t.wolfSpeedScale * dt`; catch uses `t.wolfCatchRadius` and `t.wolfCooldown`.
   - `TEST_CASE("wolf speed scale is tunable")`: ctx scale 2, wolf `{0,0}`, sheep `{10,0}`, `chaseNearestSheep(reg, 1.0f)`, wolf `x == Approx(6.0f)`.
 - [ ] Fetch Dear ImGui and rlImGui (files: CMakeLists.txt)
-  - `FetchContent_Declare` imgui (`https://github.com/ocornut/imgui.git`, `v1.91.5`) and rlImGui (`https://github.com/raylib-extras/rlImGui.git`, tag `Raylib_5_5`), then `FetchContent_MakeAvailable`.
+  - `FetchContent_Declare` imgui (`https://github.com/ocornut/imgui.git`, `v1.92.7`) and rlImGui (`https://github.com/raylib-extras/rlImGui.git`, tag `Raylib_5_5`), then `FetchContent_MakeAvailable`.
   - `add_library(imgui_rl STATIC ...)` with `imgui.cpp`, `imgui_draw.cpp`, `imgui_tables.cpp`, `imgui_widgets.cpp` and `rlImGui.cpp`; public includes both source dirs; `target_compile_definitions(imgui_rl PUBLIC NO_FONT_AWESOME)`; link `raylib`.
   - Link `sheep_view_raylib PRIVATE imgui_rl`. Verify native and web builds.
 - [ ] Add F4 ImGui tuning panel (files: src/view_raylib/tuning_panel.hpp, src/view_raylib/tuning_panel.cpp)
