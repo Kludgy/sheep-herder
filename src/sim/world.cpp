@@ -12,6 +12,19 @@
 
 namespace sim {
 
+namespace {
+
+constexpr float kBaaInterval = 4.0f;
+constexpr float kGrazeSoundInterval = 0.5f;
+constexpr float kWolfGrowlInterval = 6.0f;
+
+// Per-world timer stored alongside the registry's other context state.
+struct WolfGrowlTimer {
+  float remaining{0.0f};
+};
+
+}  // namespace
+
 void World::startLevel(int level) {
   hadSheep_ = false;
 
@@ -42,6 +55,7 @@ void World::buySheep(int tier) {
   money_ -= static_cast<int>(tuning_.sheepPrice);
   spawnSheepEntity(registry_, tier, Position{});
   ++flockByTier_[tier];
+  pushSound(SoundId::BuySheep, tier);
 }
 
 std::size_t World::sheepCount() const {
@@ -92,6 +106,7 @@ void World::resolveMerges() {
 
       spawnSheepEntity(registry_, tier + 1, Position{});
       ++flockByTier_[tier + 1];
+      pushSound(SoundId::MergeSheep, tier + 1);
     }
   }
 }
@@ -134,15 +149,61 @@ void World::update(float dt) {
   applyGrassSeek(registry_, pasture_, cursor_, dt);
   flock(dt);
   registry_.ctx().insert_or_assign(FlockLedger{&flockByTier_});
+  const std::size_t sheepBeforeWolves = sheepCount();
   updateWolves(registry_, dt);
+  if (sheepCount() < sheepBeforeWolves) {
+    pushSound(SoundId::WolfCatch);
+  }
   clampActorsToArena(registry_);
+
+  const float grassBeforeGraze = pasture_.totalUnits();
   graze(dt);
+  const bool grazed = pasture_.totalUnits() < grassBeforeGraze;
   resolveMerges();
+
+  if (sheepCount() > 0) {
+    baaTimer_ -= dt;
+    if (baaTimer_ <= 0.0f) {
+      int highestTier = 1;
+      for (int tier = kMaxSheepTier; tier >= 1; --tier) {
+        if (sheepCountOfTier(tier) > 0) {
+          highestTier = tier;
+          break;
+        }
+      }
+      pushSound(SoundId::SheepBaa, highestTier);
+      baaTimer_ = kBaaInterval;
+    }
+  } else {
+    baaTimer_ = 0.0f;
+  }
+
+  grazeSoundTimer_ -= dt;
+  if (grazed && grazeSoundTimer_ <= 0.0f) {
+    pushSound(SoundId::GrazeTick);
+    grazeSoundTimer_ = kGrazeSoundInterval;
+  }
+
+  WolfGrowlTimer growlTimer{};
+  if (const auto* current = registry_.ctx().find<WolfGrowlTimer>()) {
+    growlTimer = *current;
+  }
+  if (wolfCount() > 0) {
+    growlTimer.remaining -= dt;
+    if (growlTimer.remaining <= 0.0f) {
+      pushSound(SoundId::WolfGrowl);
+      growlTimer.remaining = kWolfGrowlInterval;
+    }
+  } else {
+    growlTimer.remaining = 0.0f;
+  }
+  registry_.ctx().insert_or_assign(growlTimer);
 
   // Pay out once, then pause until the player confirms the next level.
   if (levelComplete()) {
     lastPayout_ = tuning_.payoutPerLevel * level_ * level_;
     addMoney(lastPayout_);
+    pushSound(SoundId::LevelComplete);
     state_ = GameState::LevelComplete;
     return;
   }
@@ -150,6 +211,7 @@ void World::update(float dt) {
   if (sheepCount() > 0) {
     hadSheep_ = true;
   } else if (hadSheep_) {
+    pushSound(SoundId::GameOver);
     state_ = GameState::GameOver;
     return;
   }

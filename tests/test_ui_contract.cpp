@@ -67,3 +67,16 @@ TEST_CASE("snapshot exposes active tuning values") {
 
   REQUIRE(world.snapshot().tuning.wolfCooldown == Catch::Approx(5.0f));
 }
+
+TEST_CASE("snapshot drains gameplay sound events") {
+  sim::World world;
+  world.resetRun();
+  world.buySheep(1);
+
+  const sim::UiSnapshot snapshot = world.snapshot();
+  REQUIRE(snapshot.events.size() == 1u);
+  REQUIRE(snapshot.events[0].id == sim::SoundId::BuySheep);
+  REQUIRE(snapshot.events[0].tier == 1);
+
+  REQUIRE(world.snapshot().events.empty());
+}
