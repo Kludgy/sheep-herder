@@ -69,8 +69,19 @@ while grep -q "^- \[ \]" PLAN.md; do
     done
 
     READ_ARGS=(--read AGENTS.md)
-    for src_file in src/sim/*.hpp src/sim/*.cpp src/view_raylib/*.hpp src/view_raylib/*.cpp src/view_web/*.cpp src/view_web/*.html; do
-        if [ -f "$src_file" ] && [[ " ${TASK_FILES[*]} " != *" $src_file "* ]]; then
+    READ_CANDIDATES=()
+    for f in "${TASK_FILES[@]}"; do
+        if [[ "$f" == src/view_raylib/* ]]; then
+            READ_CANDIDATES+=(src/view_raylib/*.hpp src/view_raylib/*.cpp src/sim/ui_contract.hpp src/sim/tuning.hpp)
+        elif [[ "$f" == src/view_web/* ]]; then
+            READ_CANDIDATES+=(src/view_web/*.cpp src/view_web/*.html src/sim/ui_contract.hpp src/sim/tuning.hpp)
+        else
+            READ_CANDIDATES+=(src/sim/*.hpp src/sim/*.cpp)
+        fi
+    done
+
+    for src_file in "${READ_CANDIDATES[@]}"; do
+        if [ -f "$src_file" ] && [[ " ${TASK_FILES[*]} " != *" $src_file "* ]] && [[ " ${READ_ARGS[*]} " != *" $src_file "* ]]; then
             READ_ARGS+=(--read "$src_file")
         fi
     done
@@ -99,6 +110,26 @@ Keep every file under 250 lines. Write real code/tests (never header-only stubs)
 
     if [[ "$SHORT_TITLE" == "Switch to main_native and retire src/render" ]] && [ -d src/render ]; then
         git rm -rf src/render src/main.cpp
+    fi
+
+    # Retry once if the model returned prose with zero file edits
+    if [ -z "$(git status --porcelain)" ]; then
+        echo "No edits applied on first pass for '$SHORT_TITLE'. Nudging worker to emit diff block..."
+        timeout --foreground 60s aider --edit-format diff \
+            --model "$WORKER_MODEL" \
+            --reasoning-effort low \
+            --no-detect-urls \
+            --yes \
+            --no-auto-commits \
+            --no-restore-chat-history \
+            --map-tokens 512 \
+            "${READ_ARGS[@]}" \
+            --message "You described the changes in prose without emitting a SEARCH/REPLACE block. Output the exact SEARCH/REPLACE diff blocks now to implement:
+
+$TASK_BLOCK
+
+Do not edit PLAN.md." \
+            "${TASK_FILES[@]}" || RC=$?
     fi
 
     # Guard 1: Reject empty/no-op runs
