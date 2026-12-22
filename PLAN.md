@@ -257,7 +257,7 @@
   - Emscripten shell with `<meta name="viewport" content="width=device-width, initial-scale=1">`, `<canvas id="canvas">` filling the viewport, the `Module = { canvas: ... }` setup and the `{{{ SCRIPT }}}` placeholder.
   - Overlay elements with ids `hud-level`, `hud-money`, `hud-grass`, `hud-tiers`, `overlay`, `btn-confirm`, `btn-buy`. Buttons are at least 48px tall; use flexbox and a `max-width: 600px` media query.
   - CSS: `touch-action: none` on the canvas; the HUD container has `pointer-events: none` and its buttons `pointer-events: auto`.
-- [ ] Add web entry point (files: src/main_web.cpp, CMakeLists.txt)
+- [x] Add web entry point (files: src/main_web.cpp, CMakeLists.txt)
   - `main_web.cpp` defines a global-scope `sim::World& webWorld()` returning a function-local static. `main` calls `showTitle()`, `InitWindow`, then `emscripten_set_main_loop(frame, 0, 1)`.
   - `frame`: resize with `SetWindowSize` when the canvas CSS size changes (`emscripten_get_element_css_size("#canvas", ...)`), dispatch `SetPointerWorld`, `update(GetFrameTime())`, then `drawWorld` between `BeginDrawing`/`EndDrawing`. Do not draw the native HUD.
   - CMake: `if(EMSCRIPTEN)` builds `sheep_web` (`src/main_web.cpp`, linked to `sheep_view_raylib`, suffix `.html`, `-sUSE_GLFW=3`, `--shell-file` pointing to `src/view_web/index.html`); `else()` builds `sheep_herder`. Remove `-sASYNCIFY` and the minshell fallback.
