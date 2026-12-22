@@ -1,0 +1,117 @@
+name: Build and Publish Release Bundles
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libx11-dev libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev libgl1-mesa-dev
+      - name: Configure and build Linux native
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j4
+          ctest --test-dir build --output-on-failure
+      - name: Package Linux archive
+        run: |
+          mkdir -p dist/sheep-herder-linux
+          cp build/sheep_herder dist/sheep-herder-linux/
+          tar -czf dist/sheep-herder-linux.tar.gz -C dist/sheep-herder-linux .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-bundle
+          path: dist/sheep-herder-linux.tar.gz
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure and build Windows native
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j4
+      - name: Package Windows zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/sheep-herder-windows | Out-Null
+          Copy-Item build/sheep_herder.exe dist/sheep-herder-windows/
+          Compress-Archive -Path dist/sheep-herder-windows/* -DestinationPath dist/sheep-herder-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-bundle
+          path: dist/sheep-herder-windows.zip
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: brew install ninja
+      - name: Configure and build macOS Universal binary
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          cmake --build build -j4
+      - name: Package macOS zip
+        run: |
+          mkdir -p dist/sheep-herder-macos
+          cp build/sheep_herder dist/sheep-herder-macos/
+          (cd dist/sheep-herder-macos && zip -r ../sheep-herder-macos.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-bundle
+          path: dist/sheep-herder-macos.zip
+
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja and Zip
+        run: sudo apt-get update && sudo apt-get install -y ninja-build zip
+      - name: Setup Emscripten SDK
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: "3.1.74"
+          actions-cache-folder: "emsdk-cache"
+      - name: Configure and build WebAssembly
+        run: |
+          emcmake cmake -B build-web -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-web -j4
+      - name: Package Web zip (itch.io / static host ready)
+        run: |
+          mkdir -p dist/web
+          cp build-web/sheep_web.html dist/web/index.html
+          cp build-web/sheep_web.js dist/web/
+          cp build-web/sheep_web.wasm dist/web/
+          (cd dist/web && zip -r ../sheep-herder-web.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-bundle
+          path: dist/sheep-herder-web.zip
+
+  publish-release:
+    needs: [build-linux, build-windows, build-macos, build-web]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: artifacts/*
