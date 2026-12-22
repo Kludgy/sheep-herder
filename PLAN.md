@@ -232,7 +232,7 @@
   - `TEST_CASE("snapshot reports the last payout")`: `resetRun()`, `clearGrass()`, `update(0.1f)`, expect `snapshot().lastPayout == Approx(10.0f)`.
 
 ## Phase 6C - Modular views and split entry points
-- [ ] Declare the raylib world renderer (files: src/view_raylib/world_renderer.hpp)
+- [x] Declare the raylib world renderer (files: src/view_raylib/world_renderer.hpp)
   - `#pragma once`, `"sim/world.hpp"`, no raylib types. In `namespace view_raylib` declare `void drawWorld(const sim::World& world);` and `sim::Position cursorGroundPosition();`.
 - [ ] Add view library with world renderer (files: src/view_raylib/world_renderer.cpp, CMakeLists.txt)
   - Port from `src/render/renderer.cpp` and `src/render/arena_draw.cpp`: camera (position {12,12,12}, target {0,0,0}, up {0,1,0}, fovy 30, orthographic), pasture tiles, fence, sheep, wolves, player marker and ground raycast with `GetScreenToWorldRay`. Keep under 250 lines.
