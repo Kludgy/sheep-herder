@@ -43,7 +43,7 @@
   - Verify both native (`ctest` + `xvfb-run`) and `build-web` builds pass cleanly.
 
 ## Phase 8D - 3D visual cues and mobile touch parity
-- [ ] Add 3D cursor flee ring and wolf cooldown visual cues (files: src/view_raylib/world_renderer.cpp)
+- [x] Add 3D cursor flee ring and wolf cooldown visual cues (files: src/view_raylib/world_renderer.cpp)
   - In `src/view_raylib/world_renderer.cpp`, when `world.state() == sim::GameState::Playing`, draw a translucent ground ring (`DrawCircle3D(Vector3{cursor.x, 0.03f, cursor.z}, world.tuning().fleeRadius, Vector3{1.0f, 0.0f, 0.0f}, 90.0f, Fade(SKYBLUE, 0.45f))`) around the player cursor, and draw a subtle ring (`DrawCircle3D(Vector3{pos.x, 0.04f, pos.z}, 0.75f, Vector3{1.0f, 0.0f, 0.0f}, 90.0f, Fade(ORANGE, 0.5f))`) around any wolf with `wolf.cooldown > 0.0f`.
   - Keep `src/view_raylib/world_renderer.cpp` under 250 lines and verify with `xvfb-run -a ./build/sheep_herder --headless-frames=3`.
 - [ ] Add mobile touch pointer drag and flock tier badges to web HUD (files: src/view_web/index.html)

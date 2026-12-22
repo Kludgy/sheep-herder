@@ -79,9 +79,14 @@ void drawPlayerMarker(const entt::registry& reg, entt::entity e) {
 
 void drawWolves(const entt::registry& reg) {
   reg.view<sim::Wolf, sim::Position>().each(
-      [](const sim::Wolf&, const sim::Position& pos) {
+      [](const sim::Wolf& wolf, const sim::Position& pos) {
         DrawCube(isoProject(pos.x, pos.z, 0.3f), 0.6f, 0.6f, 0.6f,
                  Color{120, 60, 60, 255});
+        if (wolf.cooldown > 0.0f) {
+          DrawCircle3D(Vector3{pos.x, 0.04f, pos.z}, 0.75f,
+                       Vector3{1.0f, 0.0f, 0.0f}, 90.0f,
+                       Fade(ORANGE, 0.5f));
+        }
       });
 }
 
@@ -95,6 +100,13 @@ void drawWorld(const sim::World& world) {
   drawPastureTiles(world.pasture());
   drawFence();
   DrawGrid(20, 1.0f);
+
+  if (world.state() == sim::GameState::Playing) {
+    const sim::Position cursor = cursorGroundPosition();
+    DrawCircle3D(Vector3{cursor.x, 0.03f, cursor.z},
+                 world.tuning().fleeRadius, Vector3{1.0f, 0.0f, 0.0f},
+                 90.0f, Fade(SKYBLUE, 0.45f));
+  }
 
   for (entt::entity e : reg.view<sim::Position>()) {
     if (reg.all_of<sim::Player>(e)) {
