@@ -168,7 +168,7 @@
   - In `components.hpp` add `#include <array>`, `inline constexpr int kMaxSheepTier = 24;` and `using FlockCounts = std::array<int, kMaxSheepTier + 1>;` (index = tier, index 0 unused) in `namespace sim`.
   - New test file including `<catch2/catch_test_macros.hpp>`, `<catch2/catch_approx.hpp>` and `"sim/components.hpp"`.
   - `TEST_CASE("flock counts are indexed by tier")`: `sim::FlockCounts c{};` then `REQUIRE(c.size() == 25u); REQUIRE(c[sim::kMaxSheepTier] == 0);`.
-- [ ] Add flock inventory helpers (files: src/sim/flock_inventory.hpp, tests/test_inventory.cpp)
+- [x] Add flock inventory helpers (files: src/sim/flock_inventory.hpp, tests/test_inventory.cpp)
   - New header: `#pragma once`, `<algorithm>`, `<entt/entt.hpp>`, `"sim/components.hpp"`, all in `namespace sim`.
   - `struct FlockLedger { FlockCounts* counts{nullptr}; };`
   - `inline float grazeSpeedForTier(int tier)`: `return static_cast<float>(1u << (std::clamp(tier, 1, kMaxSheepTier) - 1));`
