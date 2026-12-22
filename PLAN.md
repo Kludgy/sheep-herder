@@ -266,7 +266,7 @@
   - Declare `sim::World& webWorld();`. With `<emscripten/bind.h>`, export `getSnapshot()` returning `emscripten::val` (all `UiSnapshot` fields, `state` as `gameStateName`, `tierCounts` as an array).
   - Export `sendCommand(int type, float value, int intValue)` building a `UiCommand` and calling `webWorld().dispatch`.
   - CMake: add the source to `sheep_web` only and add `target_link_options(sheep_web PRIVATE -lembind)`.
-- [ ] Wire the HTML HUD to the bridge (files: src/view_web/index.html)
+- [x] Wire the HTML HUD to the bridge (files: src/view_web/index.html)
   - In `Module.onRuntimeInitialized`, start a `requestAnimationFrame` loop that reads `Module.getSnapshot()` and updates the ids; show `overlay` with state text when `state !== "Playing"`; set `btn-buy.disabled = !canBuySheep`.
   - `btn-confirm` calls `Module.sendCommand(0, 0, 0)`; `btn-buy` calls `Module.sendCommand(1, 0, 0)`.
   - Verify with the web build.

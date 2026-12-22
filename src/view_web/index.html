@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Isometric Sheep Herder</title>
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #f5f5f5;
+      font-family: system-ui, sans-serif;
+    }
+
+    #canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      touch-action: none;
+    }
+
+    #hud {
+      position: fixed;
+      inset: 0;
+      color: #333;
+      pointer-events: none;
+    }
+
+    #stats {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgb(255 255 255 / 85%);
+      line-height: 1.5;
+    }
+
+    #hud-tiers {
+      white-space: pre-line;
+    }
+
+    #controls {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      min-height: 48px;
+      padding: 10px 18px;
+      border: 1px solid #555;
+      border-radius: 6px;
+      background: #fff;
+      color: #222;
+      font: inherit;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    button:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    #overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgb(0 0 0 / 50%);
+      pointer-events: auto;
+    }
+
+    #overlay.visible {
+      display: grid;
+    }
+
+    #overlay-card {
+      max-width: calc(100vw - 48px);
+      padding: 28px;
+      border-radius: 10px;
+      background: #fff;
+      text-align: center;
+    }
+
+    #overlay-text {
+      margin-bottom: 20px;
+      font-size: 24px;
+      white-space: pre-line;
+    }
+
+    @media (max-width: 600px) {
+      #stats {
+        right: 12px;
+        font-size: 14px;
+      }
+
+      #controls {
+        top: auto;
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        justify-content: center;
+      }
+
+      #overlay-text {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <div id="hud">
+    <div id="stats">
+      <div id="hud-level"></div>
+      <div id="hud-money"></div>
+      <div id="hud-grass"></div>
+      <div id="hud-tiers"></div>
+    </div>
+    <div id="controls">
+      <button id="btn-buy" type="button">Buy Sheep [B]</button>
+    </div>
+    <div id="overlay" role="status" aria-live="polite">
+      <div id="overlay-card">
+        <div id="overlay-text"></div>
+        <button id="btn-confirm" type="button">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var Module = {
+      canvas: document.getElementById("canvas"),
+
+      onRuntimeInitialized() {
+        const level = document.getElementById("hud-level");
+        const money = document.getElementById("hud-money");
+        const grass = document.getElementById("hud-grass");
+        const tiers = document.getElementById("hud-tiers");
+        const overlay = document.getElementById("overlay");
+        const overlayText = document.getElementById("overlay-text");
+        const confirmButton = document.getElementById("btn-confirm");
+        const buyButton = document.getElementById("btn-buy");
+
+        confirmButton.addEventListener("click", () => {
+          Module.sendCommand(0, 0, 0);
+        });
+        buyButton.addEventListener("click", () => {
+          Module.sendCommand(1, 0, 0);
+        });
+
+        const updateHud = () => {
+          const snap = Module.getSnapshot();
+
+          level.textContent = `Level ${snap.level}`;
+          money.textContent = `Money $${snap.money.toFixed(0)}`;
+          grass.textContent =
+            `Grass ${snap.grassRemaining.toFixed(1)} / ${snap.grassCapacity.toFixed(0)}`;
+
+          let tierText = "";
+          for (let tier = 1; tier < snap.tierCounts.length; ++tier) {
+            const count = snap.tierCounts[tier];
+            if (count > 0) tierText += `Tier ${tier} x${count}\n`;
+          }
+          tiers.textContent = tierText;
+
+          const messages = {
+            TitleScreen: "Isometric Sheep Herder\nPress Continue to start",
+            LevelIntro: `Level ${snap.level}\nGet ready!`,
+            LevelComplete:
+              `Level ${snap.level} cleared!\nPayout: +$${snap.lastPayout.toFixed(0)}`,
+            GameOver: "Game Over\nAll your sheep were lost"
+          };
+
+          const playing = snap.state === "Playing";
+          overlay.classList.toggle("visible", !playing);
+          overlayText.textContent = playing ? "" : (messages[snap.state] || snap.state);
+          buyButton.disabled = !snap.canBuySheep;
+
+          requestAnimationFrame(updateHud);
+        };
+
+        requestAnimationFrame(updateHud);
+      }
+    };
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>
