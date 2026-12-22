@@ -23,7 +23,7 @@
   - Verify `emcmake cmake -B build-web -G Ninja && cmake --build build-web -j12` passes cleanly.
 
 ## Phase 9B - Incremental upgrades (Whistle Radius, Pasture Yield, Sheepdog)
-- [ ] Define upgrade state and costs in sim::upgrades (files: src/sim/upgrades.hpp, tests/test_upgrades.cpp)
+- [x] Define upgrade state and costs in sim::upgrades (files: src/sim/upgrades.hpp, tests/test_upgrades.cpp)
   - Create `src/sim/upgrades.hpp` (`#pragma once`, `<algorithm>`, `<cmath>`) in `namespace sim` with `enum class UpgradeId : int { WhistleRadius = 0, PastureYield = 1, Sheepdog = 2, Count = 3 };` and `struct UpgradeState { int whistleLevel{0}; int yieldLevel{0}; int sheepdogLevel{0}; };`.
   - Add inline helpers: `int upgradeLevel(const UpgradeState& u, UpgradeId id)`, `int upgradeCost(const UpgradeState& u, UpgradeId id)` (`15 * (1 << lvl)`), `float whistleRadiusBonus(const UpgradeState& u)` (`0.75f * whistleLevel`), `float yieldMultiplier(const UpgradeState& u)` (`1.0f + 0.25f * yieldLevel`), and `bool purchaseUpgrade(UpgradeState& u, UpgradeId id, float& money)` (checks `money >= cost`, deducts cost, increments level, returns `true`).
   - Add `TEST_CASE("upgrade costs scale exponentially and deduct money")` in `tests/test_upgrades.cpp`.
