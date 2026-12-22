@@ -35,6 +35,7 @@ TEST_CASE("Buying sheep grows the flock and deducts money", "[sim]") {
 TEST_CASE("Cannot buy sheep without enough money", "[sim]") {
   sim::World world;
   world.startLevel(1);
+  world.addMoney(50.0f);
 
   // Drain all money.
   while (world.canBuySheep()) world.buySheep(1);
@@ -50,6 +51,7 @@ TEST_CASE("Cannot buy sheep without enough money", "[sim]") {
 TEST_CASE("Ten tier-1 sheep merge into one tier-2 sheep", "[sim]") {
   sim::World world;
   world.startLevel(1);
+  world.addMoney(50.0f);
 
   for (int i = 0; i < 10; ++i) world.buySheep(1);
   world.update(0.001f);
@@ -105,6 +107,7 @@ TEST_CASE("100 tier-1 sheep cascade into a single tier-3 sheep", "[sim]") {
 TEST_CASE("Merging does not trigger a level payout", "[sim]") {
   sim::World world;
   world.startLevel(1);
+  world.addMoney(50.0f);
 
   const float moneyBefore = world.money();
   for (int i = 0; i < 10; ++i) world.buySheep(1);

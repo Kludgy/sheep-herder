@@ -185,7 +185,7 @@
 - [x] Delegate flee and flock to boids (files: src/sim/world.cpp, tests/test_boids.cpp)
   - Include `"sim/boids.hpp"`. Replace the body of `World::flee` with `applyFlee(registry_); (void)dt;` and the body of `World::flock` with `applyFlock(registry_, dt);`. Keep both declarations in `world.hpp`. This brings `world.cpp` under 250 lines.
   - `TEST_CASE("world update still flees sheep from the cursor")` (include `"sim/world.hpp"`): fresh world, `buySheep(1)`, `setCursor(1.0f, 0.0f)`, `update(0.1f)`, expect the sheep's `pos.x < 0.0f`.
-- [ ] Fund sim tests explicitly (files: tests/test_sim.cpp)
+- [x] Fund sim tests explicitly (files: tests/test_sim.cpp)
   - Do not rely on `startLevel` granting $50. In every test that buys more than 2 sheep without already calling `addMoney`, add `world.addMoney(50.0f);` right after `startLevel(1)`.
   - In `"Merging does not trigger a level payout"` the `addMoney` must come before `moneyBefore` is read.
 - [ ] Fund other tests explicitly (files: tests/test_game_state.cpp, tests/test_pasture.cpp)
