@@ -4,6 +4,11 @@
 #include "sim/pasture.hpp"
 #include "sim/world.hpp"
 
+namespace sim {
+bool findBestGrassPatch(const Pasture& pasture, const Position& from, float minAmount,
+                        Position& outCenter);
+}
+
 TEST_CASE("pasture starts full and maps world coordinates to tiles") {
   sim::Pasture p;
   REQUIRE(p.totalRemaining() == Catch::Approx(100.0f));
@@ -79,6 +84,40 @@ TEST_CASE("findNearestGrass skips depleted and sparse tiles") {
     REQUIRE_FALSE(sim::findNearestGrass(p, sim::Position{0.0f, 0.0f},
                                         sim::kGrassSeekMinAmount, outCenter));
   }
+}
+
+TEST_CASE("findBestGrassPatch balances richness and proximity via 1/d law") {
+  sim::Pasture p;
+  p.clear();
+  const sim::Position from{0.0f, 0.0f};
+  sim::Position outCenter{-42.0f, -42.0f};
+
+  REQUIRE_FALSE(sim::findBestGrassPatch(p, from, 0.05f, outCenter));
+  REQUIRE(outCenter.x == Catch::Approx(-42.0f));
+  REQUIRE(outCenter.z == Catch::Approx(-42.0f));
+
+  // The closer tile wins despite holding only half as much grass.
+  p.setTileAmount(5, 5, 0.5f);
+  p.setTileAmount(0, 0, 1.0f);
+  REQUIRE(sim::findBestGrassPatch(p, from, 0.05f, outCenter));
+  const sim::Position nearCenter = sim::tileCenter(5, 5);
+  REQUIRE(outCenter.x == Catch::Approx(nearCenter.x));
+  REQUIRE(outCenter.z == Catch::Approx(nearCenter.z));
+
+  // Reducing the nearby tile's richness makes the richer tile win.
+  p.setTileAmount(5, 5, 0.1f);
+  REQUIRE(sim::findBestGrassPatch(p, from, 0.05f, outCenter));
+  const sim::Position richCenter = sim::tileCenter(0, 0);
+  REQUIRE(outCenter.x == Catch::Approx(richCenter.x));
+  REQUIRE(outCenter.z == Catch::Approx(richCenter.z));
+
+  // Tiles at or below minAmount are not eligible targets.
+  p.clear();
+  p.setTileAmount(5, 5, 0.05f);
+  outCenter = sim::Position{-42.0f, -42.0f};
+  REQUIRE_FALSE(sim::findBestGrassPatch(p, from, 0.05f, outCenter));
+  REQUIRE(outCenter.x == Catch::Approx(-42.0f));
+  REQUIRE(outCenter.z == Catch::Approx(-42.0f));
 }
 
 TEST_CASE("world exposes a full pasture and clearGrass finishes the level") {

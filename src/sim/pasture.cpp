@@ -1,6 +1,7 @@
 #include "sim/pasture.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 
 namespace sim {
@@ -12,6 +13,36 @@ float Pasture::graze(float x, float z, float units) {
   const float taken = std::min(a, units / capacity);
   a -= taken;
   return taken * capacity;
+}
+
+bool findBestGrassPatch(const Pasture& pasture, const Position& from, float minAmount,
+                        Position& outCenter) {
+  float bestScore = 0.0f;
+  Position bestCenter{};
+  bool found = false;
+
+  for (int iz = 0; iz < kPastureTiles; ++iz) {
+    for (int ix = 0; ix < kPastureTiles; ++ix) {
+      const float amount = pasture.tileAmount(ix, iz);
+      if (amount <= 0.0f || amount <= minAmount) continue;
+
+      const Position center = tileCenter(ix, iz);
+      const float dx = center.x - from.x;
+      const float dz = center.z - from.z;
+      const float distance = std::sqrt(dx * dx + dz * dz);
+      const float score = amount / (distance + 1.0f);
+
+      if (!found || score > bestScore) {
+        bestScore = score;
+        bestCenter = center;
+        found = true;
+      }
+    }
+  }
+
+  if (!found) return false;
+  outCenter = bestCenter;
+  return true;
 }
 
 bool findNearestGrass(const Pasture& pasture, const Position& from, float minAmount,

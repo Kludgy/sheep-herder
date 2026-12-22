@@ -41,7 +41,7 @@
   - Update `TEST_CASE("applyFlock integrates a lone sheep")` in `tests/test_boids.cpp` to expect `Catch::Approx(std::pow(sim::TuningConfig{}.velocityDamping, 30.0f) * 0.5f)` (and add a `SECTION` confirming `velocityDamping = 1.0f` in `reg.ctx()` integrates to `0.5f`).
 - [x] Add arrival deceleration in steering (files: src/sim/steering.cpp, tests/test_steering.cpp)
   - In `src/sim/steering.cpp`, scale grass-seeking acceleration smoothly within `t.grassArriveRadius * 2.0f` (arrival deceleration) so sheep settle onto their target patch instead of overshooting.
-- [ ] Implement 1/d scored grass selection and target-lock duration (files: src/sim/pasture.cpp, tests/test_pasture.cpp)
+- [x] Implement 1/d scored grass selection and target-lock duration (files: src/sim/pasture.cpp, tests/test_pasture.cpp)
   - Add `bool findBestGrassPatch(const Pasture& pasture, const Position& from, float minAmount, Position& outCenter)` in `src/sim/pasture.cpp` scoring each non-depleted tile by `score = tileAmount(ix, iz) / (distance(from, tileCenter) + 1.0f)` and picking the highest score.
   - Add `TEST_CASE("findBestGrassPatch balances richness and proximity via 1/d law")` in `tests/test_pasture.cpp`.
 - [ ] Lock sheep grazing targets and restrict grazing to target patch in range (files: src/sim/components.hpp, src/sim/world.cpp)
