@@ -301,7 +301,7 @@
   - `FetchContent_Declare` imgui (`https://github.com/ocornut/imgui.git`, `v1.92.7`) and rlImGui (`https://github.com/raylib-extras/rlImGui.git`, tag `Raylib_5_5`), then `FetchContent_MakeAvailable`.
   - `add_library(imgui_rl STATIC ...)` with `imgui.cpp`, `imgui_draw.cpp`, `imgui_tables.cpp`, `imgui_widgets.cpp` and `rlImGui.cpp`; public includes both source dirs; `target_compile_definitions(imgui_rl PUBLIC NO_FONT_AWESOME)`; link `raylib`.
   - Link `sheep_view_raylib PRIVATE imgui_rl`. Verify native and web builds.
-- [ ] Add F4 ImGui tuning panel (files: src/view_raylib/tuning_panel.hpp, src/view_raylib/tuning_panel.cpp)
+- [x] Add F4 ImGui tuning panel (files: src/view_raylib/tuning_panel.hpp, src/view_raylib/tuning_panel.cpp)
   - Create `src/view_raylib/tuning_panel.hpp` (`#pragma once`, `<vector>`, `"sim/ui_contract.hpp"`, no raylib/imgui headers) declaring in `namespace view_raylib`: `void drawTuningPanel();`, `void drainTuningCommands(std::vector<sim::UiCommand>& out);`, `bool tuningCapturesMouse();`, and `void shutdownTuningPanel();`.
   - In `tuning_panel.cpp`, include `"view_raylib/tuning_panel.hpp"`, `"raylib.h"`, `"imgui.h"`, `"rlImGui.h"`, and `"sim/tuning.hpp"`. Toggle a file-local `bool visible` when `IsKeyPressed(KEY_F4)` is true.
   - Call `rlImGuiSetup(true)` lazily inside `drawTuningPanel()` on first draw; when `visible`, render a `"Tuning"` ImGui window between `rlImGuiBegin()` and `rlImGuiEnd()` with one `ImGui::SliderFloat` per `TuningKey` editing a file-local `sim::TuningConfig`, pushing `UiCommand{UiCommand::Type::SetTuning, 0.0f, 0.0f, val, key}` onto a file-local queue whenever a slider changes.
