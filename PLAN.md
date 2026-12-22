@@ -301,8 +301,12 @@
   - `FetchContent_Declare` imgui (`https://github.com/ocornut/imgui.git`, `v1.91.5`) and rlImGui (`https://github.com/raylib-extras/rlImGui.git`, tag `Raylib_5_5`), then `FetchContent_MakeAvailable`.
   - `add_library(imgui_rl STATIC ...)` with `imgui.cpp`, `imgui_draw.cpp`, `imgui_tables.cpp`, `imgui_widgets.cpp` and `rlImGui.cpp`; public includes both source dirs; `target_compile_definitions(imgui_rl PUBLIC NO_FONT_AWESOME)`; link `raylib`.
   - Link `sheep_view_raylib PRIVATE imgui_rl`. Verify native and web builds.
-- [ ] Add F4 ImGui tuning window (files: src/view_raylib/native_ui.cpp)
-  - Include `"imgui.h"`, `"rlImGui.h"`, `"sim/tuning.hpp"`. Call `rlImGuiSetup(true)` lazily on the first `drawHud`; `shutdownNativeUi` calls `rlImGuiShutdown()` only if set up. F4 toggles visibility.
-  - Draw between `rlImGuiBegin()`/`rlImGuiEnd()` at the end of `drawHud`, one `ImGui::SliderFloat` per `TuningKey`, editing a file-local `sim::TuningConfig`.
-  - On change, push a `SetTuning` command to a file-local queue that the next `pollCommands` drains.
-  - Skip mouse-click commands when ImGui is set up and `ImGui::GetIO().WantCaptureMouse` is true. Keep the file under 250 lines.
+- [ ] Add F4 ImGui tuning panel (files: src/view_raylib/tuning_panel.hpp, src/view_raylib/tuning_panel.cpp)
+  - Create `src/view_raylib/tuning_panel.hpp` (`#pragma once`, `<vector>`, `"sim/ui_contract.hpp"`, no raylib/imgui headers) declaring in `namespace view_raylib`: `void drawTuningPanel();`, `void drainTuningCommands(std::vector<sim::UiCommand>& out);`, `bool tuningCapturesMouse();`, and `void shutdownTuningPanel();`.
+  - In `tuning_panel.cpp`, include `"view_raylib/tuning_panel.hpp"`, `"raylib.h"`, `"imgui.h"`, `"rlImGui.h"`, and `"sim/tuning.hpp"`. Toggle a file-local `bool visible` when `IsKeyPressed(KEY_F4)` is true.
+  - Call `rlImGuiSetup(true)` lazily inside `drawTuningPanel()` on first draw; when `visible`, render a `"Tuning"` ImGui window between `rlImGuiBegin()` and `rlImGuiEnd()` with one `ImGui::SliderFloat` per `TuningKey` editing a file-local `sim::TuningConfig`, pushing `UiCommand{UiCommand::Type::SetTuning, 0.0f, 0.0f, val, key}` onto a file-local queue whenever a slider changes.
+  - `drainTuningCommands` appends queued commands to `out` and clears the queue; `tuningCapturesMouse` returns `isSetup && ImGui::GetIO().WantCaptureMouse`; `shutdownTuningPanel` calls `rlImGuiShutdown()` only if set up. Keep under 250 lines.
+- [ ] Wire tuning panel into native_ui (files: src/view_raylib/native_ui.cpp)
+  - Include `"view_raylib/tuning_panel.hpp"` in `src/view_raylib/native_ui.cpp`.
+  - In `pollCommands`, skip mouse-click handling when `tuningCapturesMouse()` is true, and call `drainTuningCommands(commands);` before returning `commands`.
+  - Call `drawTuningPanel();` at the end of `drawHud` and `shutdownTuningPanel();` inside `shutdownNativeUi()`.
