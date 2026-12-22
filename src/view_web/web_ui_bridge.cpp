@@ -50,6 +50,18 @@ emscripten::val snapshotToJs(const sim::UiSnapshot& snap) {
   out.set("canBuySheep", snap.canBuySheep);
   out.set("sheepPrice", snap.sheepPrice);
 
+  auto upgradeLevels = emscripten::val::array();
+  upgradeLevels.set(0, snap.upgrades.whistleLevel);
+  upgradeLevels.set(1, snap.upgrades.yieldLevel);
+  upgradeLevels.set(2, snap.upgrades.sheepdogLevel);
+  out.set("upgradeLevels", upgradeLevels);
+
+  auto upgradeCosts = emscripten::val::array();
+  for (int id = 0; id < 3; ++id) {
+    upgradeCosts.set(id, snap.upgradeCosts[id]);
+  }
+  out.set("upgradeCosts", upgradeCosts);
+
   auto tiers = emscripten::val::array();
   for (int tier = 0; tier <= sim::kMaxSheepTier; ++tier) {
     tiers.set(tier, snap.tierCounts[tier]);

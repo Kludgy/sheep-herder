@@ -215,6 +215,9 @@
     <div id="controls">
       <button id="btn-tune" type="button" aria-controls="tune-drawer" aria-expanded="false">Tune [T]</button>
       <button id="btn-buy" type="button">Buy Sheep [B]</button>
+      <button id="btn-upgrade-whistle" type="button">Whistle</button>
+      <button id="btn-upgrade-yield" type="button">Yield</button>
+      <button id="btn-upgrade-dog" type="button">Dog</button>
     </div>
     <aside id="tune-drawer" aria-label="Tuning controls" hidden>
       <div id="tune-dev-actions">
@@ -249,6 +252,11 @@
         const overlayText = document.getElementById("overlay-text");
         const confirmButton = document.getElementById("btn-confirm");
         const buyButton = document.getElementById("btn-buy");
+        const upgradeButtons = [
+          { button: document.getElementById("btn-upgrade-whistle"), name: "Whistle" },
+          { button: document.getElementById("btn-upgrade-yield"), name: "Yield" },
+          { button: document.getElementById("btn-upgrade-dog"), name: "Dog" }
+        ];
         const tuneButton = document.getElementById("btn-tune");
         const tuneDrawer = document.getElementById("tune-drawer");
         const tuneSliders = document.getElementById("tune-sliders");
@@ -374,6 +382,11 @@
         buyButton.addEventListener("click", () => {
           Module.sendCommand(1, 0, 0);
         });
+        upgradeButtons.forEach(({ button }, id) => {
+          button.addEventListener("click", () => {
+            Module.sendCommand(7, 0, id);
+          });
+        });
 
         const forwardTouch = (event) => {
           event.preventDefault();
@@ -425,6 +438,12 @@
           overlay.classList.toggle("visible", !playing);
           overlayText.textContent = playing ? "" : (messages[snap.state] || snap.state);
           buyButton.disabled = !snap.canBuySheep;
+          upgradeButtons.forEach(({ button, name }, id) => {
+            const upgradeLevel = snap.upgradeLevels[id];
+            const cost = snap.upgradeCosts[id];
+            button.textContent = `${name} L${upgradeLevel} ($${cost})`;
+            button.disabled = !playing || snap.money < cost;
+          });
 
           requestAnimationFrame(updateHud);
         };
