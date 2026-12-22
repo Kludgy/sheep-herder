@@ -203,7 +203,7 @@
 - [x] Remove eaten sheep from the ledger (files: src/sim/wolf_ai.cpp, tests/test_inventory.cpp)
   - Include `"sim/flock_inventory.hpp"`. In `resolveWolfCatches`, before `registry.destroy(target)`: `if (auto* ledger = registry.ctx().find<FlockLedger>(); ledger && ledger->counts)` decrement `(*ledger->counts)[tier]` when it is > 0, where `tier` comes from the target's `Sheep`.
   - `TEST_CASE("wolf catch updates the flock ledger")`: raw registry, `FlockCounts c{}; c[2] = 1;`, `reg.ctx().emplace<sim::FlockLedger>(sim::FlockLedger{&c});`, wolf and tier-2 sheep both at `{0,0}`, call `resolveWolfCatches`, expect `c[2] == 0`.
-- [ ] Attach the ledger in World::update (files: src/sim/world.cpp, tests/test_inventory.cpp)
+- [x] Attach the ledger in World::update (files: src/sim/world.cpp, tests/test_inventory.cpp)
   - Immediately before `updateWolves(registry_, dt);` add `registry_.ctx().insert_or_assign(FlockLedger{&flockByTier_});` (refreshed every frame so the pointer never goes stale).
   - `TEST_CASE("world wolf catch removes sheep from inventory")`: world, `startLevel(1)`, `buySheep(1)`, `setCursor(100.0f, 100.0f)`, create a `Wolf` entity with `Position{0,0}`, `update(0.001f)`, expect `flockByTier()[1] == 0`.
 - [ ] Fix startLevel and carry over the flock (files: src/sim/world.cpp, tests/test_sim.cpp)

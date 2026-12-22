@@ -79,3 +79,18 @@ TEST_CASE("wolf catch updates the flock ledger") {
   REQUIRE(c[2] == 0);
   REQUIRE(reg.view<sim::Sheep>().size() == 0u);
 }
+
+TEST_CASE("world wolf catch removes sheep from inventory") {
+  sim::World world;
+  world.startLevel(1);
+  world.buySheep(1);
+  world.setCursor(100.0f, 100.0f);
+
+  const auto wolf = world.registry().create();
+  world.registry().emplace<sim::Wolf>(wolf);
+  world.registry().emplace<sim::Position>(wolf, sim::Position{0.0f, 0.0f});
+
+  world.update(0.001f);
+
+  REQUIRE(world.flockByTier()[1] == 0);
+}

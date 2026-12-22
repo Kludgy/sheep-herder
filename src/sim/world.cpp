@@ -136,6 +136,7 @@ void World::update(float dt) {
   flee(dt);
   applyGrassSeek(registry_, pasture_, cursor_, dt);
   flock(dt);
+  registry_.ctx().insert_or_assign(FlockLedger{&flockByTier_});
   updateWolves(registry_, dt);
   clampActorsToArena(registry_);
   graze(dt);
