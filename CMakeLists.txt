@@ -67,14 +67,10 @@ add_library(sheep_view_raylib STATIC ${VIEW_RAYLIB_SOURCES})
 target_link_libraries(sheep_view_raylib PUBLIC sheep_sim raylib)
 
 # --- sheep_herder: main executable ------------------------------------
-file(GLOB RENDER_SOURCES CONFIGURE_DEPENDS
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/render/*.cpp
-)
 add_executable(sheep_herder
-  src/main.cpp
-  ${RENDER_SOURCES}
+  src/main_native.cpp
 )
-target_link_libraries(sheep_herder PRIVATE sheep_sim raylib)
+target_link_libraries(sheep_herder PRIVATE sheep_sim sheep_view_raylib)
 
 if(EMSCRIPTEN)
   set(CMAKE_EXECUTABLE_SUFFIX ".html")

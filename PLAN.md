@@ -244,7 +244,7 @@
   - Port HUD text, tier list, buy button, hotkey hints and state overlays from `src/render/renderer.cpp`, reading only `snap` and `GetScreenWidth()`/`GetScreenHeight()`.
   - `pollCommands`: Space, or left click outside the buy button -> `Confirm`; B or click on the button -> `BuySheep`; F1 -> `DevAddMoney` (value 50); F2 -> `DevClearGrass`; F3 -> `DevJumpLevel` (intValue 3).
   - `shutdownNativeUi` is an empty function for now.
-- [ ] Switch to main_native and retire src/render (files: src/main_native.cpp, CMakeLists.txt)
+- [x] Switch to main_native and retire src/render (files: src/main_native.cpp, CMakeLists.txt)
   - `main_native.cpp`: keep `--headless-frames=N` parsing and the smoke startup from `main.cpp`. `InitWindow(1280, 720, "Isometric Sheep Herder")`, return 1 if `!IsWindowReady()`, `SetTargetFPS(60)`.
   - Each frame: dispatch `SetPointerWorld` from `cursorGroundPosition()`; dispatch each of `pollCommands(world.snapshot())`; `world.update(1.0f / 60.0f)`; `BeginDrawing`, `ClearBackground(RAYWHITE)`, `drawWorld`, `drawHud(world.snapshot())`, `EndDrawing`. After the loop call `shutdownNativeUi()` then `CloseWindow()`.
   - CMake: `sheep_herder` = `src/main_native.cpp` linked to `sheep_sim sheep_view_raylib`; remove the `RENDER_SOURCES` glob. Keep the Emscripten options.
