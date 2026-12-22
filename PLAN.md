@@ -127,7 +127,7 @@
   - Define `inline constexpr float kStartingMoney = 10.0f;` (matching `money_`'s current default literal) in `namespace sim` and initialize `money_{kStartingMoney}`.
   - Add public inline `void resetRun() { money_ = kStartingMoney; startLevel(1); }` and `void confirm()` handling `TitleScreen` (`resetRun(); state_ = GameState::LevelIntro; introTimer_ = kLevelIntroSeconds;`), `LevelIntro` (`state_ = GameState::Playing;`), `Playing` (no-op), `LevelComplete` (`startLevel(level_ + 1); state_ = GameState::LevelIntro; introTimer_ = kLevelIntroSeconds;`), and `GameOver` (`state_ = GameState::TitleScreen;`).
   - Add `TEST_CASE("confirm walks Title -> LevelIntro -> Playing")` testing timer countdown, `confirm()` skip during `LevelIntro`, and no-op during `Playing`.
-- [ ] Update pasture payout tests for LevelComplete pause (files: tests/test_pasture.cpp)
+- [x] Update pasture payout tests for LevelComplete pause (files: tests/test_pasture.cpp)
   - In `tests/test_pasture.cpp`, update the two existing tests (`"world exposes a full pasture and clearGrass finishes the level"` and `"clearing grass through the pasture pays out once"`) to call `world.confirm();` after `world.update(0.1f);` before asserting `world.level() == 2` (so both tests pass both before and after `LevelComplete` pauses level advancement).
 - [ ] LevelComplete pause (files: src/sim/world.cpp, tests/test_sim.cpp)
   - In `World::update`, keep the level completion payout (`money_ += payout`, `lastPayout_`, and `bannerTimer_` handling) when `levelComplete()` triggers, but replace the immediate `startLevel(level_ + 1);` call with `state_ = GameState::LevelComplete; return;`.

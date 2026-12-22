@@ -77,6 +77,7 @@ TEST_CASE("world exposes a full pasture and clearGrass finishes the level") {
   // Clear grass and update to trigger level completion.
   world.clearGrass();
   world.update(0.1f);
+  world.confirm();
   
   // Money should increase (payout) and level should advance to 2.
   REQUIRE(world.money() > moneyBefore);
@@ -89,6 +90,7 @@ TEST_CASE("clearing grass through the pasture pays out once") {
   const float before = world.money();
 
   world.update(0.1f);
+  world.confirm();
 
   REQUIRE(world.money() > before);
   REQUIRE(world.level() == 2);
