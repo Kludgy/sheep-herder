@@ -48,7 +48,8 @@ struct UiCommand {
     DevClearGrass,
     DevJumpLevel,
     SetTuning,
-    BuyUpgrade = 7
+    BuyUpgrade = 7,
+    PreviewSound
   };
 
   Type type{Type::Confirm};
@@ -58,6 +59,7 @@ struct UiCommand {
   int intValue{0};
 };
 
-// intValue is the level for DevJumpLevel and the tuning key for SetTuning;
-// value is the money or tuning value.
+  // intValue is the level for DevJumpLevel, the tuning key for SetTuning,
+  // the upgrade ID for BuyUpgrade, and the SoundId for PreviewSound;
+  // value is the money or tuning value.
 }  // namespace sim

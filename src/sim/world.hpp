@@ -153,10 +153,13 @@ class World {
         const auto id = static_cast<UpgradeId>(c.intValue);
         if (c.intValue >= 0 && c.intValue < static_cast<int>(UpgradeId::Count) &&
             purchaseUpgrade(upgrades_, id, money_)) {
-          pushSound(SoundId::BuySheep);
+          pushSound(SoundId::BuyUpgrade);
         }
         break;
       }
+      case UiCommand::Type::PreviewSound:
+        pushSound(static_cast<SoundId>(c.intValue));
+        break;
     }
   }
 

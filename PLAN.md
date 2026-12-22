@@ -26,7 +26,7 @@
 - [x] Define PropertyGrid schema and expose upgrade/grazing tuning keys (files: src/sim/tuning.hpp, src/sim/property_grid.hpp)
   - In `src/sim/tuning.hpp`, add `float velocityDamping{0.92f};`, `float grassLockSeconds{2.5f};`, `float whistleBonusPerLevel{0.75f};`, `float yieldBonusPerLevel{0.25f};`, `float sheepdogSpeed{4.5f};`, and `float sfxMasterVolume{0.65f};` to `TuningConfig` and `TuningKey` (before `TuningKey::Count`).
   - Create `src/sim/property_grid.hpp` (`#pragma once`, `<array>`, `<string_view>`, `"sim/tuning.hpp"`, `"sim/ui_contract.hpp"`) defining `enum class PropertyType { Float, Button };`, `struct PropertyItem`, and `inline constexpr auto kPropertyGrid = std::to_array<PropertyItem>({...});` listing all `TuningKey` sliders (with `min`/`max` bounds) plus an `"SFX Soundboard"` section of `PropertyType::Button` entries for every `SoundId`.
-- [ ] Add PreviewSound command to UiCommand and World::dispatch (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
+- [x] Add PreviewSound command to UiCommand and World::dispatch (files: src/sim/ui_contract.hpp, src/sim/world.hpp)
   - Append `PreviewSound` to `UiCommand::Type` in `src/sim/ui_contract.hpp` (using `intValue` as `SoundId`).
   - In `src/sim/world.hpp`, handle `UiCommand::Type::PreviewSound` in `dispatch()` by calling `pushSound(static_cast<SoundId>(c.intValue))`, and emit `SoundId::BuyUpgrade` (instead of `BuySheep`) when `BuyUpgrade` succeeds.
 - [ ] Drive native ImGui tuning panel from kPropertyGrid (files: src/view_raylib/tuning_panel.cpp)
