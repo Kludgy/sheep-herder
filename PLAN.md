@@ -238,7 +238,7 @@
   - Port from `src/render/renderer.cpp` and `src/render/arena_draw.cpp`: camera (position {12,12,12}, target {0,0,0}, up {0,1,0}, fovy 30, orthographic), pasture tiles, fence, sheep, wolves, player marker and ground raycast with `GetScreenToWorldRay`. Keep under 250 lines.
   - `drawWorld` runs `BeginMode3D`, tiles, fence, `DrawGrid(20, 1.0f)`, actors, `EndMode3D`. It never calls `BeginDrawing`.
   - CMake: glob `src/view_raylib/*.cpp` with `CONFIGURE_DEPENDS` into `add_library(sheep_view_raylib STATIC ...)`, link it `PUBLIC sheep_sim raylib`. Keep the existing `sheep_herder` target unchanged. `test_sim` keeps linking only `sheep_sim` and Catch2.
-- [ ] Declare the native UI (files: src/view_raylib/native_ui.hpp)
+- [x] Declare the native UI (files: src/view_raylib/native_ui.hpp)
   - `#pragma once`, `<vector>`, `"sim/ui_contract.hpp"`, no raylib types. In `namespace view_raylib` declare `std::vector<sim::UiCommand> pollCommands(const sim::UiSnapshot& snap);`, `void drawHud(const sim::UiSnapshot& snap);` and `void shutdownNativeUi();`.
 - [ ] Implement native HUD and input (files: src/view_raylib/native_ui.cpp)
   - Port HUD text, tier list, buy button, hotkey hints and state overlays from `src/render/renderer.cpp`, reading only `snap` and `GetScreenWidth()`/`GetScreenHeight()`.
